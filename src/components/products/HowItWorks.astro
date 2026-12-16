@@ -1,5 +1,6 @@
 ---
 import Machine from "./Machine.astro";
+import CloudProviders from "./CloudProviders.astro";
 import ArrowUpRight from "astro-heroicons/outline/ArrowUpRight.astro";
 
 interface Props {
@@ -93,6 +94,7 @@ const products = [
             </Fragment>
           ))}
         </div>
+        {name === "Opsmaru" && <CloudProviders />}
       </article>
     ))}
 
