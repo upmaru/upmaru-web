@@ -19,6 +19,7 @@ export default function siteOgImage() {
           alignItems: "center",
           fontSize: 28,
           letterSpacing: 1.3,
+          fontFamily: "Space Grotesk",
           fontWeight: 700,
           color: "#38bdf8",
         }}
@@ -33,6 +34,7 @@ export default function siteOgImage() {
             maxWidth: 800,
             fontSize: 88,
             lineHeight: 1.05,
+            fontFamily: "Space Grotesk",
             fontWeight: 700,
             color: "#f8fafc",
           }}

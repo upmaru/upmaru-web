@@ -43,6 +43,7 @@ export default function llmTestOgImage({
             style={{
               display: "flex",
               fontSize: 24,
+              fontFamily: "Space Grotesk",
               fontWeight: 700,
               letterSpacing: 1.1,
               color: "#38bdf8",
@@ -107,6 +108,7 @@ export default function llmTestOgImage({
             display: "flex",
             fontSize: 68,
             lineHeight: 1.06,
+            fontFamily: "Space Grotesk",
             fontWeight: 700,
             color: "#f8fafc",
           }}

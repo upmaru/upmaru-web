@@ -3,10 +3,9 @@ import { getCollection } from "astro:content";
 import Main from "../layouts/Main.astro";
 import BlogPostIcon from "../components/blog/BlogPostIcon.astro";
 import { resolveBlogPostIcon } from "../utils/blogIcons";
+import ArrowDown from "astro-heroicons/outline/ArrowDown.astro";
 import ArrowUpRight from "astro-heroicons/outline/ArrowUpRight.astro";
-import CircleStack from "astro-heroicons/outline/CircleStack.astro";
-import ServerStack from "astro-heroicons/outline/ServerStack.astro";
-import Share from "astro-heroicons/outline/Share.astro";
+import Story from "../components/city/Story.astro";
 
 const meetingUrl = "https://cal.com/zacksiri/meet-and-greet";
 const recentPosts = (
@@ -21,79 +20,40 @@ const recentPostsWithIcons = recentPosts.map((post) => ({
 ---
 
 <Main title="Upmaru | Your organization should own its AI">
-  <header class="mx-auto flex max-w-6xl items-center justify-between px-6 py-6">
-    <a href="/" class="flex items-center gap-2.5 text-2xl font-bold tracking-tight text-white">
-      <img src="/instellar-logo.png" width="36" height="36" alt="" />
-      Upmaru
-    </a>
-    <nav aria-label="Main" class="flex items-center gap-5 font-semibold sm:gap-8">
-      <a href="#vision" class="hidden hover:text-primary sm:inline">Our vision</a>
-      <a href="/blog" class="hover:text-primary">Blog</a>
-      <a href="/llm-tests" class="hover:text-primary">LLM Tests</a>
-      <a href="https://github.com/upmaru" class="hidden items-center gap-1 hover:text-primary sm:flex">
-        GitHub <ArrowUpRight class="size-4" />
+  <div class="sky">
+    <header class="relative z-10 mx-auto flex max-w-7xl items-center justify-between px-4 py-5 sm:px-10">
+      <a href="/" class="brand flex items-center gap-1.5 text-xl sm:gap-2.5 sm:text-2xl font-semibold tracking-tight text-white">
+        <img class="size-7 sm:size-9" src="/instellar-logo.png" width="36" height="36" alt="" />
+        <span class="max-[370px]:sr-only">Upmaru</span>
       </a>
-    </nav>
-  </header>
+      <nav aria-label="Main" class="flex items-center gap-3 text-sm font-semibold whitespace-nowrap text-slate-200 sm:gap-6 sm:text-base lg:gap-8">
+        <a href="#vision" class="hidden hover:text-primary sm:inline">Our vision</a>
+        <a href="/blog" class="hover:text-primary">Blog</a>
+        <a href="/llm-tests" class="hover:text-primary">LLM Tests</a>
+        <a href="https://github.com/upmaru" class="hidden items-center gap-1 hover:text-primary md:flex">
+          GitHub <ArrowUpRight class="size-4" />
+        </a>
+        <a href={meetingUrl} target="_blank" rel="noopener noreferrer"
+          class="inline-flex items-center gap-1 rounded-full bg-white px-3 py-2 text-sm text-slate-950 hover:bg-sky-200 sm:gap-2 sm:px-5 sm:text-base">
+          Book a call <ArrowUpRight class="hidden size-4 sm:block" />
+        </a>
+      </nav>
+    </header>
 
-  <section class="mx-auto grid max-w-6xl items-center px-6 pt-12 pb-8 sm:pt-16 lg:grid-cols-[1.15fr_1fr] lg:py-12">
-    <div>
-      <h1 class="text-[clamp(2rem,10.3vw,4.5rem)] leading-[1.06] font-bold tracking-[-0.045em] text-white lg:text-[clamp(3.5rem,5.65vw,4.25rem)]">
-        Your organization<br />
-        should <span class="bg-linear-to-r from-sky-300 via-blue-400 to-purple-400 bg-clip-text text-transparent">own its AI.</span>
+    <div class="relative z-10 mx-auto px-5 pt-9 pb-2 text-center sm:pt-[5svh]">
+      <h1 class="text-[clamp(2.1rem,5.5vw,5.6rem)] leading-[1.025] font-medium tracking-[-0.048em] text-balance text-white">
+        Your organization should <span class="text-nowrap text-[#70baff]">own its AI.</span>
       </h1>
-      <p class="mt-6 max-w-lg text-lg/8 text-pretty text-slate-300 sm:text-xl/8">
-        At Upmaru, we’re building software that gives your team control over
-        where AI runs, what it remembers, and how agents work together.
+      <p class="mx-auto mt-5 max-w-[42rem] text-lg/7 text-balance text-slate-300 sm:text-xl/8">
+        We’re building software so you control where AI runs, what it remembers,
+        and how agents work together.
       </p>
-      <a
-        href={meetingUrl}
-        target="_blank"
-        rel="noopener noreferrer"
-        class="btn btn-primary mt-8 gap-2 rounded-full px-6 text-base"
-      >
-        Book a call <ArrowUpRight class="size-4" />
+      <a href="#vision" class="absolute top-full left-1/2 mt-6 hidden -translate-x-1/2 items-center gap-2 text-sm font-semibold text-slate-400 hover:text-white sm:flex">
+        Scroll to explore <ArrowDown class="size-4" />
       </a>
     </div>
-    <img
-      src="/ai-ownership.svg"
-      width="560"
-      height="480"
-      alt=""
-      class="mx-auto mt-6 w-full max-w-md lg:mt-0 lg:max-w-none"
-    />
-  </section>
-
-  <section id="vision" class="mx-auto max-w-6xl scroll-mt-8 px-6 pb-16 sm:pb-20">
-    <h2 class="sr-only">What your organization should own</h2>
-    <div class="grid gap-10 border-t border-white/15 pt-12 md:grid-cols-3 md:gap-8 lg:gap-12">
-      <article>
-        <ServerStack class="mb-4 size-8 text-sky-300" />
-        <h3 class="text-2xl font-semibold text-white">Infrastructure</h3>
-        <p class="mt-3 text-lg/7 text-slate-300">
-          Run agents on machines you control, from a team member’s laptop to
-          your own servers. Decide which systems and data each agent can reach.
-        </p>
-      </article>
-      <article>
-        <CircleStack class="mb-4 size-8 text-indigo-300" />
-        <h3 class="text-2xl font-semibold text-white">Memory</h3>
-        <p class="mt-3 text-lg/7 text-slate-300">
-          Keep a shared record of what your team decided and why. Choose what
-          to remember, what to correct, and which agents can use that knowledge.
-        </p>
-      </article>
-      <article>
-        <Share class="mb-4 size-8 text-purple-300" />
-        <h3 class="text-2xl font-semibold text-white">Orchestration</h3>
-        <p class="mt-3 text-lg/7 text-slate-300">
-          Build workflows you can inspect and change. Decide which agent
-          handles each step, what tools it can use, and when it needs human
-          approval.
-        </p>
-      </article>
-    </div>
-  </section>
+    <Story />
+  </div>
 
   <section class="bg-base-100">
     <div class="mx-auto grid max-w-6xl items-center gap-10 px-6 py-16 md:grid-cols-[1fr_2fr] md:gap-16 sm:py-20">
@@ -183,3 +143,10 @@ const recentPostsWithIcons = recentPosts.map((post) => ({
     }
   </section>
 </Main>
+
+<style>
+  .sky {
+    background: #030611;
+    overflow: clip;
+  }
+</style>
