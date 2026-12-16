@@ -1,6 +1,7 @@
 ---
 import Machine from "./Machine.astro";
 import CloudProviders from "./CloudProviders.astro";
+import MemoryAndOrchestration from "./MemoryAndOrchestration.astro";
 import ArrowUpRight from "astro-heroicons/outline/ArrowUpRight.astro";
 
 interface Props {
@@ -97,6 +98,8 @@ const products = [
         {name === "Opsmaru" && <CloudProviders />}
       </article>
     ))}
+
+    <MemoryAndOrchestration />
 
     <footer>
       <a href="https://opsmaru.dev/" class="explore">
