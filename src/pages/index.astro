@@ -42,7 +42,7 @@ const recentPostsWithIcons = recentPosts.map((post) => ({
 
     <div class="relative z-10 mx-auto px-5 pt-9 pb-2 text-center sm:pt-[5svh]">
       <h1 class="text-[clamp(2.1rem,5.5vw,5.6rem)] leading-[1.025] font-medium tracking-[-0.048em] text-balance text-white">
-        Your organization should <span class="text-nowrap text-[#70baff]">own its AI.</span>
+        Your organization should <span class="ownership text-nowrap">own its AI.</span>
       </h1>
       <p class="mx-auto mt-5 max-w-[42rem] text-lg/7 text-balance text-slate-300 sm:text-xl/8">
         We’re building software so you control where AI runs, what it remembers,
@@ -146,7 +146,20 @@ const recentPostsWithIcons = recentPosts.map((post) => ({
 
 <style>
   .sky {
+    --brand-blue: #4e84ff;
+    --brand-violet: #a76ae0;
+    --brand-orchid: #ce6cf0;
     background: #030611;
     overflow: clip;
+  }
+
+  @supports (background-clip: text) {
+    @media (forced-colors: none) {
+      .ownership {
+        background: linear-gradient(to right, var(--brand-blue), var(--brand-violet) 60%, var(--brand-orchid));
+        background-clip: text;
+        color: transparent;
+      }
+    }
   }
 </style>
