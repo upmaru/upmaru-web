@@ -1,0 +1,192 @@
+---
+import Machine from "./Machine.astro";
+import ArrowUpRight from "astro-heroicons/outline/ArrowUpRight.astro";
+
+interface Props {
+  meetingUrl: string;
+}
+
+const { meetingUrl } = Astro.props;
+const products = [
+  {
+    name: "Macus",
+    platform: "macOS on Apple silicon",
+    description: "Our Mac app starts a Linux virtual machine with ExOS and Incus. Give an agent a container where it can install dependencies and run tests while you keep working in macOS.",
+    examples: [
+      {
+        label: "Incus",
+        commands: ["macus start", "incus launch images:debian/13 macus:dev"],
+        result: "Macus connects your Incus client to the VM. Incus then starts a Debian container named `dev` inside it.",
+      },
+      {
+        label: "Docker",
+        commands: ["docker --context macus run --rm busybox:1.37 echo hello"],
+        result: "With the `macus` Docker context configured, this command runs BusyBox in the VM. It prints `hello`, then Docker removes the container.",
+      },
+    ],
+  },
+  {
+    name: "Omacus",
+    platform: "Omarchy Linux",
+    description: "We’re designing Omacus for developers who already work in Linux. On Omarchy, ExOS and Incus run directly on your workstation. You choose which project files an agent can use.",
+    examples: [
+      {
+        label: "Local Incus",
+        commands: ["incus launch images:debian/13 local:dev", "incus exec local:dev -- bash"],
+        result: "With Incus configured locally, start a fresh Debian container on your workstation and open a shell inside it.",
+      },
+    ],
+  },
+  {
+    name: "Opsmaru",
+    platform: "Fleet management",
+    description: "Opsmaru will let your team manage machines and clusters in one place. You decide which hosts an agent can use. ExOS checks its permissions on the host that runs the work.",
+    examples: [
+      {
+        label: "Incus cluster",
+        commands: ["incus launch images:debian/13 team:dev --target node-02", "incus list team:"],
+        result: "With your cluster registered as `team`, launch `dev` on `node-02` and list the instances to check placement. Leave out `--target node-02` to let Incus pick a member.",
+      },
+    ],
+  },
+] as const;
+---
+
+<section id="how-it-works" aria-labelledby="products-heading">
+  <div class="wrap">
+    <header>
+      <p class="eyebrow">How it works</p>
+      <h2 id="products-heading">From your laptop to your fleet.</h2>
+      <p class="intro">
+        We’re building <a href="#Macus">Macus</a>, <a href="#Omacus">Omacus</a> and
+        <a href="#Opsmaru">Opsmaru</a> around <strong>ExOS</strong>. Whether it runs
+        on bare metal or in a virtual machine, ExOS checks what your agents can do.
+        Incus creates the containers where they work.
+      </p>
+    </header>
+
+    {products.map(({name, platform, description, examples}, index) => (
+      <article id={name} aria-labelledby={`${name}-title`}>
+        <div class="copy">
+          <p class="eyebrow"><span>0{index + 1}</span> {platform}</p>
+          <h3 id={`${name}-title`}>{name}</h3>
+          <p>{description}</p>
+        </div>
+        <Machine product={name} />
+        <div class="examples" role="group" aria-label={`${name} command examples`}>
+          {examples.map(({label, commands, result}, i) => (
+            <Fragment>
+              {examples.length > 1 ? (
+                <>
+                  <input type="radio" name="macus-example" id={label} checked={i === 0} class="sr-only" />
+                  <label for={label}>{label}</label>
+                </>
+              ) : <span>{label}</span>}
+              <div class="example">
+                <pre>{commands.map(command => (
+                  <code>{command.split(/(--[\w-]+)/).map(part =>
+                    part.startsWith("--") ? <span>{part}</span> : part
+                  )}</code>
+                ))}</pre>
+                <p>{result.split("`").map((part, i) => i % 2 ? <code>{part}</code> : part)}</p>
+              </div>
+            </Fragment>
+          ))}
+        </div>
+      </article>
+    ))}
+
+    <footer>
+      <a href="https://opsmaru.dev/" class="explore">
+        Explore Opsmaru <ArrowUpRight class="size-4" />
+      </a>
+      <a href={meetingUrl} class="contact">Talk to us about your infrastructure <ArrowUpRight class="size-4" /></a>
+    </footer>
+  </div>
+</section>
+
+<style>
+  section {
+    border-block: 1px solid #9ecaff22;
+    background: linear-gradient(#070f21, #050a17);
+    color: #b9c8df;
+    font-size: 1.05rem;
+    line-height: 1.65;
+  }
+  .wrap { width: min(1120px, 90%); margin: auto; }
+  header { padding: clamp(4rem, 8vw, 7rem) 0 3rem; text-align: center; }
+  .eyebrow {
+    font: 600 .77rem/1.4 var(--font-sans);
+    letter-spacing: .14em;
+    text-transform: uppercase;
+    color: #8ecaff;
+  }
+  .eyebrow span { margin-right: .7em; color: #849af1; }
+  h2, h3 { color: white; font-weight: 500; letter-spacing: -.045em; line-height: 1.1; }
+  h2 { font-size: clamp(2.35rem, 4.6vw, 4rem); margin: 1rem auto 1.3rem; text-wrap: balance; }
+  .intro { max-width: 705px; margin: auto; text-wrap: balance; font-size: clamp(1rem, 1.4vw, 1.2rem); }
+  strong { color: white; font-weight: 600; }
+  .intro a { color: #a7d8ff; text-decoration: underline; text-decoration-color: #4789d8; text-underline-offset: .18em; }
+  .intro a:hover { color: white; }
+  article {
+    border-top: 1px solid #9ecaff29;
+    display: grid;
+    grid-template-columns: minmax(0, 1.1fr) minmax(0, 1fr);
+    column-gap: 4%;
+    padding: clamp(2.5rem, 5vw, 4.5rem) 0;
+    align-items: center;
+  }
+  .copy { align-self: end; }
+  h3 { font-size: clamp(2.15rem, 3.65vw, 3.3rem); margin: .65rem 0 1rem; }
+  .examples {
+    align-self: start;
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    margin-top: 1.4rem;
+    font-size: .875rem;
+    color: #9eb1cb;
+  }
+  .examples > span, label {
+    font-size: .8rem;
+    padding: .55rem .95rem;
+    font-weight: 600;
+  }
+  .examples > span, input:checked + label {
+    border-radius: .55rem .55rem 0 0;
+    color: #b6ddff;
+    background: #102445;
+  }
+  label { cursor: pointer; }
+  label:hover { color: white; }
+  input:focus-visible + label { outline: 2px solid #8ecaff; outline-offset: 1px; }
+  .example { order: 1; width: 100%; }
+  input:not(:checked) + label + .example { display: none; }
+  pre {
+    background: #040816;
+    border: 1px solid #27416a;
+    border-radius: 0 .7rem .7rem .7rem;
+    padding: .95rem;
+    margin-bottom: .75rem;
+    color: #e3f1ff;
+    white-space: pre-wrap;
+    overflow-wrap: anywhere;
+    font-size: clamp(.78rem, 1.05vw, .9rem);
+  }
+  pre code { padding-left: 1.3em; display: block; position: relative; }
+  pre code::before { content: "$"; position: absolute; left: 0; color: #87baff; }
+  pre span { white-space: nowrap; color: #bba5ff; }
+  p code { color: #d1e3ff; }
+  footer { border-top: 1px solid #9ecaff29; padding: 3rem 0 4.5rem; display: flex; flex-wrap: wrap; align-items: center; justify-content: center; gap: 1.5rem; }
+  footer a { display: inline-flex; align-items: center; gap: .5rem; font-weight: 600; font-size: .95rem; }
+  .explore { padding: .7rem 1.2rem; border-radius: 2rem; color: #030611; background: white; }
+  .explore:hover { background: #c5e4ff; }
+  .contact { color: #a7d8ff; }
+  .contact:hover { text-decoration: underline; }
+  @media (max-width: 800px) {
+    .wrap { width: min(90%, 580px); }
+    article { display: block; }
+    .examples { margin-top: .25rem; }
+    section { font-size: 1rem; }
+  }
+</style>
