@@ -6,10 +6,10 @@ import Landscape from "./Landscape.astro";
 // the group when labels need to fit inside the grid on narrow screens.
 const agentLabel = { edge: 135, tip: [0, 75], end: [29, 104] };
 const sites = [
-  { x: 432, y: 222, side: -1, type: "memory", label: "Memory", edge: 93, tip: [-55, -99], end: [-15, -139] },
-  { x: 1008, y: 222, side: 1, type: "workflow", label: "Orchestration", edge: 100, tip: [0, -120], end: [-19, -139] },
-  { x: 432, y: 478, side: -1, type: "direct", label: "Direct agents", ...agentLabel, edge: 121 },
-  { x: 1008, y: 478, side: 1, type: "delegate", label: "Delegated agents", ...agentLabel },
+  { x: 432, y: 222, side: -1, type: "memory", label: ["Memory"], edge: 93, tip: [-55, -99], end: [-15, -139] },
+  { x: 1008, y: 222, side: 1, type: "workflow", label: ["Orchestration"], edge: 100, tip: [0, -120], end: [-19, -139] },
+  { x: 432, y: 478, side: -1, type: "direct", label: ["Direct Agents"], ...agentLabel, edge: 121 },
+  { x: 1008, y: 478, side: 1, type: "delegate", label: ["Delegated Agent", "Sandboxes"], ...agentLabel },
 ];
 const agents = [
   { x: -81, y: -36, mark: "claude" },
@@ -25,7 +25,7 @@ const racks = [
 ---
 
 <svg class="city" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1440 640" role="img"
-  aria-label="Direct agents connect from outside your infrastructure through a gateway. Delegated agents run inside isolated containers. Claude, Codex and pi illustrate both modes. Your organization controls memory and orchestration." fill="none">
+  aria-label="Direct agents connect from outside your infrastructure through a gateway. Delegated agent sandboxes isolate each agent in its own container. Claude, Codex and pi illustrate both modes. Your organization controls memory and orchestration." fill="none">
   <AgentMarks />
   <defs>
     <radialGradient id="radiance">
@@ -204,7 +204,7 @@ const racks = [
       ))}
     </g>
 
-    {sites.map(({x, y, side, type, label, edge, tip, end}) => (
+    {sites.map(({x, y, side, type, label: [label, secondLine], edge, tip, end}) => (
       <g class={type} transform={`translate(${x} ${y})`}>
         {y < 350 ? (
           <>
@@ -232,11 +232,15 @@ const racks = [
               <path d={`M${edge} -74l50-50H211`}/>
               <circle cx={edge} cy="-74" r="3.5"/>
             </g>
-            <text class="leader" x={side*222} y="-119">{label}</text>
+            <text class="leader" x={side*222} y="-119">
+              {label}{secondLine && <tspan x={side*222} dy="1.15em">{` ${secondLine}`}</tspan>}
+            </text>
             <g class="compact" text-anchor="middle">
               <path d={`M${tip.join(" ")}L${end.join(" ")}h30`}/>
               <circle cx={tip[0]} cy={tip[1]} r="4"/>
-              <text y={y < 350 ? -158 : 144}>{label}</text>
+              <text y={y < 350 ? -158 : 144}>
+                {label}{secondLine && <tspan x="0" dy="1.15em">{` ${secondLine}`}</tspan>}
+              </text>
             </g>
           </g>
         </g>
