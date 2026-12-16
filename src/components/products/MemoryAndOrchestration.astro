@@ -47,7 +47,12 @@ const example = [
     <div class="connection" aria-hidden="true">
       <span>Project context</span>
       <svg viewBox="0 0 400 48" preserveAspectRatio="none" fill="none">
-        <path d="M0 23H66L98 9H302L334 23H400M0 25H66L98 39H302L334 25H400" stroke="url(#platform-rim)" stroke-width="1.5"/>
+        {["M0 23H66L98 9H302L334 23H400", "M0 25H66L98 39H302L334 25H400"].map((route, i) => (
+          <g>
+            <path d={route} stroke="url(#platform-rim)" stroke-width="1.5"/>
+            <path d={route} pathLength="200" class:list={["signal", { returning: i === 1 }]}/>
+          </g>
+        ))}
         <path d="M194 3L201 9L194 15M206 33L199 39L206 45" stroke="#b6dfff" stroke-width="2"/>
       </svg>
       <span>Saved results</span>
@@ -115,6 +120,26 @@ const example = [
     color: #b0caef;
   }
   .connection svg { width: 100%; height: 3rem; }
+  .signal { display: none; }
+  @media (prefers-reduced-motion: no-preference) {
+    /* The hero's pause control also applies when the hero is offscreen. */
+    :global(.sky:has(city-story[data-ready]:not([data-paused]))) .signal {
+      display: inline;
+      stroke: #caeeff;
+      stroke-width: 3;
+      stroke-linecap: round;
+      stroke-dasharray: 8 192;
+      filter: drop-shadow(0 0 3px #60baff);
+      animation: transfer 4.8s linear infinite;
+    }
+    :global(.sky:has(city-story[data-ready]:not([data-paused]))) .returning {
+      stroke: #ebd8ff;
+      filter: drop-shadow(0 0 3px #bf82ff);
+      animation-direction: reverse;
+      animation-delay: -2.4s;
+    }
+    @keyframes transfer { to { stroke-dashoffset: -200; } }
+  }
   .layer { position: relative; padding-inline: 5%; }
   .platform {
     color: #50acff;
@@ -157,12 +182,10 @@ const example = [
   li h4 { font-size: 1.45rem; margin: 1.2rem 0 .7rem; letter-spacing: -.025em; }
   li > p:last-child { font-size: 1rem; text-wrap: pretty; }
   @media (max-width: 800px) {
-    .layers, ol { grid-template-columns: 1fr; gap: 2rem; }
-    .connection { display: none; }
-    .layer { display: grid; grid-template-columns: 32% 1fr; text-align: left; padding: 0; gap: .75rem 1rem; align-items: center; }
-    .layer h3 { margin-bottom: 0; font-size: 2rem; }
-    .platform { width: 100%; height: auto; margin: 0; }
-    .layer > p { grid-column: 1 / -1; max-width: none; margin: 0; }
+    ol { grid-template-columns: 1fr; gap: 2rem; }
+    .layers { --height: min(24vw, 9rem); }
+    .connection { font-size: .75rem; }
+    .connection svg { height: 2.1rem; }
     .example h3 { text-align: left; }
     ol::before {
       content: "";
@@ -178,5 +201,16 @@ const example = [
     li .eyebrow { margin-left: -3.1rem; }
     li:not(:last-child) .eyebrow::after { display: none; }
     li h4 { margin-top: .35rem; }
+  }
+  @media (max-width: 580px) {
+    .layers { --height: 20vw; row-gap: 1rem; }
+    .connection { font-size: .68rem; }
+    .connection svg { height: 1.5rem; }
+    .layer { display: contents; }
+    .platform { grid-row: 1; margin-bottom: 0; position: relative; }
+    .layer > div { grid-row: 2; }
+    .layer .eyebrow { font-size: .62rem; letter-spacing: .08em; }
+    .layer h3 { font-size: clamp(1.65rem, 7vw, 2rem); margin-bottom: 0; }
+    .layer > p { grid-column: 1 / -1; max-width: none; text-align: left; }
   }
 </style>
