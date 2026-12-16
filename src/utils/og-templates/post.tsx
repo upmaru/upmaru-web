@@ -17,6 +17,7 @@ export default function postOgImage(
     <div
       style={{
         width: "1200px",
+        boxSizing: "border-box",
         height: "630px",
         display: "flex",
         position: "relative",
