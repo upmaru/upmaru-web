@@ -153,8 +153,8 @@ const racks = [
 
   <Landscape />
   <g class="network">
-    <!-- Only the direct route crosses the host perimeter, at the gateway. -->
-    <path d="M252 254L558 118H909L1188 242V500L1008 580H960L594 406Z"
+    <!-- Follow the 36 × 16 grid steps from (720, 350). The direct route crosses at (612, 398). -->
+    <path d="M252 238L720 30L1188 238L972 334L1260 462L1008 574Z"
       stroke="#80c7ff" stroke-width="1.25" stroke-opacity=".6" stroke-dasharray="8 7" fill="#3188ff" fill-opacity=".07"/>
     <g class="label" text-anchor="middle">
       <text x="720" y="100">Your infrastructure</text>
@@ -178,13 +178,13 @@ const racks = [
       <path class="bridge pulse" d="M-288 -128L-117 -204H117L288-128" stroke="white" stroke-width="3" stroke-dasharray="16 144"/>
     </g>
 
-    <g class="gateway" transform="translate(594 406)">
+    <g class="gateway" transform="translate(612 398)">
       <use href="#light" transform="scale(.72 .38)"/>
-      <path d="M-32 -14v-42l64 28v42" stroke="#0b2c5e" stroke-width="12" stroke-linejoin="round"/>
-      <path d="M-32 -14v-42l64 28v42" stroke="#a6e0ff" stroke-width="4" stroke-linejoin="round" class="glow"/>
+      <path d="M-27 -12v-34l54 24v34" stroke="#0b2c5e" stroke-width="12" stroke-linejoin="round"/>
+      <path d="M-27 -12v-34l54 24v34" stroke="#a6e0ff" stroke-width="4" stroke-linejoin="round" class="glow"/>
       <g class="label">
-        <circle cx="32" cy="14" r="3.5"/>
-        <path d="M32 14v76l28 28h18"/>
+        <circle cx="27" cy="12" r="3.5"/>
+        <path d="M27 12v78l28 28h23"/>
         <text x="88" y="124">Gateway</text>
       </g>
     </g>
@@ -302,7 +302,7 @@ const racks = [
     .label text { font-size: 20px; }
   }
   @media (max-width: 760px) {
-    .label text { font-size: 29px; }
+    .label text { font-size: 33px; }
     .label path { stroke-width: 2; }
     .leader { display: none; }
     .compact { display: block; }
