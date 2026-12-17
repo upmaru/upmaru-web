@@ -3,6 +3,7 @@ export default function siteOgImage() {
     <div
       style={{
         width: "1200px",
+        boxSizing: "border-box",
         height: "630px",
         display: "flex",
         flexDirection: "column",
@@ -18,6 +19,7 @@ export default function siteOgImage() {
           alignItems: "center",
           fontSize: 28,
           letterSpacing: 1.3,
+          fontFamily: "Space Grotesk",
           fontWeight: 700,
           color: "#38bdf8",
         }}
@@ -29,13 +31,15 @@ export default function siteOgImage() {
         <div
           style={{
             display: "flex",
-            fontSize: 74,
+            maxWidth: 800,
+            fontSize: 88,
             lineHeight: 1.05,
+            fontFamily: "Space Grotesk",
             fontWeight: 700,
             color: "#f8fafc",
           }}
         >
-          AI-native stack for builders.
+          Your organization should own its AI.
         </div>
         <div
           style={{
@@ -45,8 +49,8 @@ export default function siteOgImage() {
             color: "#94a3b8",
           }}
         >
-          Infrastructure, intelligence, and product layers that launch software
-          faster.
+          We’re building software to put your team in control of its AI
+          infrastructure, memory, and orchestration.
         </div>
       </div>
 

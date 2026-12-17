@@ -89,7 +89,7 @@ The typical pipeline looks like this:
     "primaryBorderColor": "#38bdf8",
     "primaryTextColor": "#e2e8f0",
     "lineColor": "#38bdf8",
-    "fontFamily": "SN Pro, system-ui, sans-serif"
+    "fontFamily": "Inter, system-ui, sans-serif"
   }
 }}%%
 flowchart TD
@@ -161,7 +161,7 @@ The pipeline becomes:
     "primaryBorderColor": "#38bdf8",
     "primaryTextColor": "#e2e8f0",
     "lineColor": "#38bdf8",
-    "fontFamily": "SN Pro, system-ui, sans-serif"
+    "fontFamily": "Inter, system-ui, sans-serif"
   }
 }}%%
 flowchart TD
@@ -272,7 +272,7 @@ The architecture now looks like this:
     "primaryBorderColor": "#38bdf8",
     "primaryTextColor": "#e2e8f0",
     "lineColor": "#38bdf8",
-    "fontFamily": "SN Pro, system-ui, sans-serif"
+    "fontFamily": "Inter, system-ui, sans-serif"
   }
 }}%%
 flowchart TD
@@ -350,7 +350,7 @@ The flow becomes:
     "primaryBorderColor": "#38bdf8",
     "primaryTextColor": "#e2e8f0",
     "lineColor": "#38bdf8",
-    "fontFamily": "SN Pro, system-ui, sans-serif"
+    "fontFamily": "Inter, system-ui, sans-serif"
   }
 }}%%
 flowchart TD

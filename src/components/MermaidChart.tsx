@@ -93,7 +93,7 @@ export default function MermaidChart({ chart, className }: MermaidChartProps) {
           primaryBorderColor: "#38bdf8",
           primaryTextColor: "#e2e8f0",
           lineColor: "#38bdf8",
-          fontFamily: "SN Pro, system-ui, sans-serif",
+          fontFamily: "Inter, system-ui, sans-serif",
           sectionBkgColor: sectionBase100Dark,
           sectionBkgColor2: sectionBase100Dark,
           altSectionBkgColor: sectionBase300Dark,

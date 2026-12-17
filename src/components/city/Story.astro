@@ -1,0 +1,231 @@
+---
+import City from "./City.astro";
+import Pause from "astro-heroicons/solid/Pause.astro";
+import Play from "astro-heroicons/solid/Play.astro";
+
+const chapters = [
+  {
+    title: "Infrastructure",
+    text: "Connect an agent from your own device through a gateway, or delegate work to an agent in an isolated container.",
+  },
+  {
+    title: "Memory",
+    text: "Keep a record of what your team decided and why. Choose which agents can use it.",
+  },
+  {
+    title: "Orchestration",
+    text: "Define how agents work together, which tools they can use, and when they need your approval.",
+  },
+];
+---
+
+<city-story id="vision">
+  <section class="stage" aria-label="Our vision for AI ownership">
+    <div class="scene">
+      <City />
+    </div>
+    <div class="guide">
+      <div class="chapters">
+        {chapters.map(({title, text}, index) => (
+          <article>
+            <h2>
+              <button class="jump" disabled type="button" aria-controls={`chapter-${index}`}>
+                <span>0{index+1}</span> {title}
+              </button>
+            </h2>
+            <p id={`chapter-${index}`}>{text}</p>
+          </article>
+        ))}
+      </div>
+      <button class="motion" type="button" aria-label="Pause animation">
+        <Pause class="size-4" />
+        <Play class="size-4" />
+      </button>
+    </div>
+  </section>
+</city-story>
+
+<script>
+  class CityStory extends HTMLElement {
+    private events?: AbortController;
+    private frame = 0;
+
+    connectedCallback() {
+      const events = new AbortController();
+      this.events = events;
+      const signal = events.signal;
+      const stage = this.querySelector<HTMLElement>(".stage")!;
+      const buttons = [...this.querySelectorAll<HTMLButtonElement>(".jump")];
+      const motion = this.querySelector<HTMLButtonElement>(".motion")!;
+      const reduced = matchMedia("(prefers-reduced-motion: reduce), (max-height: 590px) and (orientation: landscape)");
+      const clamp = (value: number) => Math.min(1, Math.max(0, value));
+      const smooth = (v: number) => v * v * (3 - 2 * v);
+      let active = -1;
+      let inset = 0;
+
+      // The first half of the pinned scroll docks memory, the second docks orchestration.
+      const update = () => {
+        this.frame = 0;
+        if (reduced.matches) return;
+        const distance = this.offsetHeight - stage.offsetHeight;
+        const progress = clamp((inset - this.getBoundingClientRect().top) / Math.max(1, distance));
+        const current = progress < .28 ? 0 : progress < .77 ? 1 : 2;
+        const paused = this.hasAttribute("data-paused");
+        for (const [i, key] of ["memory", "workflow"].entries()) {
+          const t = paused ? 1 : smooth(clamp((progress - i * .5) * 2));
+          this.style.setProperty(`--${key}-y`, `${((t - 1) * 86).toFixed(2)}px`);
+          this.style.setProperty(`--${key}-link`, (.16 + .84 * smooth(clamp(t * 3 - 2))).toFixed(3));
+        }
+        if (current !== active) {
+          active = current;
+          buttons.forEach((button, index) => {
+            const selected = index === active;
+            button.setAttribute("aria-current", selected ? "step" : "false");
+            button.closest("article")!.toggleAttribute("data-active", selected);
+          });
+        }
+      };
+
+      const schedule = () => {
+        if (!this.frame) this.frame = requestAnimationFrame(update);
+      };
+      const pause = (value: boolean) => {
+        this.toggleAttribute("data-paused", value);
+        motion.setAttribute("aria-label", value ? "Play animation" : "Pause animation");
+        update();
+      };
+
+      const measure = () => {
+        inset = Math.max(0, (window.innerHeight - stage.offsetHeight) / 2);
+        this.style.setProperty("--inset", `${inset}px`);
+        schedule();
+      };
+      const configure = () => {
+        this.toggleAttribute("data-ready", !reduced.matches);
+        active = -1;
+        buttons.forEach(button => {
+          button.disabled = reduced.matches;
+          button.removeAttribute("aria-current");
+          button.closest("article")!.removeAttribute("data-active");
+        });
+        if (reduced.matches) this.removeAttribute("style");
+        else measure();
+        pause(reduced.matches);
+      };
+      configure();
+      reduced.addEventListener("change", configure, { signal });
+      motion.addEventListener("click", () => pause(!this.hasAttribute("data-paused")), { signal });
+      buttons.forEach((button, i) => {
+        button.addEventListener("click", () => {
+          const start = window.scrollY + this.getBoundingClientRect().top;
+          const distance = this.offsetHeight - stage.offsetHeight;
+          window.scrollTo({
+            top: start - inset + distance * i / 2,
+            behavior: this.hasAttribute("data-paused") ? "instant" : "smooth",
+          });
+        }, { signal });
+      });
+      window.addEventListener("scroll", schedule, { passive: true, signal });
+      window.addEventListener("resize", measure, { signal });
+      const observer = new IntersectionObserver(([entry]) => {
+        this.toggleAttribute("data-offscreen", !entry.isIntersecting);
+      });
+      observer.observe(this);
+      signal.addEventListener("abort", () => observer.disconnect());
+    }
+
+    disconnectedCallback() {
+      this.events?.abort();
+      cancelAnimationFrame(this.frame);
+      this.frame = 0;
+    }
+  }
+
+  if (!customElements.get("city-story")) customElements.define("city-story", CityStory);
+</script>
+
+<style>
+  city-story {
+    display: block;
+    --accent: #70baff;
+    scroll-margin-top: var(--inset, 0px);
+  }
+  city-story[data-ready]::after {
+    content: "";
+    display: block;
+    height: 110svh;
+  }
+  .stage {
+    position: sticky;
+    top: var(--inset, 0px);
+    padding: 2rem 0 1rem;
+  }
+  .scene {
+    margin: auto;
+    width: min(100%, max(840px, 235svh - 720px), 1660px);
+    position: relative;
+  }
+  .scene::before {
+    content: "";
+    position: absolute;
+    inset: -20% -30%;
+    background: radial-gradient(ellipse closest-side, #0a2c5d9e, transparent);
+    pointer-events: none;
+  }
+  .scene :global(svg.city) { position: relative; }
+  .guide {
+    position: relative;
+    margin: 0 auto;
+    width: min(92%, 880px);
+    text-align: center;
+  }
+  .chapters { display: grid; gap: 2rem; }
+  [data-ready] .chapters {
+    display: flex;
+    justify-content: center;
+    gap: clamp(1rem, 4vw, 4rem);
+    padding-bottom: 7.5rem;
+  }
+  .jump {
+    padding: .9rem 0;
+    border-top: 2px solid #ffffff29;
+    color: #a9b6d0;
+    font-size: clamp(.88rem, 1.55vw, 1.15rem);
+    font-weight: 600;
+  }
+  [data-ready] .jump { cursor: pointer; }
+  .jump span { color: var(--accent); margin-right: .4em; font-size: .8em; }
+  .jump:hover, [data-active] .jump { border-color: var(--accent); color: white; }
+  p { color: #b6c5df; max-width: 575px; margin: auto; text-wrap: pretty; font-size: 1.05rem; line-height: 1.6; }
+  [data-ready] p { position: absolute; top: 4.25rem; inset-inline: 0; }
+  [data-ready] article:not([data-active]) p { visibility: hidden; }
+  .motion {
+    position: absolute;
+    right: 0;
+    top: .55rem;
+    display: grid;
+    place-items: center;
+    padding: .6rem;
+    border-radius: 50%;
+    border: 1px solid #ffffff32;
+    color: #c8daf5;
+    cursor: pointer;
+  }
+  .motion:hover { background: #ffffff18; }
+  city-story:not([data-ready]) .motion,
+  city-story:not([data-paused]) .motion :global(svg:last-child),
+  [data-paused] .motion :global(svg:first-child) { display: none; }
+  city-story[data-ready]:not([data-paused], [data-offscreen]) { --motion-state: running; }
+  city-story:not([data-ready]) .stage { position: static; }
+  city-story:not([data-ready]) .jump { color: white; border-color: var(--accent); }
+  @media (max-width: 760px) {
+    .stage { padding-top: 4.25rem; }
+    .scene { width: min(130%, 112svh); left: 50%; transform: translateX(-50%); }
+    /* Leave room for the second line of the sandbox label below the SVG. */
+    .guide { margin-top: calc(1.25rem + 3.5vw); }
+    .motion { top: auto; bottom: 0; right: calc(50% - 19px); }
+    .jump span { display: none; }
+    [data-ready] .chapters { gap: clamp(.5rem, 4vw, 2rem); padding-bottom: 10rem; }
+    p { font-size: 1rem; }
+  }
+</style>

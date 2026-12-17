@@ -1,0 +1,313 @@
+---
+import AgentMarks from "./AgentMarks.astro";
+import Landscape from "./Landscape.astro";
+
+// Elbows start on the outside edge on wide screens and above or below
+// the group when labels need to fit inside the grid on narrow screens.
+const agentLabel = { edge: 135, tip: [0, 75], end: [29, 104] };
+const sites = [
+  { x: 432, y: 222, side: -1, type: "memory", label: ["Memory"], edge: 93, tip: [-55, -99], end: [-15, -139] },
+  { x: 1008, y: 222, side: 1, type: "workflow", label: ["Orchestration"], edge: 100, tip: [0, -120], end: [-19, -139] },
+  { x: 432, y: 478, side: -1, type: "direct", label: ["Direct Agents"], ...agentLabel, edge: 121 },
+  { x: 1008, y: 478, side: 1, type: "delegate", label: ["Delegated Agent", "Sandboxes"], ...agentLabel },
+];
+const agents = [
+  { x: -81, y: -36, mark: "claude" },
+  { x: 81, y: -36, mark: "codex" },
+  { x: 0, y: 36, mark: "pi" },
+];
+const racks = [
+  { x: 0, y: -32, units: 8 },
+  { x: -72, y: 0, units: 5 },
+  { x: 72, y: 0, units: 6 },
+  { x: 0, y: 32, units: 3 },
+];
+---
+
+<svg class="city" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1440 640" role="img"
+  aria-label="Direct agents connect from outside your infrastructure through a gateway. Delegated agent sandboxes isolate each agent in its own container. Claude, Codex and pi illustrate both modes. Your organization controls memory and orchestration." fill="none">
+  <AgentMarks />
+  <defs>
+    <radialGradient id="radiance">
+      <stop stop-color="#fff" stop-opacity=".75"/>
+      <stop offset=".48" stop-color="#fff" stop-opacity=".3"/>
+      <stop offset="1" stop-color="#fff" stop-opacity="0"/>
+    </radialGradient>
+    <mask id="halo">
+      <circle r="100" fill="url(#radiance)"/>
+    </mask>
+    <circle id="light" r="100" fill="currentColor" mask="url(#halo)"/>
+    <!-- Echo the lower arc of the Upmaru mark in the light under each platform. -->
+    <linearGradient id="platform-rim">
+      <stop stop-color="var(--brand-blue)"/>
+      <stop offset=".6" stop-color="var(--brand-violet)"/>
+      <stop offset="1" stop-color="var(--brand-orchid)"/>
+    </linearGradient>
+    <linearGradient id="wall" x2="0" y2="1">
+      <stop stop-color="white" stop-opacity="0"/>
+      <stop offset=".8" stop-color="white" stop-opacity=".22"/>
+      <stop offset="1" stop-color="white" stop-opacity=".85"/>
+    </linearGradient>
+    <mask id="rising">
+      <path d="M-95 -196H95V-8L0 35 -95 -8Z" fill="url(#wall)"/>
+    </mask>
+    <path id="tile" d="M-104 -4L-9 -46Q0 -50 9 -46L104 -4Q113 0 104 4L9 46Q0 50 -9 46L-104 4Q-113 0 -104 -4Z"/>
+    <g id="floor">
+      <path d="M-108.5 0v14q0 2 4.5 4l95 42q9 4 18 0l95-42q4.5-2 4.5-4V0" fill="#101439" stroke="url(#platform-rim)" stroke-width="2"/>
+      <path d="M-108 0v14L0 62V45" fill="currentColor" opacity=".2"/>
+      <path d="M-97 13l61 27m132-27-52 23" stroke="url(#platform-rim)" stroke-width="4" stroke-dasharray="2 4"/>
+      <path d="M-28 44l8 3.5m48-3.5-8 3.5" stroke="white" stroke-width="2"/>
+      <use href="#tile" fill="#081938" stroke="currentColor" stroke-width="1.5"/>
+      <use href="#tile" fill="currentColor" opacity=".16"/>
+    </g>
+    <g id="socket">
+      <use href="#light" transform="scale(1.95 .94)" opacity=".42"/>
+      <use href="#light" transform="translate(0 38) scale(1.65 .72)" color="#833bff" opacity=".68"/>
+      <use href="#floor"/>
+      <use href="#tile" transform="translate(0 -3) scale(.92)" stroke="white" stroke-opacity=".75"/>
+      <use href="#tile" transform="translate(0 -3) scale(.8)" fill="#030c20" stroke="currentColor" stroke-dasharray="6 4"/>
+    </g>
+    <g id="beam">
+      <rect x="-95" y="-196" width="190" height="234" fill="currentColor" mask="url(#rising)" opacity=".52"/>
+      <g mask="url(#rising)" stroke="currentColor">
+        {[-91,-86,-74,-57,0,57,74,86,91].map(x => (
+          <path d={`M${x} 36v-226`} stroke-width={Math.abs(x) === 86 ? 6 : 1.6} class="glow"/>
+        ))}
+      </g>
+      <g fill="currentColor">
+        {Array.from({length: 23}, (_, i) => (
+          <circle class="dust" cx={((i * 43) % 183) - 91} cy={-((i * 31) % 70)}
+            r={i % 3 === 0 ? 2 : 1.2}
+            style={`animation-delay: -${i * .57}s; animation-duration: ${3.8 + (i % 6) * .5}s`}/>
+        ))}
+      </g>
+    </g>
+    <g id="client">
+      <use href="#light" y="-54" opacity=".55"/>
+      <rect x="-62" y="-116" width="124" height="102" rx="10" fill="#091d3a" stroke="currentColor" stroke-width="2.5"/>
+      <path d="M-62 -95H62" stroke="currentColor"/>
+      <path d="M-49 -105h1m10 0h1m10 0h1" stroke="#b4e3ff" stroke-linecap="round" stroke-width="5"/>
+      <path d="M-62 -14h124l14 15h-152Z" fill="#164783" stroke="#9ddaff" stroke-width="2"/>
+    </g>
+    <g id="container">
+      <path d="M-85 -16v-90l85-38 85 38v90L0 22Z" fill="#041431" fill-opacity=".74"/>
+      <use href="#floor" transform="translate(0 -14) scale(.86)"/>
+      <use href="#beam" y="-12"/>
+      <!-- Glass walls and the luminous rim of an Incus workspace. -->
+      <g stroke="currentColor" stroke-width="1.6">
+        <path d="M-85 -16v-90l85-38 85 38v90L0 22Z" fill="currentColor" fill-opacity=".12"/>
+        <path d="M-85 -106l85 38 85-38M0-68v90" opacity=".65"/>
+        <path d="M-85 -16l85 38 85-38M-85 -16v-90l85 38 85-38v90" stroke-width="3" class="glow"/>
+        <path d="M-85 -16l85 38 85-38" stroke="white"/>
+        <path d="M-85 -90v-16l16-7m138 0 16 7v16M0 7v15" stroke="white" stroke-width="2.5"/>
+      </g>
+      <ellipse cy="-17" rx="42" ry="14" stroke="currentColor" stroke-width="2" stroke-dasharray="7 3"/>
+      <ellipse cy="-17" rx="30" ry="9" stroke="white"/>
+      <use href="#light" y="-70" transform="scale(.85 1)" opacity=".4"/>
+    </g>
+    <g id="drive">
+      <ellipse rx="38" ry="16" cy="12" fill="#04102a"/>
+      <path d="M-38 0v12a38 16 0 0 0 76 0V0" fill="#12386b" stroke="currentColor"/>
+      <path d="M-31 12q13 7 30 8" stroke="#78c8ff" stroke-width="3" stroke-dasharray="1 3"/>
+      <ellipse rx="38" ry="16" fill="#0b2449" stroke="#8ad3ff" stroke-width="1.5"/>
+      <circle cx="25" cy="16" r="1.5" fill="white"/>
+    </g>
+    <g id="memory">
+      <use href="#floor" transform="translate(0 -12) scale(1.06)"/>
+      {[-55, 55, 0].map(x => (
+        <g transform={`translate(${x} ${x ? -38 : -13})`}>
+          <use href="#light" transform="scale(.7 .5)"/>
+          {Array.from({length: x ? 4 : 3}, (_, i) => <use href="#drive" y={-15 * i}/>)}
+          <ellipse cy={x ? -45 : -30} rx="25" ry="10" stroke="currentColor" stroke-width="3" class="glow"/>
+          <ellipse cy={x ? -45 : -30} rx="10" ry="4" fill="#d4f4ff"/>
+        </g>
+      ))}
+    </g>
+    <g id="step">
+      <path d="M-20 0l20-9 20 9v22L0 31l-20-9Z" stroke="#a4ddff" fill="#1057ad"/>
+      <path d="M0 9l20-9v22L0 31Z" fill="#092e66" stroke="currentColor"/>
+      <path d="M-20 0l20-9 20 9L0 9Z" fill="#70caff" stroke="white"/>
+    </g>
+    <g id="workflow">
+      <use href="#floor" transform="translate(0 -12) scale(1.06)"/>
+      <use href="#light" y="-55" opacity=".45"/>
+      <g transform="translate(0 -75)">
+        <path d="M-80 0L0-36 80 0 0 36Z M0-36V36" stroke="#89ceff" stroke-width="2.5" class="glow"/>
+        <path d="M-80 0L0-36 80 0 0 36Z" stroke="white" stroke-width="3" stroke-dasharray="6 26" class="pulse"/>
+        {[[0,-36],[-80,0],[80,0],[0,0],[0,36]].map(([x,y]) => (
+          <g transform={`translate(${x} ${y})`}>
+            <path d="M0 30v34" stroke="#a8dfff" stroke-dasharray="2 4"/>
+            <use href="#step"/>
+          </g>
+        ))}
+      </g>
+    </g>
+    <g id="rack">
+      <path d="M-59 0v12L0 38l59-26V0" stroke="currentColor" fill="#061936"/>
+      <path d="M-59 0v12L0 38V26Z" fill="#104484"/>
+      <path d="M-52 9l41 18m63-18-41 18" stroke="#81cbff" stroke-dasharray="2 3" stroke-width="4"/>
+      <path d="M-59 0L0-26 59 0 0 26Z" stroke="#81ceff" fill="#113566"/>
+      <path d="M-40 0L0-18 40 0 0 18Z" stroke="currentColor" fill="#092147"/>
+    </g>
+  </defs>
+
+  <Landscape />
+  <g class="network">
+    <!-- Follow the 36 × 16 grid steps from (720, 350). The direct route crosses at (612, 398). -->
+    <path d="M252 238L720 30L1188 238L972 334L1260 462L1008 574Z"
+      stroke="#80c7ff" stroke-width="1.25" stroke-opacity=".6" stroke-dasharray="8 7" fill="#3188ff" fill-opacity=".07"/>
+    <g class="label" text-anchor="middle">
+      <text x="720" y="100">Your infrastructure</text>
+    </g>
+    <g class="wires" stroke-linecap="round" stroke-linejoin="round" transform="translate(720 350)">
+      {sites.map(({side, type, y}) => (
+        <g class={type} transform={`scale(${side} ${Math.sign(y-350)})`}>
+          <path d="M0 0L288 128" stroke="currentColor" stroke-width="12" opacity=".18"/>
+          <path d="M0 0L288 128" stroke="currentColor" stroke-width="2"/>
+          {type !== "direct" && (
+            <g>
+              <path d="M54 8l180 80h36l81 36M9 20l180 80v16l81 36" stroke="currentColor" opacity=".84" stroke-width="1.8"/>
+              <circle cx="189" cy="116" r="4" fill="currentColor"/>
+              <circle cx="234" cy="88" r="3" fill="currentColor"/>
+            </g>
+          )}
+          <path d="M0 0L288 128" class="pulse" stroke="white" stroke-width="4" stroke-dasharray="15 145"/>
+        </g>
+      ))}
+      <path class="bridge" d="M-288 -128L-117 -204H117L288-128" stroke="currentColor" stroke-width="2"/>
+      <path class="bridge pulse" d="M-288 -128L-117 -204H117L288-128" stroke="white" stroke-width="3" stroke-dasharray="16 144"/>
+    </g>
+
+    <g class="gateway" transform="translate(612 398)">
+      <use href="#light" transform="scale(.72 .38)"/>
+      <path d="M-27 -12v-34l54 24v34" stroke="#0b2c5e" stroke-width="12" stroke-linejoin="round"/>
+      <path d="M-27 -12v-34l54 24v34" stroke="#a6e0ff" stroke-width="4" stroke-linejoin="round" class="glow"/>
+      <g class="label">
+        <circle cx="27" cy="12" r="3.5"/>
+        <path d="M27 12v78l28 28h23"/>
+        <text x="88" y="124">Gateway</text>
+      </g>
+    </g>
+
+    <!-- A group of physical hosts at the center of the circuit. -->
+    <g transform="translate(720 328) scale(.83)">
+      <use href="#light" transform="scale(2.8 1.45)" opacity=".55"/>
+      <use href="#socket" transform="scale(1.32)"/>
+      {racks.map(({x, y, units}, i) => (
+        <g transform={`translate(${x} ${y-16})`}>
+          {Array.from({length: units}, (_, i) => <use href="#rack" y={-i * 13}/>)}
+          <path d="M-27 0l27-12 27 12L0 12Z" transform={`translate(0 ${-13*(units-1)})`}
+            stroke="#76c8ff" stroke-width="2" fill="currentColor" fill-opacity=".12"
+            class="glow activity" style={`animation-delay: -${i * 1.5}s`}/>
+        </g>
+      ))}
+    </g>
+
+    {sites.map(({x, y, side, type, label: [label, secondLine], edge, tip, end}) => (
+      <g class={type} transform={`translate(${x} ${y})`}>
+        {y < 350 ? (
+          <>
+            <use href="#socket" transform="scale(1.22)"/>
+            <g class="guides" stroke="currentColor" stroke-width="1.5" stroke-dasharray="3 5">
+              <path d="M-111 0v-86M111 0v-86M0 48v-86"/>
+              <use href="#tile" transform="scale(.75)"/>
+            </g>
+          </>
+        ) : (
+          <path d="M-81-36 0 0 81-36M0 0v36" stroke="currentColor" stroke-width="2"/>
+        )}
+        <g class="module">
+          {y < 350 ? <use class="hovering" href={`#${type}`}/> : agents.map(({x, y, mark}, i) => (
+            <g transform={`translate(${x} ${y}) scale(.64)`}>
+              <use href="#socket"/>
+              <g class="hovering" style={`animation-delay: -${i * 2 + (side + 1) / 2}s`}>
+                <use href={type === "direct" ? "#client" : "#container"}/>
+                <use href={`#mark-${mark}`} fill="white" x="-30" y={type === "direct" ? -85 : -104} width="60" height="60"/>
+              </g>
+            </g>
+          ))}
+          <g class="label" text-anchor={side < 0 ? "end" : "start"}>
+            <g class="leader" transform={`scale(${side} 1)`}>
+              <path d={`M${edge} -74l50-50H211`}/>
+              <circle cx={edge} cy="-74" r="3.5"/>
+            </g>
+            <text class="leader" x={side*222} y="-119">
+              {label}{secondLine && <tspan x={side*222} dy="1.15em">{` ${secondLine}`}</tspan>}
+            </text>
+            <g class="compact" text-anchor="middle">
+              <path d={`M${tip.join(" ")}L${end.join(" ")}h30`}/>
+              <circle cx={tip[0]} cy={tip[1]} r="4"/>
+              <text y={y < 350 ? -158 : 144}>
+                {label}{secondLine && <tspan x="0" dy="1.15em">{` ${secondLine}`}</tspan>}
+              </text>
+            </g>
+          </g>
+        </g>
+      </g>
+    ))}
+  </g>
+</svg>
+
+<style>
+  .city {
+    display: block;
+    width: 100%;
+    overflow: visible;
+    color: #50acff;
+  }
+  .label path { stroke: #a2c7e8; stroke-width: 1.3; }
+  .label circle { fill: #e7f5ff; }
+  .label text {
+    fill: #e2f1ff;
+    paint-order: stroke;
+    stroke: #040919;
+    stroke-width: 4px;
+    stroke-linejoin: round;
+    font-size: 17px;
+    font-weight: 600;
+    letter-spacing: .3px;
+  }
+  .compact { display: none; }
+  .glow { filter: drop-shadow(0 0 6px currentColor); }
+  .memory .module { transform: translateY(var(--memory-y, 0px)); }
+  .workflow .module { transform: translateY(var(--workflow-y, 0px)); }
+  .wires .memory { opacity: var(--memory-link, 1); }
+  .wires .workflow, .bridge { opacity: var(--workflow-link, 1); }
+  .memory .guides { opacity: calc(1 - var(--memory-link, 1)); }
+  .workflow .guides { opacity: calc(1 - var(--workflow-link, 1)); }
+  /* The floating platforms settle as the scroll closes their gap to the grid. */
+  .memory .hovering { --lift: calc(var(--memory-y, 0px) * .07); }
+  .workflow .hovering { --lift: calc(var(--workflow-y, 0px) * .07); animation-delay: -2s; }
+  .hovering { animation: drift 6s ease-in-out infinite; }
+  .activity { animation: illuminate 6s ease-in-out infinite; }
+  .pulse { animation: transmit 3.4s linear infinite; }
+  .memory .pulse, .direct .pulse { animation-direction: reverse; }
+  .dust { animation: rise 3.6s linear infinite; }
+  .hovering, .activity, .pulse, .dust { animation-play-state: var(--motion-state, paused); }
+  @keyframes drift {
+    0%, 100% { transform: translateY(0); }
+    50% { transform: translateY(var(--lift, -7px)); }
+  }
+  @keyframes illuminate {
+    0%, 65%, 100% { fill-opacity: .08; }
+    82% { fill-opacity: .58; }
+  }
+  @keyframes transmit { to { stroke-dashoffset: -160; } }
+  @keyframes rise {
+    from { transform: translateY(34px); opacity: 0; }
+    30%, 60% { opacity: .85; }
+    to { transform: translateY(-160px); opacity: 0; }
+  }
+  @media (min-width: 761px) and (max-width: 1080px) {
+    .label text { font-size: 20px; }
+  }
+  @media (max-width: 760px) {
+    .label text { font-size: 33px; }
+    .label path { stroke-width: 2; }
+    .leader { display: none; }
+    .compact { display: block; }
+  }
+  @media (prefers-reduced-motion: reduce) {
+    .hovering, .activity, .pulse, .dust { animation: none; }
+  }
+</style>

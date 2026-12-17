@@ -13,6 +13,7 @@ export default function llmTestRunOgImage({
     <div
       style={{
         width: "1200px",
+        boxSizing: "border-box",
         height: "630px",
         display: "flex",
         flexDirection: "column",
@@ -34,6 +35,7 @@ export default function llmTestRunOgImage({
           style={{
             display: "flex",
             fontSize: 24,
+            fontFamily: "Space Grotesk",
             fontWeight: 700,
             letterSpacing: 1.1,
             color: "#38bdf8",
@@ -46,6 +48,7 @@ export default function llmTestRunOgImage({
             display: "flex",
             fontSize: 72,
             lineHeight: 1.05,
+            fontFamily: "Space Grotesk",
             fontWeight: 700,
             color: "#f8fafc",
             maxWidth: "1040px",
