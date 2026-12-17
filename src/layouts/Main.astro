@@ -10,7 +10,7 @@ import {
 } from "@hugeicons/core-free-icons";
 const defaultTitle = "Upmaru";
 const defaultDescription =
-  "Upmaru is the AI-native stack for builders and creators, combining infrastructure, intelligence, and application layers.";
+  "Upmaru builds software to help organizations own their AI infrastructure, memory, and orchestration so they can change models without losing their work.";
 const site = Astro.site ?? new URL("https://upmaru.com");
 const defaultImage = new URL("/og.png", site).toString();
 const {
@@ -43,9 +43,10 @@ const isLlmTestsPath = pathname.startsWith("/llm-tests");
     <meta name="generator" content={Astro.generator} />
     <meta name="agd-partner-manual-verification" />
     <script
+      is:inline
       defer
-      data-domain="upmaru.com"
-      src="https://plausible.io/js/script.js"></script>
+      src="https://t.watchdog.io/w.js"
+      data-site="wd_aad88bf47e3041289639"></script>
     <title>{title}</title>
     <meta name="description" content={description} />
     <meta property="og:type" content="website" />
@@ -117,14 +118,14 @@ const isLlmTestsPath = pathname.startsWith("/llm-tests");
     </main>
 
     <footer
-      class="footer sm:footer-horizontal footer-center gap-y-1 bg-transparent text-base-content px-4 py-10 mt-16"
+      class="mt-16 flex flex-col items-center gap-2 px-4 py-10 text-center text-sm text-base-content"
     >
       <aside>
         <p>
-          Copyright © {new Date().getFullYear()} - All right reserved by Upmaru, Inc.
+          © {new Date().getFullYear()} Upmaru, Inc. All rights reserved.
         </p>
       </aside>
-      <nav class="grid grid-flow-col gap-3 items-center">
+      <nav aria-label="Footer" class="flex flex-wrap items-center justify-center gap-2 sm:gap-3">
         <a href="/" class="link link-hover">Home</a>
         <span>&bull;</span>
         <a href="/blog" class="link link-hover">Blog</a>

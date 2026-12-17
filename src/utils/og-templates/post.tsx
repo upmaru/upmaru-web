@@ -17,6 +17,7 @@ export default function postOgImage(
     <div
       style={{
         width: "1200px",
+        boxSizing: "border-box",
         height: "630px",
         display: "flex",
         position: "relative",
@@ -59,6 +60,7 @@ export default function postOgImage(
           display: "flex",
           alignItems: "center",
           fontSize: 26,
+          fontFamily: "Space Grotesk",
           fontWeight: 700,
           color: "#38bdf8",
           letterSpacing: 1.2,
@@ -78,6 +80,7 @@ export default function postOgImage(
           style={{
             fontSize: 62,
             lineHeight: 1.1,
+            fontFamily: "Space Grotesk",
             fontWeight: 700,
             color: "#f8fafc",
           }}

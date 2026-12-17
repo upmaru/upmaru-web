@@ -75,7 +75,7 @@ The chart below is meant to be read simply: the further left a task sits, the mo
   "theme": "base",
   "themeVariables": {
     "background": "#0b1220",
-    "fontFamily": "SN Pro, system-ui, sans-serif",
+    "fontFamily": "Inter, system-ui, sans-serif",
     "primaryColor": "#0f172a",
     "primaryTextColor": "#e2e8f0",
     "lineColor": "#38bdf8",
@@ -170,7 +170,7 @@ There is another important pattern here. Once a task becomes highly operationali
   "theme": "base",
   "themeVariables": {
     "background": "#0b1220",
-    "fontFamily": "SN Pro, system-ui, sans-serif",
+    "fontFamily": "Inter, system-ui, sans-serif",
     "primaryColor": "#0f172a",
     "primaryTextColor": "#e2e8f0",
     "lineColor": "#38bdf8",
@@ -263,7 +263,7 @@ But this relationship is not absolute. Some tasks are highly deterministic and s
   "theme": "base",
   "themeVariables": {
     "background": "#0b1220",
-    "fontFamily": "SN Pro, system-ui, sans-serif",
+    "fontFamily": "Inter, system-ui, sans-serif",
     "primaryColor": "#0f172a",
     "primaryTextColor": "#e2e8f0",
     "lineColor": "#38bdf8",
@@ -374,7 +374,7 @@ That separation matters. The creator acts as a validator between generation and 
     "primaryBorderColor": "#38bdf8",
     "primaryTextColor": "#e2e8f0",
     "lineColor": "#38bdf8",
-    "fontFamily": "SN Pro, system-ui, sans-serif"
+    "fontFamily": "Inter, system-ui, sans-serif"
   }
 }}%%
 flowchart LR

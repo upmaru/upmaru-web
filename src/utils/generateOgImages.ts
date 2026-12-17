@@ -21,21 +21,17 @@ function toArrayBuffer(buffer: Buffer): ArrayBuffer {
   ) as ArrayBuffer;
 }
 
-async function loadSnProFonts() {
-  const regularPath =
-    require.resolve("@fontsource/sn-pro/files/sn-pro-latin-400-normal.woff");
-  const boldPath =
-    require.resolve("@fontsource/sn-pro/files/sn-pro-latin-700-normal.woff");
-
-  const [fontRegular, fontBold] = await Promise.all([
-    readFile(regularPath).then(toArrayBuffer),
-    readFile(boldPath).then(toArrayBuffer),
-  ]);
-
-  return { fontRegular, fontBold };
-}
-
-const { fontRegular, fontBold } = await loadSnProFonts();
+// Satori uses the static WOFF files from the same packages as the site.
+const [bodyFont, displayFont] = await Promise.all([
+  readFile(
+    require.resolve("@fontsource/inter/files/inter-latin-400-normal.woff"),
+  ).then(toArrayBuffer),
+  readFile(
+    require.resolve(
+      "@fontsource/space-grotesk/files/space-grotesk-latin-700-normal.woff",
+    ),
+  ).then(toArrayBuffer),
+]);
 
 const options: SatoriOptions = {
   width: 1200,
@@ -43,14 +39,14 @@ const options: SatoriOptions = {
   embedFont: true,
   fonts: [
     {
-      name: "SN Pro",
-      data: fontRegular,
+      name: "Inter",
+      data: bodyFont,
       weight: 400,
       style: "normal",
     },
     {
-      name: "SN Pro",
-      data: fontBold,
+      name: "Space Grotesk",
+      data: displayFont,
       weight: 700,
       style: "normal",
     },

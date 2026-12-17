@@ -1,0 +1,59 @@
+<!-- Wordmark from betterstack.com/cloud. Other marks from svgl.app. -->
+<aside aria-labelledby="providers-title">
+  <div>
+    <h4 id="providers-title">Planned cloud providers</h4>
+    <p>You’ll be able to launch servers in your own cloud accounts and manage them as one fleet.</p>
+  </div>
+  <ul>
+    <li><img src="/providers/aws.svg" alt="AWS" width="58" height="35" /></li>
+    <li><img src="/providers/google-cloud.svg" alt="" width="30" height="30" />Google Cloud</li>
+    <li><img src="/providers/better-stack.svg" alt="Better Stack" width="144" height="20" /></li>
+    <li><img src="/providers/digitalocean.svg" alt="" width="26" height="26" />DigitalOcean</li>
+  </ul>
+</aside>
+
+<style>
+  aside {
+    grid-column: 1 / -1;
+    display: flex;
+    align-items: center;
+    gap: 2.5rem;
+    margin-top: clamp(2rem, 4vw, 3.5rem);
+    padding-top: 2rem;
+    border-top: 1px solid #9ecaff1f;
+  }
+  h4 {
+    color: white;
+    font-size: 1.3rem;
+    font-weight: 500;
+    letter-spacing: -.025em;
+  }
+  p { max-width: 23rem; font-size: .925rem; margin-top: .3rem; }
+  ul {
+    flex: 1;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 1.5rem;
+  }
+  li {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: .45rem;
+    color: #deebff;
+    font-weight: 600;
+    letter-spacing: -.025em;
+    white-space: nowrap;
+  }
+  img { filter: brightness(0) invert(1); opacity: .9; }
+  @media (max-width: 1100px) {
+    aside { flex-direction: column; align-items: stretch; gap: 1.5rem; }
+    p { max-width: none; }
+  }
+  @media (max-width: 800px) {
+    ul { display: grid; grid-template-columns: repeat(2, 1fr); gap: 1.5rem .75rem; }
+    li { font-size: clamp(.85rem, 4vw, 1.05rem); }
+    img { max-width: 95%; }
+  }
+</style>

@@ -1,0 +1,156 @@
+---
+interface Props {
+  product: "Macus" | "Omacus" | "Opsmaru";
+}
+
+const { product } = Astro.props;
+const laptop = product === "Macus";
+const fleet = product === "Opsmaru";
+const label = fleet ? "node-02" : laptop ? "Linux VM" : "Bare metal";
+const id = (name: string) => `${product}-${name}`;
+const paint = (name: string) => `url(#${id(name)})`;
+const racks = fleet ? [[260, 156], [148, 208], [372, 208]] : [[356, 194]];
+---
+
+<svg viewBox="0 0 520 350" fill="none" aria-hidden="true">
+  <defs>
+    <linearGradient id={id("rim")}>
+      <stop stop-color="var(--brand-blue)" />
+      <stop offset=".6" stop-color="var(--brand-violet)" />
+      <stop offset="1" stop-color="var(--brand-orchid)" />
+    </linearGradient>
+    <linearGradient id={id("glass")} x2="1" y2="1">
+      <stop stop-color="#23549a"/>
+      <stop offset=".55" stop-color="#0b2852"/>
+      <stop offset="1" stop-color="#0a1233"/>
+    </linearGradient>
+    <radialGradient id={id("halo")}>
+      <stop stop-color="#833bff" stop-opacity=".68"/>
+      <stop offset="1" stop-color="#833bff" stop-opacity="0"/>
+    </radialGradient>
+    <pattern id={id("grid")} width="40" height="18" patternUnits="userSpaceOnUse">
+      <path d="M0 0L40 18M40 0L0 18" stroke="#5caeff" stroke-opacity=".31" stroke-width=".7"/>
+    </pattern>
+    <g id={id("box")} stroke="#71c6ff" stroke-linejoin="round">
+      <path d="M-32 -27L0 -42L32 -27V7L0 22L-32 7Z" fill="#237ad1" fill-opacity=".76"/>
+      <path d="M0 -12L32 -27V7L0 22Z" fill="#113970"/>
+      <path d="M-32 -27L0 -42L32 -27L0 -12Z" fill="#54b2ff" stroke="#c9efff"/>
+      <path d="M-15 -27L0 -34L15 -27L0 -20Z" fill="#9fdfff" stroke="white"/>
+      <path d="M-25 -17V2M-19 -14V5M-13 -11V8" stroke="#9fe2ff" stroke-width="2"/>
+    </g>
+  </defs>
+
+  <!-- A common platform keeps the same projection and scale across all three hosts. -->
+  <ellipse cx="260" cy="233" rx="258" ry="115" fill={paint("halo")}/>
+  <path d="M60 207v28l200 90 200-90v-28" fill="#101b44" stroke={paint("rim")} stroke-width="2"/>
+  <path d="M260 294v30l199-90v-26" fill="#080f28"/>
+  <path d="M60 207L260 117L460 207L260 297Z" fill={paint("glass")} stroke="#6abfff" stroke-width="1.6"/>
+  <path d="M60 207L260 117L460 207L260 297Z" fill={paint("grid")}/>
+  <path d="M81 207L260 127L439 207L260 287Z" stroke="#65b9ff" stroke-opacity=".63"/>
+  <path d="M78 227l37 17m81 36 46 21m36 0 119-54" stroke={paint("rim")} stroke-dasharray="3 4" stroke-width="6"/>
+  <path d="M412 240l11-5m6-3 11-5" stroke="#a9eaff" stroke-width="3"/>
+  <text transform="translate(132 259) skewY(24.23)" fill="#e2f4ff">ExOS</text>
+
+  {fleet ? (
+    <g stroke="#80cfff" stroke-width="2">
+      <path d="M148 208L260 157L372 208L260 259Z" stroke-dasharray="5 4"/>
+      <path d="M148 208L260 259L372 208M260 259V157" />
+      <circle cx="260" cy="259" r="5" fill="#d7faff"/>
+    </g>
+  ) : (
+    <path d="M222 239L267 259L400 199L353 178M242 239L267 250L367 205" stroke="#6bb9ff" stroke-width="2"/>
+  )}
+
+  {!laptop && racks.map(([x, y], index) => (
+    <g transform={`translate(${x} ${y})`}>
+      {Array.from({length: fleet ? 4 : 6}, (_, i) => (
+        <g transform={`translate(0 ${-17*i})`} stroke="#5eafff">
+          <path d="M-50 -14L0 -36L50 -14V1L0 23L-50 1Z" fill="#0b1837"/>
+          <path d="M-50 -14L0 8V23L-50 1Z" fill="#163972"/>
+          <path d="M-50 -14L0 -36L50 -14L0 8Z" fill="#1b4883"/>
+          <path d="M-40 -2l29 13m23 0 12-5" stroke-width="4" stroke-dasharray="2 3"/>
+          <path d="M31 3l9-4" stroke={index === 2 ? "#ce9cff" : "#adf5ff"} stroke-width="3"/>
+        </g>
+      ))}
+    </g>
+  ))}
+
+  {!fleet && (
+    <g>
+      {laptop ? (
+        <g transform="matrix(1 .45 -1 .45 196 154)">
+          <rect width="152" height="80" y="9" rx="5" fill="#0c1c45" stroke="#74c7ff"/>
+          <rect width="152" height="82" rx="5" fill="#244b83" stroke="#a3dbff"/>
+          <rect x="8" y="6" width="136" height="46" rx="3" fill="#051638"/>
+          {[13,23,33,43].map(y => <path d={`M12 ${y}h128`} stroke="#3c6fa8" stroke-width="7" stroke-dasharray="8 2"/>)}
+          <rect x="54" y="56" width="44" height="20" rx="3" stroke="#68a9ee"/>
+        </g>
+      ) : (
+        <g fill="#163c79" stroke="#81caff" stroke-width="1.5">
+          <path d="M147 195l42-19 56 25-42 19Z"/>
+          <path d="M181 190v-47l29 13v47Z"/>
+          <path d="M141 208l91 41-23 10-91-41Z" fill="#10294c"/>
+          <path d="M132 218l77 35m-70-39 77 35" stroke-dasharray="4 2" stroke-width="3"/>
+        </g>
+      )}
+      <g transform={laptop ? "translate(196 43) skewY(24.23)" : "translate(110 43) skewY(24.23)"}>
+        <rect x="4" y="-3" width={laptop ? 152 : 180} height="114" rx="7" fill="#234880" stroke="#75bfff"/>
+        <rect width={laptop ? 152 : 180} height="114" rx="7" fill="#070f24" stroke="#a6dfff" stroke-width="1.6"/>
+        <rect x="6" y="6" width={laptop ? 140 : 168} height="100" rx="3" fill={paint("glass")}/>
+        <path d="M15 14h1m6 0h1m6 0h1" stroke-linecap="round" stroke-width="3" stroke="#a3d7ff"/>
+        {laptop ? (
+          <g transform="translate(76 68)">
+            <use href={`#${id("box")}`} transform="scale(.85)"/>
+          </g>
+        ) : (
+          <g stroke="#66b4f4">
+            <rect x="12" y="24" width="82" height="76" rx="3" fill="#071c36"/>
+            <rect x="99" y="24" width="69" height="35" rx="3"/>
+            <rect x="99" y="64" width="69" height="36" rx="3"/>
+            <path d="M20 35l5 4-5 4m9 0h9M110 36h42m-42 8h27" stroke-width="2.5"/>
+            <path d="M20 57h52m-52 9h38m-38 9h62m-62 9h28" stroke={paint("rim")} stroke-width="3"/>
+            <path d="M108 88l12-12 11 9 9-6 9 3 12-10" stroke="#b7e5ff" stroke-width="2"/>
+          </g>
+        )}
+      </g>
+    </g>
+  )}
+
+  {laptop && <path d="M389 199v-64" stroke="#89cfff" stroke-dasharray="4 4"/>}
+  <g transform={fleet ? "translate(372 127)" : laptop ? "translate(389 168)" : "translate(356 88)"}>
+    <g class="workload">
+      <use href={`#${id("box")}`}/>
+      <path d="M0 -42v-20l20-20h18" stroke="#a9ccf6" stroke-width="1.5"/>
+      <circle cy="-42" r="3" fill="white"/>
+      <text x="44" y="-77" fill="#d5e9ff">{label}</text>
+    </g>
+  </g>
+</svg>
+
+<style>
+  svg {
+    width: 100%;
+    grid-column: 2;
+    grid-row: 1 / 3;
+    overflow: visible;
+    background: radial-gradient(ellipse closest-side, #14418677, transparent);
+  }
+  text { font: 600 16px var(--font-sans); }
+  @media (max-width: 800px) {
+    svg { max-width: 440px; margin: 1rem auto; }
+    text { font-size: 18px; }
+  }
+  @media (prefers-reduced-motion: no-preference) {
+    @supports (animation-timeline: view()) {
+      .workload {
+        animation: settle linear both;
+        animation-timeline: view();
+        animation-range: entry 0% cover 40%;
+      }
+      @keyframes settle {
+        from { opacity: .4; transform: translateY(-26px); }
+        to { opacity: 1; transform: translateY(0); }
+      }
+    }
+  }
+</style>
