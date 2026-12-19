@@ -1,6 +1,12 @@
 ---
 import Main from "../../layouts/Main.astro";
 import { simpleTamaQ12026Suites } from "../../data/llm-tests/simple-tama-agentic-workflow-q1-2026/suites";
+import {
+  MUSE_VS_QWEN4_DESCRIPTION,
+  MUSE_VS_QWEN4_SLUG,
+  MUSE_VS_QWEN4_TITLE,
+  museVsQwen4Suites,
+} from "../../data/llm-tests/muse-glimmer-vs-qwen4/suites";
 
 const seenProviderIcons = new Set<string>();
 const simpleTamaProviderIcons = simpleTamaQ12026Suites
@@ -14,13 +20,27 @@ const simpleTamaProviderIcons = simpleTamaQ12026Suites
     return true;
   });
 
+const museVsQwen4ProviderIcons = museVsQwen4Suites.map((suite) => ({
+  src: suite.iconSrc,
+  alt: suite.iconAlt || `${suite.title} icon`,
+}));
+
 const testRuns = [
+  {
+    slug: MUSE_VS_QWEN4_SLUG,
+    title: MUSE_VS_QWEN4_TITLE,
+    description: MUSE_VS_QWEN4_DESCRIPTION,
+    status: "Completed",
+    statusTone: "success",
+    providers: museVsQwen4ProviderIcons,
+  },
   {
     slug: "simple-tama-agentic-workflow-q1-2026",
     title: "Simple Tama Agentic Workflow - Q1 2026",
     description:
       "Simple agentic workflow to test the quality of output based on set criteria and latency of the agent's response.",
-    status: "Ongoing",
+    status: "Completed",
+    statusTone: "success",
     providers: simpleTamaProviderIcons,
   },
 ];
@@ -184,7 +204,16 @@ const faqs = [
                   </a>
                 </h3>
                 {run.status && (
-                  <span class="badge badge-warning badge-sm">{run.status}</span>
+                  <span
+                    class:list={[
+                      "badge badge-sm",
+                      run.statusTone === "success"
+                        ? "badge-success"
+                        : "badge-warning",
+                    ]}
+                  >
+                    {run.status}
+                  </span>
                 )}
               </div>
               <p class="mt-2 text-base-content/75">{run.description}</p>

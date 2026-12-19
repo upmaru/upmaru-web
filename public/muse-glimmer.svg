@@ -1,0 +1,16 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" width="64" height="64" fill="none">
+  <defs>
+    <linearGradient id="glimmer-bg" x1="8" y1="6" x2="56" y2="58" gradientUnits="userSpaceOnUse">
+      <stop offset="0%" stop-color="#38bdf8" />
+      <stop offset="55%" stop-color="#6366f1" />
+      <stop offset="100%" stop-color="#a855f7" />
+    </linearGradient>
+  </defs>
+  <rect x="4" y="4" width="56" height="56" rx="16" fill="url(#glimmer-bg)" />
+  <path
+    d="M32 13L36.2 26.8L50 31L36.2 35.2L32 49L27.8 35.2L14 31L27.8 26.8L32 13Z"
+    fill="#f8fafc"
+  />
+  <circle cx="46" cy="18" r="3" fill="#e0f2fe" />
+  <circle cx="19" cy="45" r="2.2" fill="#e0f2fe" fill-opacity="0.9" />
+</svg>
