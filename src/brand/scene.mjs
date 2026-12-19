@@ -166,7 +166,7 @@ const memoryStack = (kit, x, y) =>
   kit.shadow(x, y, 76) + tile(x, y, 76) +
   kit.drum(x - 28, y - 28, 25, 4) + kit.drum(x + 34, y - 30, 25, 3) + kit.drum(x - 30, y + 34, 25, 3) + kit.drum(x + 32, y + 32, 25, 2);
 
-function workflow(kit, x, y) {
+function workflow(kit, x, y, middle = CORE) {
   const nodes = [[-44, -44], [44, -44], [0, 0], [-44, 44], [44, 44]];
   const z = 62;
   const at = ([a, b], h) => [x + a, y + b, h];
@@ -174,7 +174,7 @@ function workflow(kit, x, y) {
     kit.shadow(x, y, 76) + tile(x, y, 76) +
     nodes.map((p) => line([at(p, 10), at(p, z)], v("edge"), 1.4, ' stroke-dasharray="2 4"')).join("") +
     [[0, 1], [0, 3], [1, 2], [3, 2], [2, 4]].map(([a, b]) => line([at(nodes[a], z + 10), at(nodes[b], z + 10)], v("wire"), 2.6)).join("") +
-    nodes.map(([a, b], i) => box(x + a, y + b, 14, 14, 22, z, i === 2 ? CORE : PLAIN)).join("")
+    nodes.map(([a, b], i) => box(x + a, y + b, 14, 14, 22, z, i === 2 ? middle : PLAIN)).join("")
   );
 }
 
@@ -216,12 +216,54 @@ export function hero(id) {
   return { defs: kit.defs + ring.defs, body: s };
 }
 
-/** Small scenes: "macus", "omacus", "opsmaru", "memory" and "workflow". */
+/** The one thing to follow through the story: a fix the team keeps. */
+const FIX = ["#a5f0ff", "#24bcff", "#1584d8", "#e0fbff"];
+/** The ring's orchid, for the step that waits for a person. */
+const GATE = ["#f0a8ff", "#ce6cf0", "#a06de0", "#f8d4ff"];
+const fix = (x, y, z, size = 11) => box(x, y, size, size, size * 1.7, z, FIX);
+
+/**
+ * One bug fix in three parts that join up: saved on a laptop, made into a workflow, run on a fleet.
+ * Each part is centered in a box STORY_WIDTH wide. `links` join the parts and belong to the first.
+ */
+export const STORY_WIDTH = 430;
+export function story(id) {
+  const kit = makeKit(id);
+  const at = (a, b) => [(a / C + b / S) / 2, (b / S - a / C) / 2];
+  const road = (points) =>
+    line(points, v("road"), 8) + line(points, "var(--page)", 4) + line(points, v("wire"), 2, ' stroke-dasharray="3 11" class="flow"');
+  // Leaves along one ground axis, runs level and arrives along the other.
+  const over = ([ax, ay], [bx, by], rise) => road([[ax, ay], [ax, ay - rise], [ax + ay - rise - by, by], [bx, by]]);
+  const under = ([ax, ay], [bx, by], drop) => road([[ax, ay], [ax, ay + drop], [ax + ay + drop - by, by], [bx, by]]);
+
+  const laptopAt = at(-148, 34), memory = at(76, 0), desk = at(-148, 34), flow = at(66, 0), fleet = at(34, 0);
+  const next = (point, parts) => at((point[0] - point[1]) * C + parts * STORY_WIDTH, (point[0] + point[1]) * S);
+
+  const save = over(laptopAt, memory, 130) + kit.shadow(...laptopAt, 44) + tile(...laptopAt, 44, 0, 8) +
+    laptop(laptopAt[0] - 8, laptopAt[1] - 10, 28, "claude", 8) + fix(laptopAt[0] + 27, laptopAt[1] + 27, 8, 8) + memoryStack(kit, ...memory) + fix(memory[0] + 32, memory[1] + 32, 47);
+
+  const plan = over(desk, flow, 130) + kit.shadow(...desk, 38) + tile(...desk, 38, 0, 8) +
+    rack(...desk, 84, 25, 8) + workflow(kit, ...flow, FIX);
+
+  const hosts = [[-62, -62, 80], [62, -62, 58], [-62, 62, 58], [62, 62, 36]];
+  const [fx, fy] = fleet;
+  const gate = [fx - 176, fy];
+  const run =
+    road([[fx - 222, fy], [fx - 90, fy]]) +
+    box(gate[0], gate[1] - 24, 8, 5, 48, 0, CORE) +
+    box(gate[0], gate[1] + 24, 8, 5, 48, 0, CORE) +
+    box(...gate, 8, 31, 9, 48, GATE) +
+    line([[fx - 62, fy - 62], [fx + 62, fy - 62], [fx + 62, fy + 62], [fx - 62, fy + 62], [fx - 62, fy - 62]], v("wire"), 2.4) +
+    hosts.map(([x, y, h]) => kit.shadow(fx + x, fy + y, 32) + tile(fx + x, fy + y, 38, 0, 7) + rack(fx + x, fy + y, h, 25, 7) + fix(fx + x, fy + y, h + 7, 9)).join("");
+
+  const farFleet = next(fleet, 2);
+  const links = over(memory, next(flow, 1), 130) + over(next(flow, 1), [farFleet[0] - 222, farFleet[1]], 222) + under(farFleet, memory, 178);
+  return { defs: kit.defs, links, parts: [save, plan, run] };
+}
+
+/** Small scenes: "macus", "omacus" and "opsmaru". */
 export function mini(id, kind) {
   const kit = makeKit(id);
-  if (kind === "memory" || kind === "workflow") {
-    return { defs: kit.defs, body: kind === "memory" ? memoryStack(kit, 0, 0) : workflow(kit, 0, 0) };
-  }
   const ring = kit.ring(170, 146, 13);
   let s = ring.back;
   if (kind === "macus") {

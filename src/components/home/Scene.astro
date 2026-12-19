@@ -2,17 +2,14 @@
 import { mini } from "../../brand/scene.mjs";
 
 // A small isometric scene. Agent marks come from the hero's symbols.
-const { kind, class: className } = Astro.props as {
-  kind: "macus" | "omacus" | "opsmaru" | "memory" | "workflow";
-  class?: string;
+const { kind } = Astro.props as {
+  kind: "macus" | "omacus" | "opsmaru";
 };
 const { defs, body } = mini(`${kind}-`, kind);
-const platform = kind === "memory" || kind === "workflow";
 ---
 
 <svg
-  viewBox={platform ? "-165 -150 330 240" : "-225 -172 450 300"}
-  class={className}
+  viewBox="-225 -172 450 300"
   fill="none"
   aria-hidden="true"
 >
