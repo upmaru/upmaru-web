@@ -1,28 +1,219 @@
-@import "@fontsource/inter/400.css";
-@import "@fontsource/inter/500.css";
-@import "@fontsource/inter/600.css";
-@import "@fontsource/inter/700.css";
-@import "@fontsource/space-grotesk/500.css";
-@import "@fontsource/space-grotesk/600.css";
-@import "@fontsource/space-grotesk/700.css";
+@import "@fontsource/host-grotesk/400.css";
+@import "@fontsource/host-grotesk/500.css";
+@import "@fontsource/host-grotesk/600.css";
+@import "@fontsource/host-grotesk/700.css";
+@import "@fontsource/jetbrains-mono/400.css";
+@import "@fontsource/jetbrains-mono/600.css";
 @import "tailwindcss";
+@import "../design/tokens.css";
 @plugin "@tailwindcss/typography";
 @plugin "daisyui" {
   exclude: properties;
-  themes:
-    night --default,
-    business;
+  themes: false;
+}
+
+/* Both themes read the shared tokens, so change colors in upmaru/design. */
+@plugin "daisyui/theme" {
+  name: "light";
+  default: true;
+  prefersdark: false;
+  color-scheme: light;
+  --color-base-100: var(--page);
+  --color-base-200: var(--panel);
+  --color-base-300: var(--line);
+  --color-base-content: var(--ink);
+  --color-primary: var(--link);
+  --color-primary-content: var(--page);
+  --color-secondary: var(--muted);
+  --color-secondary-content: var(--page);
+  --color-accent: var(--live);
+  --color-accent-content: var(--page);
+  --color-neutral: var(--action);
+  --color-neutral-content: var(--on-action);
+  --color-info: var(--live);
+  --color-info-content: var(--page);
+  --color-success: var(--ok);
+  --color-success-content: var(--page);
+  --color-warning: var(--warn);
+  --color-warning-content: var(--page);
+  --color-error: var(--danger);
+  --color-error-content: var(--page);
+  --radius-selector: 99px;
+  --radius-field: 99px;
+  --radius-box: 12px;
+  --border: 1px;
+  --depth: 0;
+  --noise: 0;
+}
+@plugin "daisyui/theme" {
+  name: "dark";
+  default: false;
+  prefersdark: true;
+  color-scheme: dark;
+  --color-base-100: var(--page);
+  --color-base-200: var(--panel);
+  --color-base-300: var(--line);
+  --color-base-content: var(--ink);
+  --color-primary: var(--link);
+  --color-primary-content: var(--page);
+  --color-secondary: var(--muted);
+  --color-secondary-content: var(--page);
+  --color-accent: var(--live);
+  --color-accent-content: var(--page);
+  --color-neutral: var(--action);
+  --color-neutral-content: var(--on-action);
+  --color-info: var(--live);
+  --color-info-content: var(--page);
+  --color-success: var(--ok);
+  --color-success-content: var(--page);
+  --color-warning: var(--warn);
+  --color-warning-content: var(--page);
+  --color-error: var(--danger);
+  --color-error-content: var(--page);
+  --radius-selector: 99px;
+  --radius-field: 99px;
+  --radius-box: 12px;
+  --border: 1px;
+  --depth: 0;
+  --noise: 0;
+}
+
+@custom-variant dark (&:where([data-theme="dark"], [data-theme="dark"] *));
+
+@theme inline {
+  --color-muted: var(--muted);
 }
 
 @theme {
-  --font-sans: "Inter", system-ui, sans-serif;
-  --font-display: "Space Grotesk", var(--font-sans);
+  --font-sans: "Host Grotesk", system-ui, sans-serif;
+  --font-mono: "JetBrains Mono", ui-monospace, monospace;
 }
 
 @layer base {
-  h1, h2, h3, h4, h5, h6, .brand {
-    font-family: var(--font-display);
+  html {
+    --scene-shadow: light-dark(#1b2a5718, #00000055);
+    --gutter: clamp(1rem, 5.55vw, 5rem);
+    scroll-padding-top: 1.5rem;
   }
+  body {
+    font-size: 1.0625rem;
+    line-height: 1.65;
+    font-synthesis: none;
+  }
+  main { overflow-x: clip; }
+  h1, h2, h3, h4 {
+    font-weight: 600;
+    letter-spacing: -0.03em;
+    line-height: 1.12;
+    text-wrap: balance;
+  }
+  code, kbd, pre, .font-mono {
+    font-variant-ligatures: none;
+  }
+  :focus-visible {
+    outline: 2px solid var(--focus);
+    outline-offset: 3px;
+  }
+}
+
+@layer components {
+  /* Page width shared by the header, the footer and every section. */
+  .shell {
+    width: 100%;
+    max-width: 90rem;
+    margin-inline: auto;
+    padding-inline: var(--gutter);
+  }
+  .pill {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 0.5rem;
+    min-height: 2.75rem;
+    padding: 0.6rem 1.4rem;
+    border-radius: 99px;
+    background: var(--action);
+    color: var(--on-action);
+    font-weight: 600;
+    line-height: 1.2;
+    white-space: nowrap;
+    cursor: pointer;
+  }
+  .pill:hover { background: var(--action-hover); }
+  .pill-quiet {
+    background: transparent;
+    color: var(--ink);
+    box-shadow: inset 0 0 0 1px var(--control);
+  }
+  .pill-quiet:hover { background: var(--hover); }
+  .page-title {
+    font-size: clamp(2.5rem, 5vw, 4.25rem);
+    letter-spacing: -0.04em;
+    line-height: 1.03;
+  }
+  /* Inner pages: a readable column inside the shell. */
+  .page {
+    padding-bottom: clamp(4rem, 8vw, 7rem);
+  }
+  .page > :not(.page-header) { max-width: 72rem; }
+  .page h2 { font-size: clamp(1.6rem, 2.6vw, 2.125rem); }
+  .page h3 { font-size: 1.35rem; letter-spacing: -0.02em; line-height: 1.25; }
+  /* Breaks out of the page column to the full window width. */
+  .full-bleed {
+    position: relative;
+    --edge: calc(max(0px, (100vw - 90rem) / 2) + var(--gutter));
+    left: calc(var(--edge) * -1);
+    width: 100vw;
+  }
+  .lede {
+    color: var(--muted);
+    font-size: clamp(1.0625rem, 1.4vw, 1.25rem);
+    line-height: 1.55;
+    text-wrap: pretty;
+  }
+}
+
+/* Long text: articles, legal pages and test notes. */
+@layer utilities {
+  :root .prose {
+    --tw-prose-body: var(--ink);
+    --tw-prose-headings: var(--ink);
+    --tw-prose-lead: var(--muted);
+    --tw-prose-links: var(--link);
+    --tw-prose-bold: var(--ink);
+    --tw-prose-counters: var(--muted);
+    --tw-prose-bullets: var(--control);
+    --tw-prose-hr: var(--line);
+    --tw-prose-quotes: var(--ink);
+    --tw-prose-quote-borders: transparent;
+    --tw-prose-captions: var(--muted);
+    --tw-prose-code: var(--ink);
+    --tw-prose-pre-code: var(--on-code);
+    --tw-prose-pre-bg: var(--code);
+    --tw-prose-th-borders: var(--ink);
+    --tw-prose-td-borders: var(--line);
+  }
+  .prose :where(a) {
+    font-weight: inherit;
+    text-underline-offset: 0.22em;
+    text-decoration-thickness: 1px;
+  }
+  .prose :where(a:hover) { text-decoration-thickness: 2px; }
+  .prose :where(h2, h3, h4) { font-weight: 600; }
+  .prose :where(blockquote) {
+    border: 0;
+    border-radius: var(--radius-lg);
+    background: var(--panel);
+    padding: 1rem 1.35rem;
+    font-style: normal;
+    font-weight: 400;
+    quotes: none;
+  }
+  .prose :where(blockquote > :first-child) { margin-top: 0; }
+  .prose :where(blockquote > :last-child) { margin-bottom: 0; }
+  .prose :where(pre) { border-radius: var(--radius-lg); font-size: 0.9375rem; line-height: 1.7; }
+  /* Shiki writes its background inline. */
+  pre.shiki, pre.astro-code { background: var(--code) !important; }
 }
 
 @keyframes page-fade-in {
@@ -91,3 +282,6 @@
     var(--color-base-100)
   );
 }
+
+.scene-shadow { fill: var(--scene-shadow); }
+.scene-shadow.deep { fill: light-dark(#1b2a5733, #0000008c); }

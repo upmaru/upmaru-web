@@ -17,35 +17,17 @@ const hasTurnstile = Boolean(turnstileSiteKey);
 const subscribeEndpoint = "/api/newsletter/subscribe";
 ---
 
-<section
-  class="relative isolate overflow-hidden bg-linear-to-b from-primary/10 to-transparent py-16 sm:py-24"
->
-  <div
-    aria-hidden="true"
-    class="absolute -inset-y-24 right-1/2 -z-10 -mr-96 w-[200%] origin-top-right skew-x-[-45deg] bg-base-100 shadow-xl ring-1 shadow-primary/10 ring-base-300 sm:-mr-80 lg:-mr-96"
-  >
-  </div>
-  <div
-    aria-hidden="true"
-    class="absolute inset-x-0 bottom-0 -z-10 h-24 bg-linear-to-t from-base-200 to-transparent sm:h-32"
-  >
-  </div>
-  <div class="mx-auto max-w-7xl px-6 sm:px-8">
-    <div
-      class="rounded-box border border-base-300/70 bg-base-100/55 px-6 py-16 shadow-xl backdrop-blur-md sm:px-10 xl:flex xl:items-center xl:gap-10 xl:px-16 xl:py-20"
-    >
-      <h2
-        class="max-w-2xl text-3xl font-semibold tracking-tight text-base-content sm:text-4xl xl:flex-auto"
-      >
-        {heading}
-      </h2>
+<!-- Dark in both themes, so the fields inside always use the dark tokens. -->
+<section class="newsletter">
+  <div class="shell" data-theme="dark">
+      <h2>{heading}</h2>
 
       <form
         data-newsletter-form
         data-success-message={successMessage}
         action={subscribeEndpoint}
         method="post"
-        class="mt-8 w-full max-w-xl space-y-4 xl:mt-0"
+        class="space-y-4"
       >
         <input type="hidden" name="mailingListId" value={mailingListId} />
         <input type="hidden" name="source" value={source} />
@@ -64,11 +46,11 @@ const subscribeEndpoint = "/api/newsletter/subscribe";
             required
             autocomplete="email"
             placeholder="Enter your email"
-            class="input input-bordered w-full bg-base-100/80 text-base-content sm:flex-1"
+            class="input h-12 w-full border-(--control) bg-transparent px-5 text-base sm:flex-1"
           />
           <button
             type="submit"
-            class="btn btn-primary sm:btn-wide"
+            class="pill h-12 disabled:opacity-60"
             data-newsletter-submit
           >
             Notify me
@@ -91,22 +73,19 @@ const subscribeEndpoint = "/api/newsletter/subscribe";
           )
         }
 
-        <p class="text-sm text-base-content/75">
+        <p class="text-sm text-muted">
           We care about your data. Read our{" "}
           <a href="/privacy" class="link link-hover font-semibold">
-            privacy policy
-          </a>
-          .
+            privacy policy</a>.
         </p>
         <p
-          class="text-sm text-base-content/75"
+          class="text-sm text-muted"
           role="status"
           aria-live="polite"
           data-newsletter-message
         >
         </p>
       </form>
-    </div>
   </div>
 </section>
 {
@@ -143,12 +122,13 @@ const subscribeEndpoint = "/api/newsletter/subscribe";
 
         turnstileWidgetId = window.turnstile.render(turnstileContainer, {
           sitekey: turnstileContainer.dataset.sitekey || "",
+          theme: "dark",
           callback: (token) => {
             if (tokenInput instanceof HTMLInputElement)
               tokenInput.value = token;
             if (messageEl && messageEl.classList.contains("text-error")) {
               messageEl.textContent = "";
-              messageEl.className = "text-sm text-base-content/75";
+              messageEl.className = "text-sm text-muted";
             }
           },
           "error-callback": () => {
@@ -189,7 +169,7 @@ const subscribeEndpoint = "/api/newsletter/subscribe";
         submitButton.textContent = "Submitting...";
         if (messageEl) {
           messageEl.textContent = "";
-          messageEl.className = "text-sm text-base-content/75";
+          messageEl.className = "text-sm text-muted";
         }
 
         try {
@@ -255,3 +235,19 @@ const subscribeEndpoint = "/api/newsletter/subscribe";
   document.addEventListener("astro:page-load", initializeNewsletterSignup);
   initializeNewsletterSignup();
 </script>
+
+<style>
+  .newsletter { background: var(--code); }
+  .shell {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) minmax(0, 30rem);
+    gap: 1.75rem 4rem;
+    padding-block: clamp(2.5rem, 5vw, 4rem);
+    background: transparent;
+    color: var(--ink);
+  }
+  h2 { max-width: 15em; font-size: clamp(1.6rem, 2.8vw, 2.1rem); }
+  @media (max-width: 860px) {
+    .shell { grid-template-columns: 1fr; }
+  }
+</style>

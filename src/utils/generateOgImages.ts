@@ -9,9 +9,6 @@ import postOgImage from "./og-templates/post";
 import siteOgImage from "./og-templates/site";
 
 const require = createRequire(import.meta.url);
-const FALLBACK_POST_ICON = "AiNetworkIcon";
-const ICON_NAME_PATTERN = /^[A-Za-z0-9]+Icon$/;
-type IconNode = [string, Record<string, string | number>];
 type ResvgConstructor = (typeof import("@resvg/resvg-js"))["Resvg"];
 
 function toArrayBuffer(buffer: Buffer): ArrayBuffer {
@@ -21,17 +18,16 @@ function toArrayBuffer(buffer: Buffer): ArrayBuffer {
   ) as ArrayBuffer;
 }
 
-// Satori uses the static WOFF files from the same packages as the site.
-const [bodyFont, displayFont] = await Promise.all([
-  readFile(
-    require.resolve("@fontsource/inter/files/inter-latin-400-normal.woff"),
-  ).then(toArrayBuffer),
-  readFile(
-    require.resolve(
-      "@fontsource/space-grotesk/files/space-grotesk-latin-700-normal.woff",
-    ),
-  ).then(toArrayBuffer),
-]);
+// Satori uses the static WOFF files from the same package as the site.
+const [bodyFont, displayFont] = await Promise.all(
+  [400, 600].map((weight) =>
+    readFile(
+      require.resolve(
+        `@fontsource/host-grotesk/files/host-grotesk-latin-${weight}-normal.woff`,
+      ),
+    ).then(toArrayBuffer),
+  ),
+);
 
 const options: SatoriOptions = {
   width: 1200,
@@ -39,15 +35,15 @@ const options: SatoriOptions = {
   embedFont: true,
   fonts: [
     {
-      name: "Inter",
+      name: "Host Grotesk",
       data: bodyFont,
       weight: 400,
       style: "normal",
     },
     {
-      name: "Space Grotesk",
+      name: "Host Grotesk",
       data: displayFont,
-      weight: 700,
+      weight: 600,
       style: "normal",
     },
   ],
@@ -99,34 +95,22 @@ async function loadPublicAssetAsDataUri(publicPath: string | null) {
     const absolutePath = join(process.cwd(), "public", normalizedPath);
     const binary = await readFile(absolutePath);
     const mimeType = resolveMimeType(normalizedPath);
+    // These two logos are plain black, which disappears on the dark background.
+    if (normalizedPath === "openai.svg" || normalizedPath === "grok.svg") {
+      const white = binary
+        .toString("utf8")
+        .replaceAll("currentColor", "#fff")
+        .replace(/<svg (?![^>]*\bfill=)/, '<svg fill="#fff" ');
+      return `data:${mimeType};base64,${Buffer.from(white).toString("base64")}`;
+    }
     return `data:${mimeType};base64,${binary.toString("base64")}`;
   } catch {
     return null;
   }
 }
 
-async function resolvePostOgIcon(iconName?: string): Promise<IconNode[]> {
-  const safeIconName =
-    iconName && ICON_NAME_PATTERN.test(iconName)
-      ? iconName
-      : FALLBACK_POST_ICON;
-
-  try {
-    const iconModule = await import(
-      /* @vite-ignore */ `@hugeicons/core-free-icons/${safeIconName}`
-    );
-    return iconModule.default as IconNode[];
-  } catch {
-    const fallbackModule = await import(
-      /* @vite-ignore */ `@hugeicons/core-free-icons/${FALLBACK_POST_ICON}`
-    );
-    return fallbackModule.default as IconNode[];
-  }
-}
-
 export async function generateOgImageForPost(post: CollectionEntry<"blog">) {
-  const icon = await resolvePostOgIcon(post.data.icon);
-  const svg = await satori(postOgImage(post, icon), options);
+  const svg = await satori(postOgImage(post), options);
   return await svgBufferToPngBuffer(svg);
 }
 

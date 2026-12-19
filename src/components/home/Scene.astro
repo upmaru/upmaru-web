@@ -1,0 +1,25 @@
+---
+import { mini } from "../../brand/scene.mjs";
+
+// A small isometric scene. Agent marks come from the hero's symbols.
+const { kind, class: className } = Astro.props as {
+  kind: "macus" | "omacus" | "opsmaru" | "memory" | "workflow";
+  class?: string;
+};
+const { defs, body } = mini(`${kind}-`, kind);
+const platform = kind === "memory" || kind === "workflow";
+---
+
+<svg
+  viewBox={platform ? "-165 -150 330 240" : "-225 -172 450 300"}
+  class={className}
+  fill="none"
+  aria-hidden="true"
+>
+  <defs set:html={defs} />
+  <g set:html={body} />
+</svg>
+
+<style>
+  svg { display: block; width: 100%; overflow: visible; }
+</style>
