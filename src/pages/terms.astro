@@ -1,29 +1,17 @@
 ---
 import Main from "../layouts/Main.astro";
+import PageHeader from "../components/site/PageHeader.astro";
 ---
 
 <Main
   title="Terms of Use | Upmaru"
   description="Read Upmaru's Terms of Use for our products and platforms, including Opsmaru, Kritama, and Memovee."
 >
-  <div class="relative px-6 lg:px-8 pt-24 lg:pt-32">
-    <div class="mx-auto max-w-prose text-lg">
-      <a
-        href="/"
-        class="inline-flex items-center gap-2 text-sm font-semibold text-primary transition-colors hover:text-primary/80"
-        >&larr; Back to Home</a
-      >
-      <h1>
-        <span
-          class="mt-2 block text-center text-3xl font-bold leading-8 tracking-tight text-slate-200 sm:text-4xl"
-          >Terms of Use</span
-        >
-      </h1>
-      <p class="mt-8 text-xl leading-8 text-slate-400 text-center font-bold">
-        February 12, 2026
-      </p>
-    </div>
-    <div class="prose prose-lg prose-a:text-primary prose-a:no-underline hover:prose-a:text-primary/80 mx-auto mt-6 text-slate-400">
+  <section class="shell page">
+    <PageHeader title="Terms of Use">
+      <p>February 12, 2026</p>
+    </PageHeader>
+    <div class="prose prose-lg legal">
       <p>
         Welcome to Upmaru! This website and all its subdomains, applications,
         and platforms (collectively, the “Service”) are owned, developed, and
@@ -33,7 +21,7 @@ import Main from "../layouts/Main.astro";
         Use”) carefully. By accessing or using our Service, you agree to be
         bound by these Terms.
       </p>
-      <h2 class="text-slate-50">Products and Platforms</h2>
+      <h2>Products and Platforms</h2>
       <p>
         Our Service includes Upmaru websites and product platforms, including
         but not limited to <a
@@ -59,7 +47,7 @@ import Main from "../layouts/Main.astro";
         bound by these Terms. If you disagree with any part of these Terms, you
         may not access the Service.
       </p>
-      <h2 class="text-slate-50">Code of Conduct</h2>
+      <h2>Code of Conduct</h2>
       <p>
         By accessing or using any of our Platforms, you agree to comply with our
         Code of Conduct, which includes but is not limited to the following
@@ -96,14 +84,14 @@ import Main from "../layouts/Main.astro";
         including the suspension or termination of your account, in response to
         any violation of our Code of Conduct.
       </p>
-      <h2 class="text-slate-50">Contact Details</h2>
+      <h2>Contact Details</h2>
       <p>
         Upmaru is a legal entity registered as a C-Corporation in the State of
         Delaware, United States, under file number 7188353. You may contact us
         at <a href="mailto:support@upmaru.com">support@upmaru.com.</a
         >
       </p>
-      <h2 class="text-slate-50">Cancellation and Refund Policy</h2>
+      <h2>Cancellation and Refund Policy</h2>
       <p>
         Our Service generally includes a free trial option. Following the free
         trial, the user may choose to continue using our Service under a free
@@ -128,7 +116,7 @@ import Main from "../layouts/Main.astro";
         cancellation of a paid plan subscription or the downgrade of the account
         to a free account.
       </p>
-      <h2 class="text-slate-50">Errors and Bugs</h2>
+      <h2>Errors and Bugs</h2>
       <p>
         Upmaru makes no warranties or representations, express or implied,
         regarding the availability or reliability of its Products and Services.
@@ -154,7 +142,7 @@ import Main from "../layouts/Main.astro";
         risk, and that you are solely responsible for any consequences that may
         arise from such use.
       </p>
-      <h2 class="text-slate-50">Intellectual Property Rights</h2>
+      <h2>Intellectual Property Rights</h2>
       <p>
         The content of the Platforms, including but not limited to text,
         graphics, logos, images, audio clips, digital downloads, data
@@ -171,7 +159,7 @@ import Main from "../layouts/Main.astro";
         also acknowledge and accept that Upmaru may modify or update the content
         of the Platforms at any time, without notice or liability.
       </p>
-      <h2 class="text-slate-50">Indemnification</h2>
+      <h2>Indemnification</h2>
       <p>
         You agree to indemnify, defend, and hold harmless Upmaru, its
         affiliates, officers, directors, employees, agents, and licensors from
@@ -187,7 +175,7 @@ import Main from "../layouts/Main.astro";
         otherwise subject to indemnification by you, in which event you will
         cooperate with Upmaru in asserting any available defenses.
       </p>
-      <h2 class="text-slate-50">Disclaimer of Warranties</h2>
+      <h2>Disclaimer of Warranties</h2>
       <p>
         The Platforms are provided "as is" and "as available," without any
         warranties of any kind, express or implied. To the maximum extent
@@ -198,7 +186,7 @@ import Main from "../layouts/Main.astro";
         or be uninterrupted, timely, secure, or error-free, or that any defects
         in the Platforms will be corrected.
       </p>
-      <h2 class="text-slate-50">Limitation of Liability</h2>
+      <h2>Limitation of Liability</h2>
       <p>
         To the maximum extent permitted by law, Upmaru and its affiliates,
         officers, directors, employees, agents, and licensors will not be liable
@@ -218,7 +206,7 @@ import Main from "../layouts/Main.astro";
         Platforms during the twelve (12) months preceding the event giving rise
         to such claims, losses, or damages.
       </p>
-      <h2 class="text-slate-50">Dispute Resolution</h2>
+      <h2>Dispute Resolution</h2>
       <p>
         These Terms will be governed by and construed in accordance with the
         laws of the State of Delaware, without regard to its conflict of law
@@ -229,7 +217,7 @@ import Main from "../layouts/Main.astro";
         will be conducted in English and will be held in Delaware, United
         States.
       </p>
-      <h2 class="text-slate-50">Miscellaneous</h2>
+      <h2>Miscellaneous</h2>
       <p>
         These Terms constitute the entire agreement between you and Upmaru and
         supersede all prior or contemporaneous communications and proposals,
@@ -248,5 +236,9 @@ import Main from "../layouts/Main.astro";
         effect.
       </p>
     </div>
-  </div>
+  </section>
 </Main>
+
+<style>
+  .shell > .legal { max-width: 45rem; }
+</style>

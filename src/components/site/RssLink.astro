@@ -1,0 +1,10 @@
+---
+const { href, label } = Astro.props as { href: string; label: string };
+---
+
+<a {href} class="pill pill-quiet" aria-label={label}>
+  <svg viewBox="0 0 24 24" class="size-4 fill-current" aria-hidden="true">
+    <path d="M6.18 17.82a1.64 1.64 0 1 0 0-3.28 1.64 1.64 0 0 0 0 3.28ZM4.54 10.46v2.18c3.79 0 6.82 3.03 6.82 6.82h2.18c0-4.96-4.04-9-9-9Zm0-4.36v2.18c6.19 0 11.18 4.99 11.18 11.18h2.18c0-7.38-5.98-13.36-13.36-13.36Z"></path>
+  </svg>
+  RSS feed
+</a>

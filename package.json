@@ -1,7 +1,7 @@
 {
   "name": "upmaru-web",
   "type": "module",
-  "version": "0.5.2",
+  "version": "0.6.0",
   "scripts": {
     "dev": "astro dev",
     "start": "astro dev",
@@ -10,12 +10,13 @@
     "preview:astro": "astro preview",
     "deploy": "wrangler deploy --autoconfig=false --config wrangler.jsonc",
     "cf-typegen": "wrangler types",
-    "astro": "astro"
+    "astro": "astro",
+    "design": "node scripts/sync-design.mjs"
   },
   "dependencies": {
     "@astrojs/react": "^4.4.2",
-    "@fontsource/inter": "^5.3.2",
-    "@fontsource/space-grotesk": "^5.3.1",
+    "@fontsource/host-grotesk": "^5.3.1",
+    "@fontsource/jetbrains-mono": "^5.3.1",
     "@hugeicons/core-free-icons": "^3.3.0",
     "@hugeicons/react": "^1.1.11",
     "@resvg/resvg-js": "^2.6.2",

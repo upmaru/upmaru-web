@@ -1,0 +1,29 @@
+---
+const { title, backHref, backLabel } = Astro.props as {
+  title: string;
+  backHref?: string;
+  backLabel?: string;
+};
+---
+
+<header class="page-header">
+  {
+    backHref && (
+      <a href={backHref} class="back">
+        <span aria-hidden="true">←</span> {backLabel}
+      </a>
+    )
+  }
+  <h1 class="page-title">{title}</h1>
+  <div class="lede"><slot /></div>
+  <slot name="after" />
+</header>
+
+<style>
+  header { display: grid; justify-items: start; gap: 1.1rem; padding-block: clamp(2rem, 4.5vw, 4rem) clamp(2rem, 4vw, 3rem); }
+  h1 { max-width: 17em; }
+  .lede { display: grid; gap: 0.75rem; max-width: 44rem; }
+  .lede:empty { display: none; }
+  .back { display: inline-flex; align-items: center; gap: 0.4rem; min-height: 2.75rem; margin-bottom: -0.75rem; color: var(--link); font-weight: 600; }
+  .back:hover { text-decoration: underline; text-underline-offset: 0.2em; }
+</style>

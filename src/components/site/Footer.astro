@@ -1,0 +1,38 @@
+---
+import Logo from "./Logo.astro";
+import { GITHUB_URL } from "./links";
+
+const links = [
+  { href: "/blog", label: "Blog" },
+  { href: "/llm-tests", label: "LLM tests" },
+  { href: "/terms", label: "Terms" },
+  { href: "/privacy", label: "Privacy" },
+  { href: GITHUB_URL, label: "GitHub" },
+];
+---
+
+<footer>
+  <div class="shell">
+    <p>
+      <Logo id="foot" size={26} />
+      © {new Date().getFullYear()} Upmaru, Inc. All rights reserved.
+    </p>
+    <nav aria-label="Footer">
+      {links.map(({ href, label }) => <a href={href}>{label}</a>)}
+    </nav>
+  </div>
+</footer>
+
+<style>
+  footer {
+    border-top: 1px solid var(--line);
+    color: var(--muted);
+    font-size: 0.95rem;
+  }
+  div, p, nav { display: flex; flex-wrap: wrap; align-items: center; }
+  div { justify-content: space-between; gap: 0.75rem 2rem; padding-block: 1.75rem; }
+  p { gap: 0.75rem; flex-wrap: nowrap; }
+  nav { gap: 0 1.5rem; }
+  a { display: inline-flex; align-items: center; min-height: 2.75rem; }
+  a:hover { color: var(--ink); text-decoration: underline; text-underline-offset: 0.3rem; }
+</style>
