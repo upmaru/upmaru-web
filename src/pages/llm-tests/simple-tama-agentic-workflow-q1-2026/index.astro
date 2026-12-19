@@ -1,13 +1,14 @@
 ---
 import Main from "../../../layouts/Main.astro";
+import { iconTone } from "../../../utils/llm-tests/iconTone";
+import PageHeader from "../../../components/site/PageHeader.astro";
+import RssLink from "../../../components/site/RssLink.astro";
+import SortHeader from "../../../components/llm-tests/SortHeader.astro";
 import { marked } from "marked";
 import { FAILSAFE_SCHEMA, load } from "js-yaml";
 import { HugeiconsIcon } from "@hugeicons/react";
 import {
   AngelIcon,
-  ArrowDown01Icon,
-  ArrowUp01Icon,
-  ArrowUpDownIcon,
   ConfusedIcon,
   DispleasedIcon,
 } from "@hugeicons/core-free-icons";
@@ -283,7 +284,7 @@ const suiteScoreBySlug = Object.entries(suiteResultFiles).reduce<
   return acc;
 }, {});
 
-const summaryRows = suites.map((suite) => {
+const unsortedRows = suites.map((suite) => {
   const score = suiteScoreBySlug[suite.slug];
   const outputScore = score?.outputScoreAvg ?? null;
   const latencyScore = score?.latencyScoreAvg ?? null;
@@ -314,6 +315,17 @@ const summaryRows = suites.map((suite) => {
       : "No results yet",
   };
 });
+const summaryRows = unsortedRows.sort(
+  (a, b) => b.overallScoreSort - a.overallScoreSort,
+);
+const topSuites = summaryRows.filter((row) => (row.overallScore ?? 0) > 9).length;
+
+// The same cut-offs as the two score guides.
+function scoreTone(score: number | null, good: number, fair: number) {
+  if (score === null) return "quiet";
+  if (score > good) return "text-success";
+  return score > fair ? "text-warning" : "text-error";
+}
 ---
 
 <Main
@@ -323,92 +335,83 @@ const summaryRows = suites.map((suite) => {
   rssHref="/llm-tests/simple-tama-agentic-workflow-q1-2026/rss.xml"
   rssTitle="Simple Tama Agentic Workflow - Q1 2026 Feed"
 >
-  <div class="mx-auto flex w-full flex-col items-center px-6 pt-12 lg:pt-16">
-    <a href="/" class="inline-flex">
-      <img class="h-12 w-auto" src="/instellar-logo.png" alt="Upmaru" />
-    </a>
-    <p class="mt-2 text-xl font-semibold tracking-tight sm:text-2xl">Upmaru</p>
-  </div>
-  <section class="mx-auto max-w-6xl px-6 pb-24 pt-10 lg:pb-32 lg:pt-12">
-    <div class="mb-10">
-      <a
-        href="/llm-tests"
-        class="text-sm font-semibold text-primary hover:underline"
-        >&larr; Back to LLM Tests</a
-      >
-      <h1 class="mt-4 text-4xl font-bold tracking-tight sm:text-5xl">
-        Simple Tama Agentic Workflow - Q1 2026
-      </h1>
-      <p class="mt-3 text-base-content/70">
+  <section class="shell page">
+    <PageHeader title="Simple Tama Agentic Workflow - Q1 2026" backHref="/llm-tests" backLabel="LLM tests">
+      <p>
         Baseline workflow that tests a model, or an ensemble of models, on its
         ability to navigate an agentic system. These tests cover tasks such as
         <code>classification</code>, <code>function calling</code>,{" "}
         <code>intent detection</code>, and other workflow behaviors to evaluate
         overall performance quality.
       </p>
-      <p class="mt-2 text-base-content/70">
+      <p>
         Agentic systems favor smaller, faster models. We escalate to larger
         models or deeper reasoning only when a lower-parameter or
         lower-reasoning configuration fails and there is enough latency
         headroom.
       </p>
-      <p class="mt-3">
-        <a
-          href="/llm-tests/simple-tama-agentic-workflow-q1-2026/rss.xml"
-          class="inline-flex items-center gap-2 rounded-full border border-primary/30 bg-primary/10 px-3 py-1.5 text-sm font-semibold text-primary transition hover:border-primary/50 hover:bg-primary/15"
-          aria-label="Subscribe to the Simple Tama Agentic Workflow Q1 2026 RSS feed"
-        >
-          <svg
-            xmlns="http://www.w3.org/2000/svg"
-            viewBox="0 0 24 24"
-            class="h-4 w-4 fill-current"
-            aria-hidden="true"
-          >
-            <path
-              d="M6.18 17.82a1.64 1.64 0 1 0 0-3.28 1.64 1.64 0 0 0 0 3.28ZM4.54 10.46v2.18c3.79 0 6.82 3.03 6.82 6.82h2.18c0-4.96-4.04-9-9-9Zm0-4.36v2.18c6.19 0 11.18 4.99 11.18 11.18h2.18c0-7.38-5.98-13.36-13.36-13.36Z"
-            ></path>
-          </svg>
-          RSS Feed
-        </a>
-      </p>
-    </div>
+      <RssLink slot="after" href="/llm-tests/simple-tama-agentic-workflow-q1-2026/rss.xml" label="Subscribe to the Simple Tama Agentic Workflow Q1 2026 RSS feed" />
+    </PageHeader>
 
-    <div class="space-y-8">
+    <div class="space-y-16">
       <section>
-        <h2 class="text-2xl font-semibold">Setup</h2>
-        <div class="prose prose-invert mt-3 max-w-none" set:html={setupHtml} />
-      </section>
-
-      <section>
-        <h2 class="text-2xl font-semibold">Architecture</h2>
-        <p class="mt-2 text-base-content/75">
-          The following is the configured architecture of the workflow that the
-          LLM will follow:
+        <h2>
+          {topSuites} of {summaryRows.length} suites score above 9.
+        </h2>
+        <p class="mt-3 text-muted">
+          Select a suite to see its timings, outputs and recording.
         </p>
-        <div class="relative left-1/2 right-1/2 mt-6 -mx-[50vw] w-screen">
-          <SimpleTamaFlow client:only="react" />
-        </div>
-        <h3 class="mt-8 text-xl font-semibold">LLM Tasks</h3>
-        <p class="mt-2 text-base-content/75">
-          These tasks correspond to the numbered LLM nodes in the architecture
-          diagram.
-        </p>
-        <div class="mt-3 overflow-x-auto">
-          <table class="table table-zebra">
+        <div class="mt-6 overflow-x-auto">
+          <table class="rankings">
             <thead>
               <tr>
-                <th></th>
-                <th>Name</th>
-                <th>Description</th>
+                <th scope="col"><span class="sr-only">Rank</span></th>
+                <th scope="col">Suite</th>
+                <th scope="col"><SortHeader column="overallScoreSort" label="Overall Score" /></th>
+                <th scope="col" class="num"><SortHeader column="outputScoreSort" label="Output Score" /></th>
+                <th scope="col" class="num"><SortHeader column="latencyScoreSort" label="Latency Score" /></th>
+                <th scope="col">Inference Provider</th>
+                <th scope="col">Turns Scored</th>
               </tr>
             </thead>
-            <tbody>
+            <tbody id="suite-summary-body">
               {
-                llmTasks.map((task, index) => (
-                  <tr>
-                    <th>{index + 1}</th>
-                    <td class="font-mono font-semibold">{task.name}</td>
-                    <td>{task.description}</td>
+                summaryRows.map((row, index) => (
+                  <tr
+                    data-overall-score-sort={row.overallScoreSort}
+                    data-output-score-sort={row.outputScoreSort}
+                    data-latency-score-sort={row.latencyScoreSort}
+                  >
+                    <th class="rank">{index + 1}</th>
+                    <td>
+                      <a href={row.href} class="suite">
+                        {row.iconSrc && (
+                          <img
+                            src={row.iconSrc}
+                            alt=""
+                            class:list={[
+                              iconTone(row.iconSrc),
+                            ]}
+                          />
+                        )}
+                        {row.title}
+                      </a>
+                    </td>
+                    <td>
+                      <div class="score">
+                        <span>{row.overallScoreText}</span>
+                        <span class="bar" aria-hidden="true">
+                          <span
+                            class:list={[{ top: (row.overallScore ?? 0) > 9 }]}
+                            style={`width: ${row.overallProgressPercent}%`}
+                          />
+                        </span>
+                      </div>
+                    </td>
+                    <td class:list={["num", scoreTone(row.outputScore, 9, 8)]}>{row.outputScoreText}</td>
+                    <td class:list={["num", scoreTone(row.latencyScore, 8, 6)]}>{row.latencyScoreText}</td>
+                    <td class="quiet">{row.inferenceProviderText}</td>
+                    <td class="quiet">{row.turnsText}</td>
                   </tr>
                 ))
               }
@@ -418,54 +421,7 @@ const summaryRows = suites.map((suite) => {
       </section>
 
       <section>
-        <h2 class="text-2xl font-semibold">Results</h2>
-        <ul class="mt-4 grid grid-cols-1 gap-4 md:grid-cols-2 lg:grid-cols-3">
-          {
-            suites.map((suite) => (
-              <li class="rounded-box border border-base-300 bg-base-100 p-5">
-                <div class="flex h-full flex-col">
-                  <div>
-                    {suite.iconSrc && (
-                      <img
-                        src={suite.iconSrc}
-                        alt={suite.iconAlt || `${suite.title} icon`}
-                        class:list={[
-                          "mb-3 h-8 w-auto",
-                          ["/grok.svg", "/openai.svg"].includes(
-                            suite.iconSrc,
-                          ) && "invert",
-                        ]}
-                        loading="lazy"
-                      />
-                    )}
-                    <h3 class="text-xl font-semibold">
-                      <a
-                        href={`/llm-tests/simple-tama-agentic-workflow-q1-2026/${suite.slug}`}
-                        class="hover:underline"
-                      >
-                        {suite.title}
-                      </a>
-                    </h3>
-                    <p class="mt-1 text-base-content/75">{suite.description}</p>
-                  </div>
-                  <a
-                    href={`/llm-tests/simple-tama-agentic-workflow-q1-2026/${suite.slug}`}
-                    class="btn btn-primary btn-sm mt-4 self-start"
-                  >
-                    View Results
-                  </a>
-                </div>
-              </li>
-            ))
-          }
-        </ul>
-      </section>
-
-      <section>
-        <h2 class="text-2xl font-semibold">Summary</h2>
-        <p class="mt-2 text-base-content/75">
-          Key findings and results summary in a single rankings table.
-        </p>
+        <h2>How the scores work</h2>
         <div role="alert" class="alert alert-info alert-soft mt-3">
           <div>
             <p>
@@ -596,291 +552,91 @@ const summaryRows = suites.map((suite) => {
             </div>
           </div>
         </div>
-        <div
-          class="mt-4 overflow-x-auto rounded-box border border-base-content/5 bg-base-100"
-        >
+      </section>
+
+      <section>
+        <h2 class="font-semibold">Setup</h2>
+        <div class="prose mt-3 max-w-none" set:html={setupHtml} />
+      </section>
+
+      <section>
+        <h2 class="font-semibold">Architecture</h2>
+        <p class="mt-2 text-muted">
+          The following is the configured architecture of the workflow that the
+          LLM will follow:
+        </p>
+        <div class="full-bleed mt-6">
+          <SimpleTamaFlow client:only="react" />
+        </div>
+        <h3 class="mt-8 font-semibold">LLM Tasks</h3>
+        <p class="mt-2 text-muted">
+          These tasks correspond to the numbered LLM nodes in the architecture
+          diagram.
+        </p>
+        <div class="mt-3 overflow-x-auto">
           <table class="table table-zebra">
             <thead>
               <tr>
                 <th></th>
-                <th class="text-center"></th>
-                <th>Model Test</th>
-                <th>
-                  <div class="inline-flex items-center gap-1">
-                    <span>Overall Score</span>
-                    <button
-                      type="button"
-                      class="btn btn-ghost btn-xs px-1 normal-case"
-                      data-sort-key="overallScoreSort"
-                      data-label="Overall Score"
-                      aria-label="Sort by Overall Score"
-                      title="Sort by Overall Score"
-                    >
-                      <span
-                        aria-hidden="true"
-                        data-sort-icon-unsorted
-                        class="inline-flex"
-                      >
-                        <HugeiconsIcon
-                          icon={ArrowUpDownIcon}
-                          size={14}
-                          strokeWidth={1.8}
-                        />
-                      </span>
-                      <span
-                        aria-hidden="true"
-                        data-sort-icon-desc
-                        class="hidden"
-                      >
-                        <HugeiconsIcon
-                          icon={ArrowDown01Icon}
-                          size={14}
-                          strokeWidth={1.8}
-                        />
-                      </span>
-                      <span
-                        aria-hidden="true"
-                        data-sort-icon-asc
-                        class="hidden"
-                      >
-                        <HugeiconsIcon
-                          icon={ArrowUp01Icon}
-                          size={14}
-                          strokeWidth={1.8}
-                        />
-                      </span>
-                    </button>
-                  </div>
-                </th>
-                <th>
-                  <div class="inline-flex items-center gap-1">
-                    <span>Output Score</span>
-                    <button
-                      type="button"
-                      class="btn btn-ghost btn-xs px-1 normal-case"
-                      data-sort-key="outputScoreSort"
-                      data-label="Output Score"
-                      aria-label="Sort by Output Score"
-                      title="Sort by Output Score"
-                    >
-                      <span
-                        aria-hidden="true"
-                        data-sort-icon-unsorted
-                        class="inline-flex"
-                      >
-                        <HugeiconsIcon
-                          icon={ArrowUpDownIcon}
-                          size={14}
-                          strokeWidth={1.8}
-                        />
-                      </span>
-                      <span
-                        aria-hidden="true"
-                        data-sort-icon-desc
-                        class="hidden"
-                      >
-                        <HugeiconsIcon
-                          icon={ArrowDown01Icon}
-                          size={14}
-                          strokeWidth={1.8}
-                        />
-                      </span>
-                      <span
-                        aria-hidden="true"
-                        data-sort-icon-asc
-                        class="hidden"
-                      >
-                        <HugeiconsIcon
-                          icon={ArrowUp01Icon}
-                          size={14}
-                          strokeWidth={1.8}
-                        />
-                      </span>
-                    </button>
-                  </div>
-                </th>
-                <th>Inference Provider</th>
-                <th>
-                  <div class="inline-flex items-center gap-1">
-                    <span>Latency Score</span>
-                    <button
-                      type="button"
-                      class="btn btn-ghost btn-xs px-1 normal-case"
-                      data-sort-key="latencyScoreSort"
-                      data-label="Latency Score"
-                      aria-label="Sort by Latency Score"
-                      title="Sort by Latency Score"
-                    >
-                      <span
-                        aria-hidden="true"
-                        data-sort-icon-unsorted
-                        class="inline-flex"
-                      >
-                        <HugeiconsIcon
-                          icon={ArrowUpDownIcon}
-                          size={14}
-                          strokeWidth={1.8}
-                        />
-                      </span>
-                      <span
-                        aria-hidden="true"
-                        data-sort-icon-desc
-                        class="hidden"
-                      >
-                        <HugeiconsIcon
-                          icon={ArrowDown01Icon}
-                          size={14}
-                          strokeWidth={1.8}
-                        />
-                      </span>
-                      <span
-                        aria-hidden="true"
-                        data-sort-icon-asc
-                        class="hidden"
-                      >
-                        <HugeiconsIcon
-                          icon={ArrowUp01Icon}
-                          size={14}
-                          strokeWidth={1.8}
-                        />
-                      </span>
-                    </button>
-                  </div>
-                </th>
-                <th>Turns Scored</th>
-                <th>Quality</th>
+                <th>Name</th>
+                <th>Description</th>
               </tr>
             </thead>
-            <tbody id="suite-summary-body">
+            <tbody>
               {
-                summaryRows.map((row, index) => {
-                  return (
-                    <tr
-                      data-overall-score-sort={row.overallScoreSort}
-                      data-output-score-sort={row.outputScoreSort}
-                      data-latency-score-sort={row.latencyScoreSort}
-                    >
-                      <th>{index + 1}</th>
-                      <td class="text-center">
-                        {row.iconSrc && (
-                          <img
-                            src={row.iconSrc}
-                            alt={row.iconAlt}
-                            class:list={[
-                              "mx-auto h-5 w-auto",
-                              ["/grok.svg", "/openai.svg"].includes(
-                                row.iconSrc,
-                              ) && "invert",
-                            ]}
-                            loading="lazy"
-                          />
-                        )}
-                      </td>
-                      <td>
-                        <a
-                          href={row.href}
-                          class="font-semibold hover:underline"
-                        >
-                          {row.title}
-                        </a>
-                      </td>
-                      <td
-                        class:list={[
-                          "font-mono",
-                          typeof row.overallScore !== "number" &&
-                            "text-base-content/40",
-                          typeof row.overallScore === "number" &&
-                            row.overallScore > 8 &&
-                            "text-success",
-                          typeof row.overallScore === "number" &&
-                            row.overallScore > 6 &&
-                            row.overallScore <= 8 &&
-                            "text-warning",
-                          typeof row.overallScore === "number" &&
-                            row.overallScore <= 6 &&
-                            "text-error",
-                        ]}
-                      >
-                        {row.overallScoreText}
-                      </td>
-                      <td
-                        class:list={[
-                          "font-mono",
-                          typeof row.outputScore !== "number" &&
-                            "text-base-content/40",
-                          typeof row.outputScore === "number" &&
-                            row.outputScore > 9 &&
-                            "text-success",
-                          typeof row.outputScore === "number" &&
-                            row.outputScore > 8 &&
-                            row.outputScore <= 9 &&
-                            "text-warning",
-                          typeof row.outputScore === "number" &&
-                            row.outputScore <= 8 &&
-                            "text-error",
-                        ]}
-                      >
-                        {row.outputScoreText}
-                      </td>
-                      <td>{row.inferenceProviderText}</td>
-                      <td
-                        class:list={[
-                          "font-mono",
-                          typeof row.latencyScore !== "number" &&
-                            "text-base-content/40",
-                          typeof row.latencyScore === "number" &&
-                            row.latencyScore > 8 &&
-                            "text-success",
-                          typeof row.latencyScore === "number" &&
-                            row.latencyScore > 6 &&
-                            row.latencyScore <= 8 &&
-                            "text-warning",
-                          typeof row.latencyScore === "number" &&
-                            row.latencyScore <= 6 &&
-                            "text-error",
-                        ]}
-                      >
-                        {row.latencyScoreText}
-                      </td>
-                      <td class="text-sm text-base-content/75">
-                        {row.turnsText}
-                      </td>
-                      <td class="w-44">
-                        <div class="flex items-center gap-2">
-                          <div class="h-2.5 w-28 overflow-hidden rounded-full bg-base-content/10">
-                            <div
-                              class:list={[
-                                "h-full rounded-full",
-                                typeof row.overallScore !== "number" &&
-                                  "bg-base-content/20",
-                                typeof row.overallScore === "number" &&
-                                  row.overallScore > 8 &&
-                                  "bg-success",
-                                typeof row.overallScore === "number" &&
-                                  row.overallScore > 6 &&
-                                  row.overallScore <= 8 &&
-                                  "bg-warning",
-                                typeof row.overallScore === "number" &&
-                                  row.overallScore <= 6 &&
-                                  "bg-error",
-                              ]}
-                              style={`width: ${row.overallProgressPercent}%`}
-                            />
-                          </div>
-                          <span class="w-10 text-right font-mono text-xs text-base-content/70">
-                            {typeof row.overallScore === "number"
-                              ? `${row.overallProgressPercent}%`
-                              : "-"}
-                          </span>
-                        </div>
-                      </td>
-                    </tr>
-                  );
-                })
+                llmTasks.map((task, index) => (
+                  <tr>
+                    <th>{index + 1}</th>
+                    <td class="font-mono font-semibold">{task.name}</td>
+                    <td>{task.description}</td>
+                  </tr>
+                ))
               }
             </tbody>
           </table>
         </div>
+      </section>
+
+      <section>
+        <h2 class="font-semibold">Results</h2>
+        <ul class="mt-4 grid grid-cols-1 gap-4 md:grid-cols-2 lg:grid-cols-3">
+          {
+            suites.map((suite) => (
+              <li class="rounded-box border border-base-300 bg-base-100 p-5">
+                <div class="flex h-full flex-col">
+                  <div>
+                    {suite.iconSrc && (
+                      <img
+                        src={suite.iconSrc}
+                        alt={suite.iconAlt || `${suite.title} icon`}
+                        class:list={[
+                          "mb-3 h-8 w-auto",
+                          iconTone(suite.iconSrc),
+                        ]}
+                        loading="lazy"
+                      />
+                    )}
+                    <h3 class="font-semibold">
+                      <a
+                        href={`/llm-tests/simple-tama-agentic-workflow-q1-2026/${suite.slug}`}
+                        class="hover:underline"
+                      >
+                        {suite.title}
+                      </a>
+                    </h3>
+                    <p class="mt-1 text-muted">{suite.description}</p>
+                  </div>
+                  <a
+                    href={`/llm-tests/simple-tama-agentic-workflow-q1-2026/${suite.slug}`}
+                    class="pill pill-quiet mt-5 self-start"
+                  >
+                    View Results
+                  </a>
+                </div>
+              </li>
+            ))
+          }
+        </ul>
       </section>
     </div>
   </section>
@@ -966,3 +722,23 @@ const summaryRows = suites.map((suite) => {
   document.addEventListener("astro:page-load", initializeSuiteSummarySorting);
   initializeSuiteSummarySorting();
 </script>
+
+<style>
+  .rankings { width: 100%; min-width: 64rem; border-collapse: separate; border-spacing: 0; text-align: left; }
+  .rankings :is(th, td) { padding: 0.8rem 1.5rem 0.8rem 0; border-bottom: 1px solid var(--line); }
+  .rankings thead th { padding-top: 0; border-bottom: 2px solid var(--ink); color: var(--muted); font-size: 0.95rem; font-weight: 600; white-space: nowrap; }
+  .rankings tbody tr:last-child > * { border-bottom: 0; }
+  .rank { width: 2.5rem; color: var(--muted); font-weight: 500; }
+  .rankings .num { text-align: right; }
+  .rankings tbody { font-variant-numeric: tabular-nums; }
+  .rankings .quiet { color: var(--muted); white-space: nowrap; }
+  .rankings .num + .quiet { padding-left: 1.25rem; }
+  .suite { display: inline-flex; align-items: center; gap: 0.75rem; min-height: 1.75rem; font-weight: 600; white-space: nowrap; }
+  .suite:hover { color: var(--link); text-decoration: underline; text-underline-offset: 0.25em; }
+  .suite img { flex: none; max-width: none; width: 1.35rem; height: 1.35rem; object-fit: contain; }
+  .score { display: flex; align-items: center; gap: 0.9rem; min-width: 14rem; font-weight: 600; }
+  .score > :first-child { width: 4.2rem; white-space: nowrap; }
+  .bar { flex: 1; height: 0.625rem; border-radius: 99px; background: var(--panel); }
+  .bar span { display: block; height: 100%; border-radius: 99px; background: var(--control); }
+  .bar .top { background: var(--scene-wire); }
+</style>

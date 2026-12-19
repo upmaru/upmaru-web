@@ -1,0 +1,159 @@
+---
+import Scene from "./Scene.astro";
+import CloudProviders from "./CloudProviders.astro";
+
+const products = [
+  {
+    name: "Macus",
+    scene: "macus",
+    platform: "macOS on Apple silicon",
+    description: "Our Mac app starts a Linux virtual machine with ExOS and Incus. Give an agent a container where it can install dependencies and run tests while you keep working in macOS.",
+    examples: [
+      {
+        label: "Incus",
+        commands: ["macus start", "incus launch images:debian/13 macus:dev"],
+        result: "Macus connects your Incus client to the VM. Incus then starts a Debian container named `dev` inside it.",
+      },
+      {
+        label: "Docker",
+        commands: ["docker --context macus run --rm busybox:1.37 echo hello"],
+        result: "With the `macus` Docker context configured, this command runs BusyBox in the VM. It prints `hello`, then Docker removes the container.",
+      },
+    ],
+  },
+  {
+    name: "Omacus",
+    scene: "omacus",
+    platform: "Omarchy Linux",
+    description: "We’re designing Omacus for developers who already work in Linux. On Omarchy, ExOS and Incus run directly on your workstation. You choose which project files an agent can use.",
+    examples: [
+      {
+        label: "Local Incus",
+        commands: ["incus launch images:debian/13 local:dev", "incus exec local:dev -- bash"],
+        result: "With Incus configured locally, start a fresh Debian container on your workstation and open a shell inside it.",
+      },
+    ],
+  },
+  {
+    name: "Opsmaru",
+    scene: "opsmaru",
+    platform: "Fleet management",
+    description: "Opsmaru will let your team manage machines and clusters in one place. You decide which hosts an agent can use. ExOS checks its permissions on the host that runs the work.",
+    examples: [
+      {
+        label: "Incus cluster",
+        commands: ["incus launch images:debian/13 team:dev --target node-02", "incus list team:"],
+        result: "With your cluster registered as `team`, launch `dev` on `node-02` and list the instances to check placement. Leave out `--target node-02` to let Incus pick a member.",
+      },
+    ],
+  },
+] as const;
+---
+
+<section id="how-it-works" aria-labelledby="products-heading">
+  <div class="shell">
+    <header>
+      <h2 id="products-heading">From your laptop to your fleet.</h2>
+      <p class="lede">
+        We’re building <a href="#Macus">Macus</a>, <a href="#Omacus">Omacus</a> and
+        <a href="#Opsmaru">Opsmaru</a> around <strong>ExOS</strong>. Whether it runs
+        on bare metal or in a virtual machine, ExOS checks what your agents can do.
+        Incus creates the containers where they work.
+      </p>
+    </header>
+
+    <div class="products">
+      {products.map(({ name, scene, platform, description, examples }) => (
+        <article id={name} aria-labelledby={`${name}-title`}>
+          <Scene kind={scene} />
+          <div>
+            <h3 id={`${name}-title`}>{name}</h3>
+            <p class="platform">{platform}</p>
+          </div>
+          <p class="description">{description}</p>
+          <div class="examples" role="group" aria-label={`${name} command examples`}>
+            {examples.map(({ label, commands, result }, i) => (
+              <Fragment>
+                {examples.length > 1 ? (
+                  <label>
+                    <input type="radio" name="macus-example" value={i} checked={i === 0} class="sr-only" />
+                    {label}
+                  </label>
+                ) : <span class="single">{label}</span>}
+                <div class="example">
+                  <pre>{commands.map((command) => (
+                    <code>{command.split(/(--[\w-]+)/).map((part) =>
+                      part.startsWith("--") ? <span>{part}</span> : part
+                    )}</code>
+                  ))}</pre>
+                  <p>{result.split("`").map((part, i) => i % 2 ? <code>{part}</code> : part)}</p>
+                </div>
+              </Fragment>
+            ))}
+          </div>
+        </article>
+      ))}
+    </div>
+
+    <CloudProviders />
+    <p class="more">
+      <a href="https://opsmaru.dev/" class="pill pill-quiet">Explore Opsmaru</a>
+    </p>
+  </div>
+</section>
+
+<style>
+  section { background: var(--panel); padding-block: clamp(4rem, 7vw, 6rem); }
+  header { max-width: 52rem; }
+  h2 { font-size: clamp(2.125rem, 4.2vw, 3.5rem); letter-spacing: -0.04em; line-height: 1.05; margin-bottom: 1.1rem; }
+  header strong { color: var(--ink); font-weight: 600; }
+  header a { color: var(--link); text-decoration: underline; text-underline-offset: 0.2em; text-decoration-thickness: 1px; }
+  .products {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 0 2.5rem;
+    margin-top: 2.5rem;
+    /* The scenes stand on the section's background. */
+    --scene-floor: var(--page);
+  }
+  article {
+    display: grid;
+    grid-template-rows: subgrid;
+    grid-row: span 4;
+    gap: 1rem;
+    scroll-margin-top: 1rem;
+  }
+  h3 { font-size: 2.1rem; letter-spacing: -0.035em; }
+  .platform { font-weight: 500; }
+  .description { color: var(--muted); text-wrap: pretty; }
+  .examples { align-self: start; display: flex; flex-wrap: wrap; gap: 0.6rem 0.35rem; font-size: 0.95rem; }
+  label, .single { display: grid; align-items: center; min-height: 2.75rem; font-weight: 600; }
+  label { padding-inline: 1rem; border-radius: 99px; color: var(--muted); cursor: pointer; }
+  label:hover { color: var(--ink); }
+  label:has(:checked) { background: var(--selected); color: var(--ink); }
+  label:has(:focus-visible) { outline: 2px solid var(--focus); outline-offset: 2px; }
+  .example { order: 1; width: 100%; }
+  label:not(:has(:checked)) + .example { display: none; }
+  pre {
+    padding: 1rem 1.1rem;
+    margin-bottom: 0.85rem;
+    border-radius: var(--radius-lg);
+    background: var(--code);
+    color: var(--on-code);
+    font-size: 0.85rem;
+    line-height: 1.7;
+    white-space: pre-wrap;
+    overflow-wrap: anywhere;
+  }
+  pre code { display: block; position: relative; padding-left: 1.3em; }
+  pre code::before { content: "$"; position: absolute; left: 0; color: var(--code-muted); }
+  pre span { color: var(--code-flag); white-space: nowrap; }
+  .example p { color: var(--muted); text-wrap: pretty; }
+  .example p code { color: var(--ink); font-size: 0.92em; }
+  .more { margin-top: 2.5rem; }
+  @media (max-width: 960px) {
+    .products { grid-template-columns: minmax(0, 36rem); row-gap: 3.5rem; }
+    article { display: flex; flex-direction: column; }
+    article > :global(svg) { max-width: 26rem; }
+  }
+</style>

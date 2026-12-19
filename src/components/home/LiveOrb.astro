@@ -1,0 +1,62 @@
+---
+import { orbSvg } from "../../brand/orb.mjs";
+---
+
+<live-orb set:html={orbSvg("live", { live: true, halo: 0.6 })} />
+
+<script>
+  // The eyes follow the pointer. Blinking and resting are CSS.
+  class LiveOrb extends HTMLElement {
+    private stop?: AbortController;
+
+    connectedCallback() {
+      if (matchMedia("(prefers-reduced-motion: reduce), (pointer: coarse)").matches) return;
+      this.stop = new AbortController();
+      const gaze = this.querySelector<SVGGElement>(".orb-gaze")!;
+      let frame = 0;
+      addEventListener(
+        "pointermove",
+        ({ clientX, clientY }) => {
+          cancelAnimationFrame(frame);
+          frame = requestAnimationFrame(() => {
+            if (this.closest("[data-paused]")) return;
+            const box = this.getBoundingClientRect();
+            if (box.bottom < 0 || box.top > innerHeight) return;
+            const x = clientX - box.left - box.width / 2;
+            const y = clientY - box.top - box.height / 2;
+            const reach = 22 / Math.max(160, Math.hypot(x, y));
+            gaze.style.transform = `translate(${(x * reach).toFixed(1)}px, ${(y * reach).toFixed(1)}px)`;
+          });
+        },
+        { passive: true, signal: this.stop.signal },
+      );
+    }
+
+    disconnectedCallback() {
+      this.stop?.abort();
+    }
+  }
+  if (!customElements.get("live-orb")) customElements.define("live-orb", LiveOrb);
+</script>
+
+<style is:global>
+  live-orb { display: block; }
+  live-orb svg { display: block; width: 100%; height: auto; overflow: visible; }
+  live-orb .orb-gaze { transition: transform 0.18s ease-out; }
+  @media (prefers-reduced-motion: no-preference) {
+    live-orb .orb-left { animation: orb-left 7s ease-in-out infinite; }
+    live-orb .orb-right { animation: orb-right 7s ease-in-out infinite; }
+    [data-paused] live-orb .orb-eye { animation-play-state: paused; }
+  }
+  /* Awake, one blink, then the eyes fold into the chevron. */
+  @keyframes orb-left {
+    0%, 26%, 32%, 62%, 96%, 100% { transform: translate(-28px, 0) rotate(0deg); height: 68px; y: -34px; }
+    29% { transform: translate(-28px, 0) rotate(0deg); height: 36.8px; y: -18.4px; }
+    70%, 88% { transform: translate(-21.5px, -5px) rotate(45deg); height: 97px; y: -48.5px; }
+  }
+  @keyframes orb-right {
+    0%, 26%, 32%, 62%, 96%, 100% { transform: translate(28px, 0) rotate(0deg); height: 68px; y: -34px; }
+    29% { transform: translate(28px, 0) rotate(0deg); height: 36.8px; y: -18.4px; }
+    70%, 88% { transform: translate(21.5px, -5px) rotate(-45deg); height: 97px; y: -48.5px; }
+  }
+</style>

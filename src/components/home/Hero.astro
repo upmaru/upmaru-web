@@ -1,0 +1,216 @@
+---
+import AgentMarks from "./AgentMarks.astro";
+import Pause from "astro-heroicons/solid/Pause.astro";
+import Play from "astro-heroicons/solid/Play.astro";
+import { hero } from "../../brand/scene.mjs";
+import { MEETING_URL } from "../site/links";
+
+const { defs, body } = hero("hero-");
+const agents = [
+  { id: "claude", name: "Claude" },
+  { id: "codex", name: "Codex" },
+  { id: "pi", name: "pi" },
+];
+const labels = [
+  { id: "memory", title: "Memory", text: "Memovee" },
+  { id: "orchestration", title: "Orchestration", text: "Tama" },
+  { id: "sandboxes", title: "Sandboxes", text: "Delegated agents" },
+  { id: "gateway", title: "Gateway", text: "Where direct agents connect" },
+];
+const lines = [
+  [[-205, -222], [-205, -336], [-190, -336]],
+  [[268, -190], [330, -240], [392, -240]],
+  [[262, 140], [372, 262], [384, 262]],
+  [[-388, 84], [-420, 56], [-560, 56]],
+];
+---
+
+<section class="landing">
+  <div class="copy">
+    <h1>Your organization should own its AI.</h1>
+    <p class="lede">
+      We’re building software so you control where AI runs, what it remembers,
+      and how agents work together.
+    </p>
+    <div class="actions">
+      <a href={MEETING_URL} target="_blank" rel="noopener noreferrer" class="pill">Book a call</a>
+      <a href="#how-it-works" class="pill pill-quiet">See the products</a>
+    </div>
+  </div>
+
+  <div class="scene">
+    <svg
+      viewBox="0 0 1440 720"
+      fill="none"
+      role="img"
+      aria-label="A ring marks what your organization owns. Infrastructure, memory, orchestration and agent sandboxes sit inside it. Agents on your own devices sit outside and connect through a gateway."
+    >
+      <AgentMarks />
+      <defs set:html={defs} />
+      <g transform="translate(896 318) scale(.94)">
+        <g set:html={body} />
+        <g class="leads">
+          {
+            lines.map((points) => (
+              <>
+                <path d={`M${points.map((p) => p.join(" ")).join("L")}`} />
+                <circle cx={points[0][0]} cy={points[0][1]} r="3.5" />
+              </>
+            ))
+          }
+        </g>
+      </g>
+    </svg>
+    {
+      labels.map(({ id, title, text }) => (
+        <p class={`callout ${id}`}>
+          <strong>{title}</strong>
+          <span>{text}</span>
+        </p>
+      ))
+    }
+  </div>
+
+  <div class="agents">
+    <fieldset>
+      <legend class="sr-only">Switch agent</legend>
+      {
+        agents.map(({ id, name }, i) => (
+          <label>
+            <input type="radio" name="agent" value={id} checked={i === 0} class="sr-only" />
+            {name}
+          </label>
+        ))
+      }
+    </fieldset>
+    <p>Switch agents. Your memory and workflows stay inside the ring.</p>
+    <button type="button" class="motion" data-motion-switch aria-label="Pause animation">
+      <Pause class="size-4" />
+      <Play class="size-4" />
+    </button>
+  </div>
+</section>
+
+<script>
+  // The pause button stops every looping animation on the page.
+  document.addEventListener("click", (event) => {
+    const button = (event.target as Element).closest<HTMLElement>("[data-motion-switch]");
+    if (!button) return;
+    const paused = button.closest("[data-home]")!.toggleAttribute("data-paused");
+    button.setAttribute("aria-label", paused ? "Play animation" : "Pause animation");
+  });
+</script>
+
+<style>
+  .landing { position: relative; max-width: 90rem; margin-inline: auto; }
+  .copy {
+    position: relative;
+    z-index: 2;
+    display: flex;
+    flex-direction: column;
+    gap: 1.4rem;
+    box-sizing: content-box;
+    max-width: 39rem;
+    padding: 2.75rem var(--gutter) 0;
+  }
+  h1 {
+    font-size: clamp(2.625rem, 4.9vw, 4.5rem);
+    letter-spacing: -0.04em;
+    line-height: 1.02;
+  }
+  .lede { max-width: 22.5em; }
+  .actions { display: flex; flex-wrap: wrap; gap: 0.75rem; }
+
+  .scene { position: relative; margin-top: -11.9rem; }
+  svg { display: block; width: 100%; overflow: visible; }
+  .motion :global(svg) { width: 1rem; }
+  .leads path { stroke: var(--muted); stroke-width: 1.2; }
+  .leads circle { fill: var(--ink); }
+
+  .scene :global(.route) { opacity: 0; transition: opacity 0.25s; }
+  .scene :global(.device) { opacity: 0.55; transition: opacity 0.25s; }
+  .landing:has([value="claude"]:checked) :global([data-agent="claude"]),
+  .landing:has([value="codex"]:checked) :global([data-agent="codex"]),
+  .landing:has([value="pi"]:checked) :global([data-agent="pi"]) { opacity: 1; }
+
+  .callout {
+    position: absolute;
+    line-height: 1.25;
+    white-space: nowrap;
+  }
+  .callout strong { display: block; font-weight: 600; }
+  .callout span { color: var(--muted); font-size: 0.9rem; }
+  .memory { left: 50.4%; top: -1.4%; }
+  .orchestration { left: 88.3%; top: 11.2%; }
+  .sandboxes { left: 87.8%; top: 76.7%; }
+  .gateway { right: 74.9%; top: 49.8%; text-align: right; }
+
+  .agents {
+    position: absolute;
+    z-index: 2;
+    left: 47%;
+    bottom: 2.2rem;
+    display: flex;
+    align-items: center;
+    gap: 1.1rem;
+    color: var(--muted);
+    font-size: 1rem;
+    line-height: 1.4;
+  }
+  .agents p { flex: none; width: 17em; }
+  fieldset {
+    display: flex;
+    flex: none;
+    gap: 0.25rem;
+    padding: 0.25rem;
+    border-radius: 99px;
+    background: var(--panel);
+    box-shadow: inset 0 0 0 1px var(--line);
+  }
+  label {
+    display: grid;
+    place-items: center;
+    min-height: 2.75rem;
+    padding-inline: 1.25rem;
+    border-radius: 99px;
+    font-weight: 600;
+    cursor: pointer;
+  }
+  label:hover { color: var(--ink); }
+  label:has(:checked) { background: var(--action); color: var(--on-action); }
+  label:has(:focus-visible) { outline: 2px solid var(--focus); outline-offset: 2px; }
+  .motion {
+    display: none;
+    flex: none;
+    place-items: center;
+    width: 2.75rem;
+    height: 2.75rem;
+    border-radius: 99px;
+    color: var(--muted);
+    cursor: pointer;
+  }
+  .motion:hover { background: var(--hover); color: var(--ink); }
+  .motion :global(svg:last-child),
+  :global([data-paused]) .motion :global(svg:first-child) { display: none; }
+  :global([data-paused]) .motion :global(svg:last-child) { display: block; }
+
+  @media (prefers-reduced-motion: no-preference) {
+    .motion { display: grid; }
+    .scene :global(.flow) { animation: flow 1.6s linear infinite; }
+    :global([data-paused]) .scene :global(.flow) { animation-play-state: paused; }
+    @keyframes flow { to { stroke-dashoffset: -60; } }
+  }
+
+  @media (max-width: 1100px) {
+    .scene { margin-top: 2.5rem; }
+    .agents { position: static; flex-wrap: wrap; padding: 2rem var(--gutter) 0; }
+  }
+  /* Small screens drop the callouts and show the whole ring. */
+  @media (max-width: 900px) {
+    .copy { padding-top: 1.75rem; }
+    .scene { width: 124vw; left: 50%; margin-top: 1.5rem; transform: translateX(-56.3%); }
+    .callout, .leads { display: none; }
+    .agents { padding-top: 1.25rem; }
+    .agents p { width: auto; flex: 1 1 14rem; order: 1; }
+  }
+</style>

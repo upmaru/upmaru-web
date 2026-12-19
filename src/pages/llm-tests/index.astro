@@ -1,5 +1,8 @@
 ---
 import Main from "../../layouts/Main.astro";
+import { iconTone } from "../../utils/llm-tests/iconTone";
+import PageHeader from "../../components/site/PageHeader.astro";
+import RssLink from "../../components/site/RssLink.astro";
 import { simpleTamaQ12026Suites } from "../../data/llm-tests/simple-tama-agentic-workflow-q1-2026/suites";
 import {
   MUSE_VS_QWEN4_DESCRIPTION,
@@ -75,47 +78,62 @@ const faqs = [
   rssHref="/llm-tests/rss.xml"
   rssTitle="Upmaru LLM Tests Feed"
 >
-  <div class="mx-auto flex w-full flex-col items-center px-6 pt-12 lg:pt-16">
-    <a href="/" class="inline-flex">
-      <img class="h-12 w-auto" src="/instellar-logo.png" alt="Upmaru" />
-    </a>
-    <p class="mt-2 text-xl font-semibold tracking-tight sm:text-2xl">Upmaru</p>
-  </div>
-  <section class="mx-auto max-w-3xl px-6 pb-24 pt-10 lg:pb-32 lg:pt-12">
-    <div class="mb-10">
-      <a href="/" class="text-sm font-semibold text-primary hover:underline"
-        >&larr; Back to Home</a
-      >
-      <h1 class="mt-4 text-4xl font-bold tracking-tight sm:text-5xl">
-        LLM Tests
-      </h1>
-      <p class="mt-3 text-base-content/70">
-        List of test runs conducted for LLM behavior and workflow evaluation.
-      </p>
-      <p class="mt-3">
-        <a
-          href="/llm-tests/rss.xml"
-          class="inline-flex items-center gap-2 rounded-full border border-primary/30 bg-primary/10 px-3 py-1.5 text-sm font-semibold text-primary transition hover:border-primary/50 hover:bg-primary/15"
-          aria-label="Subscribe to the LLM Tests RSS feed"
-        >
-          <svg
-            xmlns="http://www.w3.org/2000/svg"
-            viewBox="0 0 24 24"
-            class="h-4 w-4 fill-current"
-            aria-hidden="true"
-          >
-            <path
-              d="M6.18 17.82a1.64 1.64 0 1 0 0-3.28 1.64 1.64 0 0 0 0 3.28ZM4.54 10.46v2.18c3.79 0 6.82 3.03 6.82 6.82h2.18c0-4.96-4.04-9-9-9Zm0-4.36v2.18c6.19 0 11.18 4.99 11.18 11.18h2.18c0-7.38-5.98-13.36-13.36-13.36Z"
-            ></path>
-          </svg>
-          RSS Feed
-        </a>
-      </p>
-    </div>
+  <section class="shell page">
+    <PageHeader title="LLM Tests">
+      <p>List of test runs conducted for LLM behavior and workflow evaluation.</p>
+      <RssLink slot="after" href="/llm-tests/rss.xml" label="Subscribe to the LLM Tests RSS feed" />
+    </PageHeader>
+
+    <section class="mb-16">
+      <h2 class="font-semibold">Tests Run</h2>
+      <ul class="mt-5 grid gap-5 md:grid-cols-2">
+        {
+          testRuns.map((run) => (
+            <li class="rounded-box border border-base-300 bg-base-100 p-6">
+              <div class="flex items-start justify-between gap-3">
+                <h3>
+                  <a href={`/llm-tests/${run.slug}`} class="hover:underline">
+                    {run.title}
+                  </a>
+                </h3>
+                {run.status && (
+                  <span
+                    class:list={[
+                      "badge badge-sm",
+                      run.statusTone === "success"
+                        ? "badge-success"
+                        : "badge-warning",
+                    ]}
+                  >
+                    {run.status}
+                  </span>
+                )}
+              </div>
+              <p class="mt-2 text-muted">{run.description}</p>
+              {run.providers?.length > 0 && (
+                <div class="mt-5 flex flex-wrap items-center gap-2.5">
+                  {run.providers.map((provider) => (
+                    <img
+                      src={provider.src}
+                      alt={provider.alt}
+                      class:list={[
+                        "h-6 w-auto",
+                        iconTone(provider.src),
+                      ]}
+                      loading="lazy"
+                    />
+                  ))}
+                </div>
+              )}
+            </li>
+          ))
+        }
+      </ul>
+    </section>
 
     <section class="mb-12">
-      <h2 class="text-2xl font-semibold">Purpose</h2>
-      <div class="prose prose-invert mt-3 max-w-none text-base-content/75">
+      <h2 class="font-semibold">Purpose</h2>
+      <div class="prose mt-3 text-muted">
         <p>
           Building agentic systems is hard. Getting a system to process user
           queries correctly while respecting system-level constraints requires
@@ -155,8 +173,8 @@ const faqs = [
     </section>
 
     <section class="mb-12">
-      <h2 class="text-2xl font-semibold">Methodology</h2>
-      <div class="prose prose-invert mt-3 max-w-none text-base-content/75">
+      <h2 class="font-semibold">Methodology</h2>
+      <div class="prose mt-3 text-muted">
         <p>
           This test differs from many benchmarks because it does not focus on
           evaluating individual models in isolation. Instead, it evaluates how
@@ -191,57 +209,9 @@ const faqs = [
       </div>
     </section>
 
-    <section>
-      <h2 class="text-2xl font-semibold">Tests Run</h2>
-      <ul class="mt-4 space-y-6">
-        {
-          testRuns.map((run) => (
-            <li class="rounded-box border border-base-300 bg-base-100 p-5">
-              <div class="flex items-start justify-between gap-3">
-                <h3 class="text-2xl font-semibold">
-                  <a href={`/llm-tests/${run.slug}`} class="hover:underline">
-                    {run.title}
-                  </a>
-                </h3>
-                {run.status && (
-                  <span
-                    class:list={[
-                      "badge badge-sm",
-                      run.statusTone === "success"
-                        ? "badge-success"
-                        : "badge-warning",
-                    ]}
-                  >
-                    {run.status}
-                  </span>
-                )}
-              </div>
-              <p class="mt-2 text-base-content/75">{run.description}</p>
-              {run.providers?.length > 0 && (
-                <div class="mt-4 flex items-center gap-2">
-                  {run.providers.map((provider) => (
-                    <img
-                      src={provider.src}
-                      alt={provider.alt}
-                      class:list={[
-                        "h-6 w-auto",
-                        ["/grok.svg", "/openai.svg"].includes(provider.src) &&
-                          "invert",
-                      ]}
-                      loading="lazy"
-                    />
-                  ))}
-                </div>
-              )}
-            </li>
-          ))
-        }
-      </ul>
-    </section>
-
     <section class="mt-12">
-      <h2 class="text-2xl font-semibold">FAQ</h2>
-      <div class="join join-vertical mt-4 w-full bg-base-100">
+      <h2 class="font-semibold">FAQ</h2>
+      <div class="join join-vertical mt-5 w-full max-w-3xl">
         {
           faqs.map((faq, index) => (
             <div class="collapse collapse-arrow join-item border border-base-300">
@@ -251,7 +221,7 @@ const faqs = [
                 checked={index === 0}
               />
               <div class="collapse-title font-semibold">{faq.question}</div>
-              <div class="collapse-content text-sm leading-relaxed">
+              <div class="collapse-content">
                 {faq.answerHtml ? (
                   <Fragment set:html={faq.answerHtml} />
                 ) : (

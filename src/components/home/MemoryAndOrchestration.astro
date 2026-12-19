@@ -1,0 +1,157 @@
+---
+import Scene from "./Scene.astro";
+
+const layers = [
+  {
+    name: "Memovee",
+    role: "Memory",
+    symbol: "memory" as const,
+    description: "Memovee keeps the decisions and results your team chooses to save, along with their sources. You decide which agents can recall them for each project.",
+  },
+  {
+    name: "Tama",
+    role: "Orchestration",
+    symbol: "workflow" as const,
+    description: "Tama uses that history to propose workflows your team can test and approve. It coordinates agents, checks their results and asks for help when a step needs review.",
+  },
+];
+
+const example = [
+  {
+    product: "Macus",
+    action: "Save the fix",
+    text: "On your Mac, an agent fixes a bug that emails customers twice when a job retries. You save the cause and a link to the new test in Memovee.",
+  },
+  {
+    product: "Omacus",
+    action: "Make it repeatable",
+    text: "A teammate on Omarchy asks Tama how to catch this bug before release. With access to the same project, Tama finds the test in Memovee and proposes a workflow.",
+  },
+  {
+    product: "Opsmaru",
+    action: "Run it across the fleet",
+    text: "Tama assigns the approved check to agents on your fleet. ExOS verifies permissions on each host. You can save the results in Memovee for the next release.",
+  },
+];
+---
+
+<section id="memory-and-orchestration" aria-labelledby="layers-heading">
+  <div class="shell">
+  <header>
+    <h2 id="layers-heading">Your team keeps what it learns.</h2>
+    <p class="lede">
+      We’re building a way for teams to share project memory and workflows
+      across Macus, Omacus and Opsmaru, even when they switch agents or models.
+    </p>
+  </header>
+
+  <div class="layers">
+    <div class="connection" aria-hidden="true">
+      <span>Project context</span>
+      <svg viewBox="0 0 400 48" preserveAspectRatio="none" fill="none">
+        {["M0 23H66L98 9H302L334 23H400", "M0 25H66L98 39H302L334 25H400"].map((route, i) => (
+          <g>
+            <path d={route} stroke="var(--control)" stroke-width="1.5" vector-effect="non-scaling-stroke"/>
+            <path d={route} pathLength="200" class:list={["signal", { returning: i === 1 }]}/>
+          </g>
+        ))}
+        <path d="M194 3L201 9L194 15M206 33L199 39L206 45" stroke="var(--control)" vector-effect="non-scaling-stroke" stroke-width="2"/>
+      </svg>
+      <span>Saved results</span>
+    </div>
+    {layers.map(({name, role, symbol, description}) => (
+      <div class="layer">
+        <Scene kind={symbol} class="platform" />
+        <div>
+          <h3>{name}</h3>
+          <p class="role">{role}</p>
+        </div>
+        <p class="description">{description}</p>
+      </div>
+    ))}
+  </div>
+
+  <div class="example">
+    <h3>How a bug fix becomes a release check</h3>
+    <ol>
+      {example.map(({product, action, text}, i) => (
+        <li>
+          <p class="step"><span aria-hidden="true">{i + 1}</span>{product}</p>
+          <h4>{action}</h4>
+          <p>{text}</p>
+        </li>
+      ))}
+    </ol>
+  </div>
+  </div>
+</section>
+
+<style>
+  section { padding-block: clamp(4rem, 7vw, 6.5rem); }
+  header { max-width: 52rem; }
+  h2 { font-size: clamp(2.125rem, 4.2vw, 3.5rem); letter-spacing: -0.04em; line-height: 1.05; margin-bottom: 1.1rem; }
+  .layers {
+    --height: clamp(8rem, 17vw, 14rem);
+    position: relative;
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 2.5rem;
+    margin-block: 3.5rem clamp(3.5rem, 6vw, 5rem);
+  }
+  .layers :global(.platform) { width: auto; height: var(--height); margin-bottom: 1.5rem; }
+  .layer h3 { font-size: 2.1rem; letter-spacing: -0.035em; }
+  .role { font-weight: 500; }
+  .description { max-width: 34rem; margin-top: 0.9rem; color: var(--muted); text-wrap: pretty; }
+  .connection {
+    position: absolute;
+    top: calc(var(--height) * 0.62);
+    left: calc(var(--height) * 1.4);
+    right: calc(50% + 2.25rem);
+    transform: translateY(-50%);
+    color: var(--muted);
+    font-size: 0.95rem;
+    text-align: center;
+  }
+  .connection svg { display: block; width: 100%; height: 3rem; }
+  .signal { display: none; }
+  @media (prefers-reduced-motion: no-preference) {
+    .signal {
+      display: inline;
+      stroke: var(--live);
+      stroke-width: 3;
+      stroke-linecap: round;
+      stroke-dasharray: 8 192;
+      vector-effect: non-scaling-stroke;
+      animation: transfer 4.8s linear infinite;
+    }
+    .returning { animation-direction: reverse; animation-delay: -2.4s; }
+    :global([data-paused]) .signal { animation-play-state: paused; }
+    @keyframes transfer { to { stroke-dashoffset: -200; } }
+  }
+  .example h3 { font-size: clamp(1.6rem, 2.8vw, 2.1rem); }
+  ol { display: grid; grid-template-columns: repeat(3, 1fr); gap: 2.5rem; margin-top: 2rem; }
+  .step { display: flex; align-items: center; gap: 0.75rem; font-weight: 500; }
+  .step span {
+    display: grid;
+    place-items: center;
+    width: 2.2rem;
+    height: 2.2rem;
+    border-radius: 99px;
+    background: var(--selected);
+    font-weight: 600;
+  }
+  li:not(:last-child) .step::after { content: ""; flex: 1; height: 1px; margin-right: -1.5rem; background: var(--line); }
+  h4 { margin: 1.1rem 0 0.5rem; font-size: 1.4rem; letter-spacing: -0.025em; }
+  li > p:last-child { color: var(--muted); text-wrap: pretty; }
+  @media (max-width: 800px) {
+    .layers { --height: 29vw; gap: 2rem 1.25rem; margin-top: 2.5rem; }
+    .layers :global(.platform) { max-width: 100%; margin-bottom: 1rem; }
+    .layer h3 { font-size: 1.65rem; }
+    .connection { display: none; }
+    ol { grid-template-columns: 1fr; gap: 2rem; }
+    li:not(:last-child) .step::after { display: none; }
+  }
+  @media (max-width: 560px) {
+    .layers { grid-template-columns: 1fr; --height: 10rem; }
+  }
+</style>

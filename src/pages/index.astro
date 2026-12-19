@@ -1,123 +1,99 @@
 ---
-import { getCollection } from "astro:content";
 import Main from "../layouts/Main.astro";
-import BlogPostIcon from "../components/blog/BlogPostIcon.astro";
-import { resolveBlogPostIcon } from "../utils/blogIcons";
-import ArrowDown from "astro-heroicons/outline/ArrowDown.astro";
-import ArrowUpRight from "astro-heroicons/outline/ArrowUpRight.astro";
-import Story from "../components/city/Story.astro";
-import HowItWorks from "../components/products/HowItWorks.astro";
+import Hero from "../components/home/Hero.astro";
+import Products from "../components/home/Products.astro";
+import MemoryAndOrchestration from "../components/home/MemoryAndOrchestration.astro";
+import LiveOrb from "../components/home/LiveOrb.astro";
+import PostList from "../components/blog/PostList.astro";
+import { MEETING_URL } from "../components/site/links";
+import { getCollection } from "astro:content";
 
-const meetingUrl = "https://cal.com/zacksiri/meet-and-greet";
+const chapters = [
+  {
+    title: "Infrastructure",
+    text: "Connect an agent from your own device through a gateway, or delegate work to an agent in an isolated container.",
+  },
+  {
+    title: "Memory",
+    text: "Keep a record of what your team decided and why. Choose which agents can use it.",
+  },
+  {
+    title: "Orchestration",
+    text: "Define how agents work together, which tools they can use, and when they need your approval.",
+  },
+];
 const recentPosts = (
   await getCollection("blog", ({ data }) => import.meta.env.DEV || !data.draft)
 )
   .sort((a, b) => b.data.pubDate.getTime() - a.data.pubDate.getTime())
   .slice(0, 3);
-const recentPostsWithIcons = recentPosts.map((post) => ({
-  post,
-  icon: resolveBlogPostIcon(post),
-}));
 ---
 
 <Main title="Upmaru | Your organization should own its AI">
-  <div class="sky">
-    <header class="relative z-10 mx-auto flex max-w-7xl items-center justify-between px-4 py-5 sm:px-10">
-      <a href="/" class="brand flex items-center gap-1.5 text-xl sm:gap-2.5 sm:text-2xl font-semibold tracking-tight text-white">
-        <img class="size-7 sm:size-9" src="/instellar-logo.png" width="36" height="36" alt="" />
-        <span class="max-[370px]:sr-only">Upmaru</span>
-      </a>
-      <nav aria-label="Main" class="flex items-center gap-3 text-sm font-semibold whitespace-nowrap text-slate-200 sm:gap-6 sm:text-base lg:gap-8">
-        <a href="#vision" class="hidden hover:text-primary sm:inline">Our vision</a>
-        <a href="#how-it-works" class="hidden hover:text-primary lg:inline">How it works</a>
-        <a href="/blog" class="hover:text-primary">Blog</a>
-        <a href="/llm-tests" class="hover:text-primary">LLM Tests</a>
-        <a href="https://github.com/upmaru" class="hidden items-center gap-1 hover:text-primary md:flex">
-          GitHub <ArrowUpRight class="size-4" />
-        </a>
-        <a href={meetingUrl} target="_blank" rel="noopener noreferrer"
-          class="inline-flex items-center gap-1 rounded-full bg-white px-3 py-2 text-sm text-slate-950 hover:bg-sky-200 sm:gap-2 sm:px-5 sm:text-base">
-          Book a call <ArrowUpRight class="hidden size-4 sm:block" />
-        </a>
-      </nav>
-    </header>
+  <div class="home" data-home>
+    <Hero />
 
-    <div class="relative z-10 mx-auto px-5 pt-9 pb-2 text-center sm:pt-[5svh]">
-      <h1 class="text-[clamp(2rem,4.5vw,4.5rem)] leading-[1.025] font-medium tracking-[-0.048em] text-balance text-white">
-        Your organization should <span class="ownership text-nowrap">own its AI.</span>
-      </h1>
-      <p class="mx-auto mt-5 max-w-[42rem] text-lg/7 text-balance text-slate-300 sm:text-xl/8">
-        We’re building software so you control where AI runs, what it remembers,
-        and how agents work together.
-      </p>
-      <a href="#vision" class="absolute top-full left-1/2 mt-6 hidden -translate-x-1/2 items-center gap-2 text-sm font-semibold text-slate-400 hover:text-white sm:flex">
-        Scroll to explore <ArrowDown class="size-4" />
-      </a>
-    </div>
-    <Story />
-    <HowItWorks meetingUrl={meetingUrl} />
+    <section id="vision" class="shell chapters" aria-label="What you own">
+      {
+        chapters.map(({ title, text }) => (
+          <div>
+            <h2>{title}</h2>
+            <p>{text}</p>
+          </div>
+        ))
+      }
+    </section>
+
+    <Products />
+    <MemoryAndOrchestration />
+
+    <section class="talk">
+      <div class="shell">
+        <div class="orb"><LiveOrb /></div>
+        <div>
+          <h2>Talk to us about your infrastructure</h2>
+          <a href={MEETING_URL} target="_blank" rel="noopener noreferrer" class="pill">Book a call</a>
+        </div>
+      </div>
+    </section>
+
+    <section class="shell posts">
+      <header>
+        <h2>From the Upmaru blog</h2>
+        <a href="/blog">View all posts</a>
+      </header>
+      <PostList posts={recentPosts} heading="h3" />
+    </section>
   </div>
-
-  <section class="mx-auto max-w-6xl px-6 pt-16 sm:pt-20">
-    <div class="mb-8 flex flex-wrap items-center justify-between gap-4">
-      <h2 class="text-3xl font-bold text-white sm:text-4xl">From the Upmaru blog</h2>
-      <a href="/blog" class="font-semibold text-primary hover:underline">View all posts</a>
-    </div>
-
-    {
-      recentPosts.length > 0 ? (
-        <div class:list={["grid gap-6 md:grid-cols-2", recentPosts.length === 3 && "lg:grid-cols-3"]}>
-          {recentPostsWithIcons.map(({ post, icon }) => (
-            <article class="rounded-box border border-white/10 bg-base-100 p-6">
-              <div class="mb-3 flex items-center gap-3">
-                <div class="rounded-box border border-primary/20 bg-primary/10 p-2 text-primary">
-                  <BlogPostIcon icon={icon} class="h-5 w-5" />
-                </div>
-                <p class="text-sm text-base-content/60">
-                  {post.data.pubDate.toLocaleDateString("en-US", {
-                    year: "numeric",
-                    month: "long",
-                    day: "numeric",
-                  })}
-                </p>
-              </div>
-              <h3 class="mt-2 text-xl font-semibold text-primary">
-                <a href={`/blog/${post.slug}`} class="hover:underline">
-                  {post.data.title}
-                </a>
-              </h3>
-              <p class="mt-2 text-base-content/80">{post.data.description}</p>
-              <p class="mt-3 text-sm text-base-content/70">
-                By {post.data.author}
-              </p>
-            </article>
-          ))}
-        </div>
-      ) : (
-        <div class="rounded-box border border-dashed border-base-300 bg-base-100 p-6 text-base-content/70">
-          No published posts yet. Check back soon.
-        </div>
-      )
-    }
-  </section>
 </Main>
 
 <style>
-  .sky {
-    --brand-blue: #4e84ff;
-    --brand-violet: #a76ae0;
-    --brand-orchid: #ce6cf0;
-    background: #030611;
-    overflow: clip;
+  .home { overflow-x: clip; }
+  .chapters {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 2.5rem;
+    padding-block: clamp(5rem, 8vw, 7rem) clamp(4rem, 6vw, 5.5rem);
   }
-
-  @supports (background-clip: text) {
-    @media (forced-colors: none) {
-      .ownership {
-        background: linear-gradient(to right, var(--brand-blue), var(--brand-violet) 60%, var(--brand-orchid));
-        background-clip: text;
-        color: transparent;
-      }
-    }
+  .chapters h2 { margin-bottom: 0.6rem; font-size: 1.75rem; }
+  .chapters p { color: var(--muted); text-wrap: pretty; }
+  .talk { background: var(--panel); }
+  .talk .shell {
+    display: grid;
+    grid-template-columns: minmax(0, 24rem) 1fr;
+    align-items: center;
+    gap: clamp(1.5rem, 6vw, 6rem);
+    padding-block: clamp(2.5rem, 5vw, 4rem);
+  }
+  .talk h2 { max-width: 12em; margin-bottom: 1.6rem; font-size: clamp(2.125rem, 4.2vw, 3.5rem); letter-spacing: -0.04em; line-height: 1.05; }
+  .posts { padding-block: clamp(4rem, 7vw, 6rem); }
+  .posts header { display: flex; flex-wrap: wrap; align-items: baseline; justify-content: space-between; gap: 0.5rem 1.5rem; margin-bottom: 1.5rem; }
+  .posts h2 { font-size: clamp(1.75rem, 3vw, 2.4rem); }
+  .posts header a { color: var(--link); font-weight: 600; }
+  .posts header a:hover { text-decoration: underline; text-underline-offset: 0.2em; }
+  @media (max-width: 800px) {
+    .chapters { grid-template-columns: 1fr; gap: 1.75rem; padding-top: 4rem; }
+    .talk .shell { grid-template-columns: 1fr; gap: 1rem; }
+    .orb { max-width: 16rem; margin-left: -1.5rem; }
   }
 </style>

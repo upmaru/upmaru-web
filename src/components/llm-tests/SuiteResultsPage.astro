@@ -1,5 +1,6 @@
 ---
 import Main from "../../layouts/Main.astro";
+import PageHeader from "../site/PageHeader.astro";
 import MermaidChart from "../MermaidChart";
 import { HugeiconsIcon } from "@hugeicons/react";
 import {
@@ -286,6 +287,8 @@ async function renderTaskOutput(task: ParsedTask): Promise<StepOutput> {
   }
 
   const html = await codeToHtml(source, {
+    // The theme\'s darkest brown is hard to read on the code background.
+    colorReplacements: { "#916b53": "#c79a7c" },
     lang: outputFormat === "text" ? "text" : isJsonLike ? "json" : "text",
     theme: "material-theme-ocean",
   });
@@ -442,27 +445,19 @@ const overallLatencyScore = averageAcrossTurns(latencyScores, totalTurns);
 ---
 
 <Main title={pageTitle} description={pageDescription} image={pageImage}>
-  <div class="mx-auto flex w-full flex-col items-center px-6 pt-12 lg:pt-16">
-    <a href="/" class="inline-flex">
-      <img class="h-12 w-auto" src="/instellar-logo.png" alt="Upmaru" />
-    </a>
-    <p class="mt-2 text-xl font-semibold tracking-tight sm:text-2xl">Upmaru</p>
-  </div>
-  <section class="mx-auto max-w-4xl px-6 pb-20 pt-10 lg:pb-28 lg:pt-12">
-    <a
-      href={backHref}
-      class="text-sm font-semibold text-primary hover:underline"
-      >&larr; Back to Test Run</a
+  <section class="shell page">
+    <PageHeader
+      title={parsedResults.suite || fallbackSuiteName}
+      backHref={backHref}
+      backLabel="Test run"
     >
-    <h1 class="mt-4 text-4xl font-bold tracking-tight sm:text-5xl">
-      {parsedResults.suite || fallbackSuiteName}
-    </h1>
-    <p class="mt-3 text-base-content/70">
-      {
-        summaryText ||
-          `Output and timing analysis for the ${parsedResults.suite || fallbackSuiteName} suite in the agentic workflow.`
-      }
-    </p>
+      <p>
+        {
+          summaryText ||
+            `Output and timing analysis for the ${parsedResults.suite || fallbackSuiteName} suite in the agentic workflow.`
+        }
+      </p>
+    </PageHeader>
     {
       parsedResults.note && (
         <div role="alert" class="alert alert-info alert-soft mt-4 items-start">
@@ -481,7 +476,7 @@ const overallLatencyScore = averageAcrossTurns(latencyScores, totalTurns);
     {
       parsedResults.playbackId && parsedResults.playbackUrl && (
         <div class="mt-8">
-          <h2 class="text-xl font-semibold">Run Recording</h2>
+          <h2 class="font-semibold">Run Recording</h2>
           <div class="mux-plyr-player mt-3 overflow-hidden rounded-box border border-base-300 bg-base-100">
             <div class="aspect-video w-full">
               <video
@@ -510,28 +505,28 @@ const overallLatencyScore = averageAcrossTurns(latencyScores, totalTurns);
         <div class="mt-10 space-y-14">
           {turnViews.map((turnView, index) => (
             <>
-              {index > 0 && <div class="divider">Turn {turnView.turn}</div>}
+              {index > 0 && <hr class="border-base-300" />}
               <section>
                 <div>
-                  <h2 class="text-2xl font-semibold">Turn {turnView.turn}</h2>
+                  <h2 class="font-semibold">Turn {turnView.turn}</h2>
                   {turnView.message && (
-                    <blockquote class="mt-3 border-l-4 border-primary pl-4 italic text-base-content/75">
+                    <blockquote class="mt-4 rounded-box bg-base-200 px-5 py-4 text-lg">
                       {turnView.message}
                     </blockquote>
                   )}
                 </div>
 
                 <div class="mt-6">
-                  <h3 class="text-xl font-semibold">Timings</h3>
-                  <p class="mt-2 text-base-content/75">
+                  <h3 class="font-semibold">Timings</h3>
+                  <p class="mt-2 text-muted">
                     Task timeline generated from the recorded{" "}
                     <code>inserted_at</code> and <code>updated_at</code>{" "}
                     timestamps.
                   </p>
 
                   {turnView.mermaidGantt ? (
-                    <div class="relative left-1/2 right-1/2 mt-6 -mx-[50vw] w-screen border-y border-base-300 bg-base-100 py-6">
-                      <div class="mx-auto w-full max-w-350 px-6">
+                    <div class="full-bleed mt-6 border-y border-base-300 py-6">
+                      <div class="overflow-x-auto px-(--edge)">
                         {" "}
                         <MermaidChart
                           chart={turnView.mermaidGantt}
@@ -541,7 +536,7 @@ const overallLatencyScore = averageAcrossTurns(latencyScores, totalTurns);
                       </div>
                     </div>
                   ) : (
-                    <p class="mt-4 text-sm text-base-content/70">
+                    <p class="mt-4 text-sm text-muted">
                       No timed tasks recorded for this turn.
                     </p>
                   )}
@@ -566,7 +561,7 @@ const overallLatencyScore = averageAcrossTurns(latencyScores, totalTurns);
                               <th colspan="7" class="text-left">
                                 User Waiting
                                 {turnView.beforeResponseLatencyMs && (
-                                  <span class="ml-2 font-normal text-base-content/80">
+                                  <span class="ml-2 font-normal text-muted">
                                     latency: {turnView.beforeResponseLatencyMs}
                                     ms
                                   </span>
@@ -613,7 +608,7 @@ const overallLatencyScore = averageAcrossTurns(latencyScores, totalTurns);
                           <tr>
                             <td
                               colspan="7"
-                              class="text-center text-sm text-base-content/70"
+                              class="text-center text-sm text-muted"
                             >
                               No tasks for this turn yet.
                             </td>
@@ -627,7 +622,7 @@ const overallLatencyScore = averageAcrossTurns(latencyScores, totalTurns);
                     <h3 class="text-lg font-semibold">Quick Analysis</h3>
                     {turnView.beforeResponseLatencyMs &&
                     turnView.slowestUserWaitingTask ? (
-                      <p class="mt-2 text-sm text-base-content/80">
+                      <p class="mt-2 text-sm text-muted">
                         Users wait{" "}
                         <strong>{turnView.beforeResponseLatencyMs}ms</strong>{" "}
                         before any response is displayed. The largest
@@ -640,14 +635,11 @@ const overallLatencyScore = averageAcrossTurns(latencyScores, totalTurns);
                         {turnView.slowestUserWaitingSharePct && (
                           <span>
                             {" "}
-                            ({turnView.slowestUserWaitingSharePct}% of total
-                            waiting time)
-                          </span>
-                        )}
-                        .
+                            {`(${turnView.slowestUserWaitingSharePct}% of total waiting time)`}</span>
+                        )}.
                       </p>
                     ) : (
-                      <p class="mt-2 text-sm text-base-content/80">
+                      <p class="mt-2 text-sm text-muted">
                         Timing analysis is unavailable because this turn does
                         not yet include enough timed tasks.
                       </p>
@@ -655,7 +647,7 @@ const overallLatencyScore = averageAcrossTurns(latencyScores, totalTurns);
                   </div>
 
                   <div class="mt-6">
-                    <h3 class="text-xl font-semibold">Step Outputs</h3>
+                    <h3 class="font-semibold">Step Outputs</h3>
                     {turnView.stepOutputs.length > 0 ? (
                       <div class="mt-4 divide-y divide-base-300">
                         {turnView.stepOutputs.map((task) => (
@@ -663,7 +655,7 @@ const overallLatencyScore = averageAcrossTurns(latencyScores, totalTurns);
                             <h4 class="flex items-center justify-between gap-3 text-base font-semibold">
                               <span class="min-w-0">
                                 {task.id}. {task.name}{" "}
-                                <span class="text-base-content/70">
+                                <span class="text-muted">
                                   ({task.model})
                                 </span>
                               </span>
@@ -721,12 +713,12 @@ const overallLatencyScore = averageAcrossTurns(latencyScores, totalTurns);
                                 </span>
                               )}
                             </h4>
-                            <p class="mt-1 text-sm text-base-content/75">
+                            <p class="mt-1 text-sm text-muted">
                               {task.chain}
                             </p>
                             {task.outputQuoteHtml ? (
                               <div
-                                class="step-output-quote prose prose-invert mt-3 max-w-none"
+                                class="step-output-quote prose mt-3 max-w-none"
                                 set:html={task.outputQuoteHtml}
                               />
                             ) : task.outputHtml ? (
@@ -753,14 +745,14 @@ const overallLatencyScore = averageAcrossTurns(latencyScores, totalTurns);
                         ))}
                       </div>
                     ) : (
-                      <p class="mt-3 text-sm text-base-content/70">
+                      <p class="mt-3 text-sm text-muted">
                         No step outputs for this turn yet.
                       </p>
                     )}
                   </div>
 
                   <div class="mt-6">
-                    <h3 class="text-xl font-semibold">Turn Scores</h3>
+                    <h3 class="font-semibold">Turn Scores</h3>
                     <div class="stats stats-vertical mt-4 w-full border border-base-300 bg-base-100 lg:stats-horizontal">
                       <div class="stat">
                         <div class="stat-title">Overall Output Score</div>
@@ -826,10 +818,10 @@ const overallLatencyScore = averageAcrossTurns(latencyScores, totalTurns);
             </>
           ))}
 
-          <div class="divider">Overall Scores</div>
+          <hr class="border-base-300" />
           <section>
-            <h2 class="text-2xl font-semibold">Suite-Level Summary</h2>
-            <p class="mt-2 text-base-content/75">
+            <h2 class="font-semibold">Suite-Level Summary</h2>
+            <p class="mt-2 text-muted">
               Aggregate scores across all recorded turns in this suite.
             </p>
 
@@ -876,7 +868,7 @@ const overallLatencyScore = averageAcrossTurns(latencyScores, totalTurns);
           </section>
         </div>
       ) : (
-        <p class="mt-10 text-base-content/70">
+        <p class="mt-10 text-muted">
           No result turns were found in <code>results.yml</code>.
         </p>
       )
@@ -885,10 +877,10 @@ const overallLatencyScore = averageAcrossTurns(latencyScores, totalTurns);
 </Main>
 
 <style is:global>
-  .suite-results-gantt {
-    margin: 0;
-    overflow-x: auto;
-  }
+  /* The chart scrolls on small screens, so its labels stay readable. */
+  .suite-results-gantt { min-width: 48rem; }
+  .suite-results-gantt .grid .tick line { stroke: var(--line) !important; opacity: 1; }
+  .suite-results-gantt .grid path { stroke: none; }
 
   .suite-results-gantt svg {
     display: block;
@@ -899,7 +891,6 @@ const overallLatencyScore = averageAcrossTurns(latencyScores, totalTurns);
   .step-output pre.shiki {
     margin: 0;
     border-radius: 0.75rem;
-    border: 1px solid var(--color-base-300);
     padding: 0.875rem 1rem;
     overflow-x: auto;
     overflow-y: hidden;
@@ -913,10 +904,9 @@ const overallLatencyScore = averageAcrossTurns(latencyScores, totalTurns);
 
   .step-output-quote blockquote {
     margin: 0;
-    border-left: 4px solid var(--color-primary);
-    background: color-mix(in oklab, var(--color-base-100) 92%, transparent);
-    border-radius: 0.5rem;
-    padding: 0.875rem 1rem;
+    border-radius: var(--radius-lg);
+    background: var(--panel);
+    padding: 1rem 1.25rem;
   }
 
   .step-remark :where(p) {
@@ -925,9 +915,8 @@ const overallLatencyScore = averageAcrossTurns(latencyScores, totalTurns);
 
   .step-remark :where(blockquote) {
     margin: 0.75rem 0;
-    border-left: 4px solid var(--color-warning);
-    background: color-mix(in oklab, var(--color-base-100) 90%, transparent);
-    border-radius: 0.5rem;
+    background: var(--page);
+    border-radius: var(--radius-md);
     padding: 0.75rem 1rem;
   }
 
@@ -941,6 +930,8 @@ const overallLatencyScore = averageAcrossTurns(latencyScores, totalTurns);
     padding: 0.1rem 0.3rem;
     border-radius: 0.25rem;
   }
+
+  .stat-desc, .stat-title { white-space: normal; }
 
   .mux-plyr-player {
     --plyr-color-main: var(--color-primary);

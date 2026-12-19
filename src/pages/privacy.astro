@@ -1,30 +1,18 @@
 ---
 import Main from "../layouts/Main.astro";
+import PageHeader from "../components/site/PageHeader.astro";
 ---
 
 <Main
   title="Privacy Policy | Upmaru"
   description="Read Upmaru's Privacy Policy for Opsmaru, Kritama, and Memovee, including how we collect, use, and protect personal information."
 >
-  <div class="relative px-6 lg:px-8 pt-24 lg:pt-32">
-    <div class="mx-auto max-w-prose text-lg">
-      <a
-        href="/"
-        class="inline-flex items-center gap-2 text-sm font-semibold text-primary transition-colors hover:text-primary/80"
-        >&larr; Back to Home</a
-      >
-      <h1>
-        <span
-          class="mt-2 block text-center text-3xl font-bold leading-8 tracking-tight text-slate-200 sm:text-4xl"
-          >Privacy Policy</span
-        >
-      </h1>
-      <p class="mt-8 text-xl leading-8 text-slate-400 text-center font-bold">
-        February 12, 2026
-      </p>
-    </div>
-    <div class="prose prose-lg prose-a:text-primary prose-a:no-underline hover:prose-a:text-primary/80 mx-auto mt-6 text-slate-400">
-      <h2 class="text-slate-50">1. Introduction</h2>
+  <section class="shell page">
+    <PageHeader title="Privacy Policy">
+      <p>February 12, 2026</p>
+    </PageHeader>
+    <div class="prose prose-lg legal">
+      <h2>1. Introduction</h2>
       <p>
         1.1. This Privacy Policy sets out how Upmaru and all Platforms operated
         by Upmaru (the "Provider" or "We") collect, use, and disclose personal
@@ -47,7 +35,7 @@ import Main from "../layouts/Main.astro";
           memovee.com</a
         >.
       </p>
-      <h2 class="text-slate-50">2. Collection of Personal Information</h2>
+      <h2>2. Collection of Personal Information</h2>
       <p>
         2.1. We may collect various types of personal information from you,
         including your name, email address, and other contact details, as well
@@ -58,7 +46,7 @@ import Main from "../layouts/Main.astro";
         the Service, such as your IP address, browser type, and device
         information.
       </p>
-      <h2 class="text-slate-50">3. Use of Personal Information</h2>
+      <h2>3. Use of Personal Information</h2>
       <p>
         3.1. We will use your personal information to provide and improve our
         Service, and to communicate with you regarding the Service.
@@ -71,7 +59,7 @@ import Main from "../layouts/Main.astro";
         3.3. We will not use your personal information for any other purposes
         without your express consent.
       </p>
-      <h2 class="text-slate-50">4. Disclosure of Personal Information</h2>
+      <h2>4. Disclosure of Personal Information</h2>
       <p>
         4.1. We may disclose your personal information to our third-party
         service providers who assist us in providing the Service and improving
@@ -86,7 +74,7 @@ import Main from "../layouts/Main.astro";
         4.3. We will not sell, trade, or rent your personal information to any
         third parties for marketing purposes.
       </p>
-      <h2 class="text-slate-50">5. Security</h2>
+      <h2>5. Security</h2>
       <p>
         5.1. We take appropriate technical and organizational measures to
         protect your personal information from unauthorized access, disclosure,
@@ -96,7 +84,7 @@ import Main from "../layouts/Main.astro";
         5.2. However, we cannot guarantee the absolute security of your personal
         information.
       </p>
-      <h2 class="text-slate-50">6. Children's Privacy</h2>
+      <h2>6. Children's Privacy</h2>
       <p>
         6.1. Our Service is not intended for children under the age of 13, and
         we do not knowingly collect personal information from children under 13.
@@ -104,13 +92,13 @@ import Main from "../layouts/Main.astro";
         child under 13 without parental consent, we will take steps to remove
         that information from our servers.
       </p>
-      <h2 class="text-slate-50">7. Changes to this Privacy Policy</h2>
+      <h2>7. Changes to this Privacy Policy</h2>
       <p>
         7.1. We reserve the right to update this Privacy Policy from time to
         time by posting a new version on our website. The new version will take
         effect on the date of posting.
       </p>
-      <h2 class="text-slate-50">8. Contact Us</h2>
+      <h2>8. Contact Us</h2>
       <p>
         8.1. If you have any questions or concerns about this Privacy Policy,
         please contact us at <a href="mailto:support@upmaru.com">support@upmaru.com</a
@@ -121,5 +109,9 @@ import Main from "../layouts/Main.astro";
         with the laws of Delaware, USA.
       </p>
     </div>
-  </div>
+  </section>
 </Main>
+
+<style>
+  .shell > .legal { max-width: 45rem; }
+</style>
