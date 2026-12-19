@@ -89,7 +89,7 @@ function container(x, y, h, height, name, z = 10) {
     `<path d="M${path(points)}Z" fill="${v("glass")}" fill-opacity="${opacity}" stroke="${edge}" stroke-width="1.4" stroke-linejoin="round"/>`;
   return (
     pane([P(a, c, z), P(b, c, z), P(b, d, z), P(a, d, z)], 0.17) +
-    mark(name, x, y, z + height * 0.46, h * 1.15, INK) +
+    (name && mark(name, x, y, z + height * 0.46, h * 1.15, INK)) +
     pane([P(a, d, z), P(b, d, z), P(b, d, top), P(a, d, top)], 0.11) +
     pane([P(b, c, z), P(b, d, z), P(b, d, top), P(b, c, top)], 0.22) +
     pane([P(a, c, top), P(b, c, top), P(b, d, top), P(a, d, top)], 0.09)
@@ -272,16 +272,31 @@ export function story(id) {
   return { defs: kit.defs, links, parts: [save, plan, run] };
 }
 
-/** Macus and Omacus side by side in one ring. Each has an agent working in a container. */
+/**
+ * Macus and Omacus side by side in one ring. On each, Docker and Incus have a lane of their own,
+ * and both lanes pass through the gateway to the containers behind it.
+ */
 export function desktop(id) {
   const kit = makeKit(id);
-  const ring = kit.ring(250, 222, 16);
-  const machine = ([x, y], os, agent) =>
-    kit.shadow(x, y, 52) + laptop(x, y, 50, os, 0) + line([[x + 54, y], [x + 86, y]], v("wire"), 2.4) +
-    tile(x + 106, y, 34, 0, 7) + container(x + 106, y, 24, 48, agent, 7);
+  const ring = kit.ring(304, 274, 17);
+  const lane = (from, to, color) =>
+    line([from, to], v("road"), 8) + line([from, to], "var(--scene-floor)", 4.5) + line([from, to], color, 2.6, ' stroke-dasharray="5 9" class="flow"');
+  const machine = ([x, y], os, agent) => {
+    const gate = x + 104, yard = x + 192;
+    const lanes = (from, to) =>
+      lane([x + from, y - 19], [x + to, y - 19], "var(--docker)") + lane([x + from, y + 19], [x + to, y + 19], "var(--incus)");
+    return (
+      kit.shadow(x, y, 50) + lanes(36, 150) + laptop(x, y, 48, os, 0) +
+      box(gate, y - 40, 7, 6, 48, 0, CORE) +
+      kit.shadow(yard, y, 44) + tile(yard, y, 46, 0, 8) +
+      container(yard, y - 21, 17, 36, "", 8) + fix(yard, y - 21, 8, 9) + container(yard, y + 21, 17, 36, agent, 8) +
+      box(gate, y + 40, 7, 6, 48, 0, CORE) + box(gate, y, 7, 46, 9, 48, CORE) +
+      line([[gate + 7, y - 36, 52.5], [gate + 7, y + 36, 52.5]], v("led"), 2.6)
+    );
+  };
   return {
     defs: kit.defs + ring.defs,
-    body: ring.back + machine(ground(-152, 4), "macos", "claude") + machine(ground(86, 4), "omarchy", "codex") + ring.front,
+    body: ring.back + machine(ground(-217, -24), "macos", "claude") + machine(ground(45, -24), "omarchy", "codex") + ring.front,
   };
 }
 
