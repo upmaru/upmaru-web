@@ -287,7 +287,7 @@ async function renderTaskOutput(task: ParsedTask): Promise<StepOutput> {
   }
 
   const html = await codeToHtml(source, {
-    // The theme\'s darkest brown is hard to read on the code background.
+    // The theme's darkest brown is hard to read on the code background.
     colorReplacements: { "#916b53": "#c79a7c" },
     lang: outputFormat === "text" ? "text" : isJsonLike ? "json" : "text",
     theme: "material-theme-ocean",

@@ -33,7 +33,6 @@ export function themedDiagram(source: string) {
 
 /** Mermaid draws fixed colors, so read the tokens of the theme on screen. */
 export function mermaidTheme(): MermaidConfig {
-
   return {
     startOnLoad: false,
     theme: "base",
