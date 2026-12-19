@@ -1,6 +1,6 @@
 // Isometric scenes for the site. Ground x runs down-right, y runs down-left and z is up.
 // Colors come from the scene tokens, so one drawing works in both themes.
-import { RING } from "./orb.mjs";
+import { RING } from "../design/orb.mjs";
 
 const C = 0.866;
 const S = 0.46;

@@ -5,14 +5,14 @@
 @import "@fontsource/jetbrains-mono/400.css";
 @import "@fontsource/jetbrains-mono/600.css";
 @import "tailwindcss";
-@import "./tokens.css";
+@import "../design/tokens.css";
 @plugin "@tailwindcss/typography";
 @plugin "daisyui" {
   exclude: properties;
   themes: false;
 }
 
-/* Both themes read the shared tokens, so change colors in design/tokens.json. */
+/* Both themes read the shared tokens, so change colors in upmaru/design. */
 @plugin "daisyui/theme" {
   name: "light";
   default: true;

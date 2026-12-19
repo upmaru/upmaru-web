@@ -1,6 +1,6 @@
 import type { ReactNode } from "react";
-import tokens from "../../../design/tokens.json";
-import { orbSvg } from "../../brand/orb.mjs";
+import tokens from "../../design/tokens.json";
+import { orbSvg } from "../../design/orb.mjs";
 
 // Social images always use the dark theme.
 const color = (name: string) =>
