@@ -1,0 +1,191 @@
+---
+import Scene from "./Scene.astro";
+import CloudProviders from "./CloudProviders.astro";
+
+// One step for each layer of the scene, from top to bottom.
+const steps = [
+  {
+    title: "Ask from your desktop",
+    text: "Use Macus or Omacus to manage the fleet and hand out work. Ask for what you want deployed.",
+    ask: "Deploy the web app to staging.",
+  },
+  {
+    title: "Opsmaru places the work",
+    text: "Opsmaru will decide which machines run it, start it there and keep track of it.",
+  },
+  {
+    title: "ExOS runs it in your cloud",
+    text: "Launch more virtual machines when you need more compute. On each one, ExOS checks permissions and Incus creates the containers where the work runs.",
+  },
+];
+---
+
+<section id="Opsmaru" aria-labelledby="opsmaru-heading">
+  <div class="shell">
+    <header>
+      <h2 id="opsmaru-heading">Opsmaru runs your fleet.</h2>
+      <p class="lede">
+        When one machine isn’t enough, Opsmaru will let you launch ExOS virtual
+        machines in the cloud and use them as one pool of compute. You stay in
+        the same desktop app.
+      </p>
+    </header>
+
+    <div class="track">
+      <div class="layers">
+        <div class="picture">
+          <Scene kind="fleet">
+            <g class="leads">
+              {[[132, -378], [132, -178], [284, 14]].map(([x, y]) => (
+                <>
+                  <path d={`M${x} ${y}H344`} />
+                  <circle cx={x} cy={y} r="3.5" />
+                </>
+              ))}
+            </g>
+          </Scene>
+        </div>
+        <ol>
+          {steps.map(({ title, text, ask }) => (
+            <li>
+              <h3>{title}</h3>
+              <p>{text}</p>
+              {ask && <p class="ask">“{ask}”</p>}
+            </li>
+          ))}
+        </ol>
+      </div>
+    </div>
+
+    <CloudProviders />
+    <p class="more">
+      <a href="https://opsmaru.dev/" class="pill pill-quiet">Explore Opsmaru</a>
+    </p>
+  </div>
+</section>
+
+<script>
+  import { cloudPiece, cloudPieces } from "../../brand/scene.mjs";
+
+  // Scrolling breaks a cloud into the platforms of the scene. Scrolling back puts it together again.
+  const calm = matchMedia("(prefers-reduced-motion: reduce)");
+  let shapes: ReturnType<typeof cloudPieces>;
+  let shown = 1;
+  let frame = 0;
+  let scene: { picture: HTMLElement; track: HTMLElement; layers: HTMLElement; pieces: Element[]; finished: string[] } | null = null;
+
+  /** How far `value` is through a stretch, eased at both ends. */
+  const through = (value: number, from: number, to: number) => {
+    const t = Math.min(1, Math.max(0, (value - from) / (to - from)));
+    return t * t * (3 - 2 * t);
+  };
+
+  function progress() {
+    const { picture, track, layers } = scene!;
+    const height = innerHeight;
+    const style = getComputedStyle(layers);
+    let start: number, end: number, top: number;
+    if (style.position === "sticky") {
+      top = track.getBoundingClientRect().top;
+      start = parseFloat(style.top) + height * 0.1;
+      end = start - height * 0.65;
+    } else {
+      const box = picture.getBoundingClientRect();
+      top = box.top;
+      start = height - box.height * 0.75;
+      end = Math.min(start - 160, (height - box.height) * 0.55);
+    }
+    return Math.min(1, Math.max(0, (start - top) / (start - end)));
+  }
+
+  function draw(p: number) {
+    const { picture, pieces, finished } = scene!;
+    const rise = through(p, 0.04, 0.5), spread = through(p, 0.2, 0.66), shape = through(p, 0.36, 0.72);
+    pieces.forEach((piece, i) => {
+      piece.innerHTML = shape === 1 ? finished[i] : cloudPiece(shapes[i], rise, spread, shape);
+    });
+    picture.style.setProperty("--parts", String(through(p, 0.68, 0.82)));
+    picture.style.setProperty("--wires", String(through(p, 0.84, 0.97)));
+  }
+
+  function step() {
+    frame = 0;
+    if (!scene) return;
+    const target = calm.matches ? 1 : progress();
+    if (target === shown) return;
+    // Ease toward the scroll position so a mouse wheel doesn't make it jump.
+    shown = calm.matches || Math.abs(target - shown) < 0.002 ? target : shown + (target - shown) * 0.22;
+    draw(shown);
+    request();
+  }
+  const request = () => { frame ||= requestAnimationFrame(step); };
+
+  document.addEventListener("astro:page-load", () => {
+    const picture = document.querySelector<HTMLElement>("#Opsmaru .picture");
+    scene = null;
+    if (!picture) return;
+    shapes ??= cloudPieces();
+    const pieces = [...picture.querySelectorAll(".piece")];
+    scene = { picture, pieces, finished: pieces.map((piece) => piece.innerHTML), track: picture.closest(".track")!, layers: picture.closest(".layers")! };
+    shown = calm.matches ? 1 : progress();
+    draw(shown);
+  });
+  addEventListener("scroll", request, { passive: true });
+  addEventListener("resize", request);
+  calm.addEventListener("change", request);
+</script>
+
+<style>
+  section { padding-block: clamp(4rem, 7vw, 6.5rem); }
+  header { max-width: 52rem; }
+  h2 { font-size: clamp(2.125rem, 4.2vw, 3.5rem); letter-spacing: -0.04em; line-height: 1.05; margin-bottom: 1.1rem; }
+  .track { margin-top: 2.5rem; }
+  .layers {
+    display: grid;
+    grid-template-columns: minmax(0, 40rem) minmax(0, 1fr);
+    gap: clamp(1.75rem, 3vw, 2.75rem);
+  }
+  .leads path { stroke: var(--control); }
+  .leads circle { fill: var(--ink); }
+  /* Each heading lines up with the lead from its layer. */
+  ol { display: grid; grid-template-rows: 14.2fr 30.3fr 29.1fr 26.4fr; }
+  ol::before { content: ""; }
+  h3 { font-size: 1.6rem; line-height: 1.25; letter-spacing: -0.03em; }
+  li p { max-width: 27rem; margin-top: 0.5rem; color: var(--muted); text-wrap: pretty; }
+  li .ask {
+    width: fit-content;
+    margin-top: 0.85rem;
+    padding: 0.55rem 1rem;
+    border-radius: 1.1rem 1.1rem 1.1rem 0.3rem;
+    background: var(--selected);
+    color: var(--ink);
+    font-weight: 500;
+  }
+  .more { margin-top: 2.5rem; }
+  @media (prefers-reduced-motion: no-preference) {
+    .picture :global(.flow) { animation: travel 1.6s linear infinite; }
+    :global([data-paused]) .picture :global(.flow) { animation-play-state: paused; }
+    @keyframes travel { to { stroke-dashoffset: -56; } }
+  }
+
+  /* The script sets these as the cloud comes apart. Without it the scene is simply finished. */
+  .picture :global(.parts) { opacity: var(--parts, 1); transform: translateY(calc((var(--parts, 1) - 1) * 24px)); }
+  .picture :global(.wires), .leads { opacity: var(--wires, 1); }
+  /* With room to spare, the scene holds still while the cloud opens. */
+  @media (scripting: enabled) and (prefers-reduced-motion: no-preference) and (min-width: 1181px) and (min-height: 720px) {
+    .track { height: calc(41.25rem + 65vh); }
+    .layers { position: sticky; top: calc((100vh - 41.25rem) / 2); }
+  }
+
+  /* Without room for the leads, the steps sit beside the scene, then below it. */
+  @media (max-width: 1180px) {
+    .layers { grid-template-columns: repeat(2, minmax(0, 1fr)); align-items: center; }
+    .leads { display: none; }
+    ol { grid-template-rows: none; gap: 2rem; }
+    ol::before { display: none; }
+  }
+  @media (max-width: 800px) {
+    .layers { grid-template-columns: minmax(0, 1fr); }
+    .picture { max-width: 34rem; }
+  }
+</style>

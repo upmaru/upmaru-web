@@ -6,6 +6,8 @@ const C = 0.866;
 const S = 0.46;
 const n = (v) => +v.toFixed(1);
 const P = (x, y, z = 0) => [n((x - y) * C), n((x + y) * S - z)];
+/** The ground point drawn at a given place on screen. */
+const ground = (a, b) => [(a / C + b / S) / 2, (b / S - a / C) / 2];
 const path = (points) => points.map((p) => p.join(" ")).join("L");
 const v = (name) => `var(--scene-${name})`;
 const INK = "var(--ink)";
@@ -94,10 +96,18 @@ function container(x, y, h, height, name, z = 10) {
   );
 }
 
-function laptop(x, y, w, name, z = 10) {
+/** What each desktop looks like: a floating window on macOS, tiled windows on Omarchy. Values are shares of the screen. */
+const DESKTOPS = {
+  macos: [[0, 1, 0.93, 1, "#33415f"], [0.14, 0.8, 0.24, 0.82, "#3b4a6c"], [0.14, 0.8, 0.74, 0.82, "#c9d3e8"], [0.3, 0.7, 0.05, 0.14, "#52648c"]],
+  omarchy: [[0, 1, 0.94, 1, "#33415f"], [0.04, 0.48, 0.06, 0.88, "#3b4a6c", "#24bcff"], [0.53, 0.96, 0.5, 0.88, "#3b4a6c"], [0.53, 0.96, 0.06, 0.44, "#3b4a6c"]],
+};
+
+/** `show` is an agent's name or one of DESKTOPS. */
+function laptop(x, y, w, show, z = 10) {
   const d = w * 0.7, h = w * 1.3;
   const back = y - d * 0.62;
   const screen = [P(x - w + 5, back + 3, z + 10), P(x + w - 5, back + 3, z + 10), P(x + w - 5, back + 3, z + h), P(x - w + 5, back + 3, z + h)];
+  const at = (u, t) => P(x - w + 5 + u * (2 * w - 10), back + 3, z + 10 + t * (h - 10));
   const keys = [0, 1, 2]
     .map((i) => `M${path([P(x - w + 9, y + w * 0.02 + i * w * 0.24, z + 5), P(x + w - 9, y + w * 0.02 + i * w * 0.24, z + 5)])}`)
     .join("");
@@ -105,7 +115,9 @@ function laptop(x, y, w, name, z = 10) {
     box(x, y + w * 0.35, w, d, 5, z) +
     box(x, back, w, 3, h, z + 5) +
     face(screen, "var(--code)", "var(--code)") +
-    (name ? mark(name, x, back + 3, z + h * 0.54, w * 0.86, "#fff") : "") +
+    (DESKTOPS[show]
+      ? DESKTOPS[show].map(([a, b, c, e, fill, edge = fill]) => face([at(a, c), at(b, c), at(b, e), at(a, e)], fill, edge, 1.2)).join("")
+      : mark(show, x, back + 3, z + h * 0.54, w * 0.86, "#fff")) +
     `<path d="${keys}" stroke="${v("edge")}" stroke-width="${n(w * 0.1)}" stroke-opacity=".5" stroke-dasharray="${n(w * 0.12)} ${n(w * 0.1)}"/>`
   );
 }
@@ -229,15 +241,14 @@ const fix = (x, y, z, size = 11) => box(x, y, size, size, size * 1.7, z, FIX);
 export const STORY_WIDTH = 430;
 export function story(id) {
   const kit = makeKit(id);
-  const at = (a, b) => [(a / C + b / S) / 2, (b / S - a / C) / 2];
   const road = (points) =>
     line(points, v("road"), 8) + line(points, "var(--page)", 4) + line(points, v("wire"), 2, ' stroke-dasharray="3 11" class="flow"');
   // Leaves along one ground axis, runs level and arrives along the other.
   const over = ([ax, ay], [bx, by], rise) => road([[ax, ay], [ax, ay - rise], [ax + ay - rise - by, by], [bx, by]]);
   const under = ([ax, ay], [bx, by], drop) => road([[ax, ay], [ax, ay + drop], [ax + ay + drop - by, by], [bx, by]]);
 
-  const laptopAt = at(-148, 34), memory = at(76, 0), desk = at(-148, 34), flow = at(66, 0), fleet = at(34, 0);
-  const next = (point, parts) => at((point[0] - point[1]) * C + parts * STORY_WIDTH, (point[0] + point[1]) * S);
+  const laptopAt = ground(-148, 34), memory = ground(76, 0), desk = ground(-148, 34), flow = ground(66, 0), fleet = ground(34, 0);
+  const next = (point, parts) => ground((point[0] - point[1]) * C + parts * STORY_WIDTH, (point[0] + point[1]) * S);
 
   const save = over(laptopAt, memory, 130) + kit.shadow(...laptopAt, 44) + tile(...laptopAt, 44, 0, 8) +
     laptop(laptopAt[0] - 8, laptopAt[1] - 10, 28, "claude", 8) + fix(laptopAt[0] + 27, laptopAt[1] + 27, 8, 8) + memoryStack(kit, ...memory) + fix(memory[0] + 32, memory[1] + 32, 47);
@@ -261,18 +272,130 @@ export function story(id) {
   return { defs: kit.defs, links, parts: [save, plan, run] };
 }
 
-/** Small scenes: "macus", "omacus" and "opsmaru". */
-export function mini(id, kind) {
+/** Macus and Omacus side by side in one ring. Each has an agent working in a container. */
+export function desktop(id) {
   const kit = makeKit(id);
-  const ring = kit.ring(170, 146, 13);
-  let s = ring.back;
-  if (kind === "macus") {
-    s += kit.shadow(-30, 0, 62) + laptop(-34, 6, 56, "", 0) + line([[26, 0], [72, 0]], v("wire"), 2.4) + tile(92, 0, 36, 0, 7) + container(92, 0, 25, 50, "claude", 7);
-  } else if (kind === "omacus") {
-    s += kit.shadow(-34, 0, 56) + tile(-34, 0, 52, 0, 7) + rack(-34, 0, 118, 36, 7) + line([[20, 0], [56, 0]], v("wire"), 2.4) + tile(84, 0, 36, 0, 7) + container(84, 0, 25, 50, "codex", 7);
-  } else {
-    s += line([[-62, -62], [62, -62], [62, 62], [-62, 62], [-62, -62]], v("wire"), 2.4);
-    s += [[-62, -62], [62, -62], [-62, 62], [62, 62]].map(([x, y], i) => kit.shadow(x, y, 32) + tile(x, y, 38, 0, 7) + rack(x, y, [92, 66, 66, 44][i], 25, 7)).join("");
-  }
-  return { defs: kit.defs + ring.defs, body: s + ring.front };
+  const ring = kit.ring(250, 222, 16);
+  const machine = ([x, y], os, agent) =>
+    kit.shadow(x, y, 52) + laptop(x, y, 50, os, 0) + line([[x + 54, y], [x + 86, y]], v("wire"), 2.4) +
+    tile(x + 106, y, 34, 0, 7) + container(x + 106, y, 24, 48, agent, 7);
+  return {
+    defs: kit.defs + ring.defs,
+    body: ring.back + machine(ground(-152, 4), "macos", "claude") + machine(ground(86, 4), "omarchy", "codex") + ring.front,
+  };
+}
+
+const MIDDLE = 185, TOP = 385;
+const SLICE = 34, CLOSED = 115, SIZE = 1.15, POINTS = 120;
+const CLOUDS = [ground(-196, 22), ground(0, 96), ground(196, 22)];
+const PUFFS = [[-88, 24, 46], [-30, -34, 66], [48, -14, 56], [96, 30, 40]];
+const inCloud = (x, y) =>
+  y < 70 && (PUFFS.some(([a, b, r]) => Math.hypot(x - a, y - b) < r) || (Math.abs(x) < 96 && y > 20));
+
+/** A shape's edge, as distances from its center at evenly spaced angles. Any two can then be blended. */
+function radii(inside) {
+  return Array.from({ length: POINTS }, (_, i) => {
+    const t = (i / POINTS) * 2 * Math.PI;
+    const hit = (r) => inside(r * Math.cos(t), r * Math.sin(t));
+    let r = 200;
+    while (r > 0 && !hit(r)) r -= 2;
+    while (hit(r + 0.1)) r += 0.1;
+    return r;
+  });
+}
+
+/**
+ * The cloud in the Opsmaru scene, broken into the platforms its parts stand on. The cloud is the usual icon lying flat:
+ * the top slice becomes the desktop, the middle one Opsmaru, and the bottom one splits into three groups of machines.
+ */
+export function cloudPieces() {
+  const whole = { center: [0, 20], from: -200, to: 200 };
+  const platform = (h) => (x, y) => {
+    const a = Math.abs(x) - h + 16, b = Math.abs(y) - h + 16;
+    return a < 16 && b < 16 && (a < 0 || b < 0 || Math.hypot(a, b) < 16);
+  };
+  return [
+    { center: [-78, 25], from: -200, to: -40, level: 0, end: [...CLOUDS[0], 0], half: 64, height: 8 },
+    { center: [4, 14], from: -40, to: 48, level: 0, end: [...CLOUDS[1], 0], half: 64, height: 8 },
+    { center: [84, 28], from: 48, to: 200, level: 0, end: [...CLOUDS[2], 0], half: 64, height: 8 },
+    { ...whole, level: 1, end: [0, 0, MIDDLE], half: 84, height: 10 },
+    { ...whole, level: 2, end: [0, 0, TOP], half: 84, height: 8 },
+  ].map(({ center: [cx, cy], from, to, level, end, half, height }) => ({
+    end,
+    height,
+    start: [cx * SIZE, cy * SIZE, CLOSED + level * SLICE],
+    cloud: radii((x, y) => x + cx >= from && x + cx <= to && inCloud(x + cx, y + cy)).map((r) => r * SIZE),
+    tile: radii(platform(half)),
+  }));
+}
+
+/** One piece on its way from cloud to platform. `rise`, `spread` and `shape` run from 0 to 1. */
+export function cloudPiece({ start, end, cloud, tile: flat, height }, rise, spread, shape) {
+  const mix = (a, b, t) => a + (b - a) * t;
+  const x = mix(start[0], end[0], spread), y = mix(start[1], end[1], spread), z = mix(start[2], end[2], rise);
+  const h = mix(SLICE, height, shape);
+  // The cloud is pale in both themes.
+  const color = (name) => `color-mix(in srgb, ${v(name)} ${Math.round(shape * 100)}%, light-dark(${v(name)}, ${v(`core-${name}`)}))`;
+  const outline = cloud.map((r, i) => {
+    const t = (i / POINTS) * 2 * Math.PI, d = mix(r, flat[i], shape);
+    return [x + d * Math.cos(t), y + d * Math.sin(t)];
+  });
+  // Neighboring sides that face nearly the same way become one, so no seams show.
+  const sides = [];
+  outline.forEach((p, i) => {
+    const q = outline[(i + 1) % POINTS];
+    const nx = q[1] - p[1], ny = p[0] - q[0];
+    if (nx + ny <= 0) return;
+    const shade = Math.round(Math.max(0, Math.min(1, nx / Math.hypot(nx, ny))) * 12);
+    const last = sides.at(-1);
+    if (last?.shade === shade && last.points.at(-1) === p) last.points.push(q);
+    else sides.push({ shade, points: [p, q] });
+  });
+  return (
+    sides.map(({ shade, points }) => {
+      const fill = `color-mix(in srgb, ${color("right")} ${Math.round(shade / 0.12)}%, ${color("left")})`;
+      return face([...points.map((p) => P(...p, z)), ...points.map((p) => P(...p, z + h)).reverse()], fill, fill, 0.7);
+    }).join("") +
+    face(outline.map((p) => P(...p, z + h)), color("top"), `color-mix(in srgb, ${v("edge")} ${Math.round(shape * 100)}%, ${v("wire")})`, 1.2)
+  );
+}
+
+/**
+ * Opsmaru in three layers: you ask from a desktop, Opsmaru places the work, and virtual machines in the cloud run it.
+ * This is the finished scene. The page redraws each "piece" to start from the closed cloud, then shows the "parts" and "wires".
+ */
+export function fleet(id) {
+  const kit = makeKit(id);
+  const middle = MIDDLE, top = TOP, clouds = CLOUDS;
+  const group = (name, body) => `<g class="${name}">${body}</g>`;
+  const flow = (points) =>
+    line(points, v("road"), 8) + line(points, "var(--page)", 4) + line(points, v("wire"), 2, ' stroke-dasharray="3 11" class="flow"');
+  const hub = [0, 0];
+  // Each machine is [x, y, height, runs an app]. No height means it is still starting.
+  const machines = [
+    [[-28, -28, 66, 1], [28, -28, 46, 0], [-28, 28, 46, 1], [28, 28, 0, 0]],
+    [[-28, -28, 30, 0], [28, -28, 46, 1], [-28, 28, 46, 0], [28, 28, 30, 1]],
+    [[-28, -28, 46, 0], [28, -28, 66, 1], [-28, 28, 30, 0], [28, 28, 46, 1]],
+  ];
+  const starting = (x, y) => {
+    const [a, b, c, d] = [[-20, -20], [20, -20], [20, 20], [-20, 20]].map(([i, j]) => [x + i, y + j]);
+    const up = (points, z) => points.map((p) => [...p, z]);
+    const dash = ' stroke-dasharray="4 4"';
+    return line(up([a, b, c, d, a], 8), v("wire"), 1.5, dash) + line(up([a, b, c, d, a], 46), v("wire"), 1.5, dash) +
+      [a, b, c, d].map((p) => line([[...p, 8], [...p, 46]], v("wire"), 1.5, dash)).join("");
+  };
+  let s = group("wires", flow([hub, [0, clouds[0][1]], clouds[0]]) + flow([hub, [clouds[2][0], 0], clouds[2]]) + flow([hub, clouds[1]]));
+  s += clouds.map(([x, y], i) =>
+    group("parts", kit.shadow(x, y, 62)) + group("piece", tile(x, y, 64, 0, 8)) +
+    group("parts", machines[i].map(([a, b, h, app]) =>
+      h ? rack(x + a, y + b, h, 20, 8) + (app ? fix(x + a, y + b, h + 8, 8) : "") : starting(x + a, y + b)).join("")),
+  ).join("");
+  s += group("wires", flow([[0, 0, 0], [0, 0, middle]]));
+  s += group("piece", tile(0, 0, 84, middle, 10)) +
+    group("parts", box(0, 0, 46, 46, 30, middle + 10, CORE) + fix(0, 0, middle + 40, 13) + line([[-30, 46, middle + 25], [30, 46, middle + 25]], v("led"), 3));
+  s += group("wires", flow([[0, 0, middle + 62], [0, 0, top]]));
+  const [mx, my] = ground(-54, 12), [ox, oy] = ground(50, 12);
+  s += group("piece", tile(0, 0, 84, top, 8)) +
+    group("parts", laptop(mx, my, 32, "macos", top + 8) + laptop(ox, oy, 32, "omarchy", top + 8));
+  return { defs: kit.defs, body: s };
 }
