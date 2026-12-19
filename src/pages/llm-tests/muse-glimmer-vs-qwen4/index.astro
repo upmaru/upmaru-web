@@ -1,0 +1,586 @@
+---
+import Main from "../../../layouts/Main.astro";
+import { HugeiconsIcon } from "@hugeicons/react";
+import {
+  CheckmarkCircle02Icon,
+  Clock01Icon,
+  InformationCircleIcon,
+  SparklesIcon,
+  TaskDone01Icon,
+} from "@hugeicons/core-free-icons";
+import {
+  MUSE_VS_QWEN4_DESCRIPTION,
+  MUSE_VS_QWEN4_SLUG,
+  MUSE_VS_QWEN4_TITLE,
+  delegationMatrix,
+  latencyComparisons,
+  modelProfiles,
+  probe1CitationAudit,
+  probe2Checks,
+  probe3Checks,
+  scorecardRows,
+} from "../../../data/llm-tests/muse-glimmer-vs-qwen4/suites";
+
+export const prerender = true;
+
+const site = Astro.site ?? new URL("https://upmaru.com");
+const pageImage = new URL(
+  `/llm-tests/${MUSE_VS_QWEN4_SLUG}.png`,
+  site,
+).toString();
+
+const maxLatencySeconds = 124;
+
+function latencyPercent(seconds: number) {
+  return Math.max(8, Math.round((seconds / maxLatencySeconds) * 100));
+}
+---
+
+<Main
+  title={`${MUSE_VS_QWEN4_TITLE} | Upmaru`}
+  description={MUSE_VS_QWEN4_DESCRIPTION}
+  image={pageImage}
+>
+  <div class="mx-auto flex w-full flex-col items-center px-6 pt-12 lg:pt-16">
+    <a href="/" class="inline-flex">
+      <img class="h-12 w-auto" src="/instellar-logo.png" alt="Upmaru" />
+    </a>
+    <p class="mt-2 text-xl font-semibold tracking-tight sm:text-2xl">Upmaru</p>
+  </div>
+
+  <section class="mx-auto max-w-6xl px-6 pb-24 pt-10 lg:pb-32 lg:pt-12">
+    <div class="mb-10">
+      <a
+        href="/llm-tests"
+        class="text-sm font-semibold text-primary hover:underline"
+        >&larr; Back to LLM Tests</a
+      >
+      <div class="mt-4 flex flex-wrap items-center gap-2">
+        <span class="badge badge-success badge-sm">Completed</span>
+        <span class="badge badge-outline badge-sm">Local Worker Delegation</span>
+        <span class="badge badge-outline badge-sm">pi + Rex Harness</span>
+        <span class="badge badge-outline badge-sm">Thinking: High</span>
+      </div>
+      <h1 class="mt-4 text-4xl font-bold tracking-tight sm:text-5xl">
+        {MUSE_VS_QWEN4_TITLE}
+      </h1>
+      <p class="mt-3 max-w-3xl text-base-content/75">
+        Practical head-to-head evaluation of two locally hosted 30B-class
+        reasoning models running inside <code>pi</code> workers supervised via
+        <code>Rex</code>. Instead of synthetic chat prompts, both models were
+        given bounded engineering assignments: a read-only multi-file Elixir
+        codebase audit and no-shell algorithmic bug fixes verified against
+        hidden test suites.
+      </p>
+    </div>
+
+    <div class="space-y-12">
+      <!-- Bottom Line Verdict -->
+      <section>
+        <div role="alert" class="alert alert-success alert-soft">
+          <HugeiconsIcon icon={SparklesIcon} size={22} strokeWidth={1.8} />
+          <div>
+            <p class="font-semibold">
+              Bottom Line: <code>muse-glimmer-1.5-30b</code> is a clear upgrade
+              for delegated coding workers.
+            </p>
+            <p class="mt-1 text-sm text-base-content/85">
+              On identical probes, <code>muse-glimmer-1.5-30b</code> solved the
+              no-shell algorithmic coding task <strong>~6&times; faster</strong>
+              (20s vs. 2m 4s), eliminated line-number citation drift on the
+              codebase audit (0 slips vs. 3), and went on to pass a harder
+              two-file transactional KV store stretch task (7/7 hidden tests) in
+              22s on the first shot.
+            </p>
+          </div>
+        </div>
+      </section>
+
+      <!-- Model Profiles -->
+      <section>
+        <h2 class="text-2xl font-semibold">Models Tested</h2>
+        <div class="mt-4 grid grid-cols-1 gap-5 md:grid-cols-2">
+          {
+            modelProfiles.map((model) => (
+              <article
+                class:list={[
+                  "rounded-box border bg-base-100 p-6 transition",
+                  model.verdictTone === "success"
+                    ? "border-success/40 shadow-lg shadow-success/5"
+                    : "border-base-300",
+                ]}
+              >
+                <div class="flex items-start justify-between gap-4">
+                  <div class="flex items-center gap-3">
+                    <img
+                      src={model.iconSrc}
+                      alt={model.iconAlt}
+                      class="h-10 w-10 rounded-lg object-contain"
+                    />
+                    <div>
+                      <h3 class="text-xl font-semibold">{model.shortName}</h3>
+                      <p class="font-mono text-xs text-base-content/60">
+                        {model.name}
+                      </p>
+                    </div>
+                  </div>
+                  <span
+                    class:list={[
+                      "badge badge-sm shrink-0",
+                      model.verdictTone === "success"
+                        ? "badge-success"
+                        : "badge-ghost",
+                    ]}
+                  >
+                    {model.verdictBadge}
+                  </span>
+                </div>
+
+                <p class="mt-4 text-sm leading-relaxed text-base-content/80">
+                  {model.summary}
+                </p>
+
+                <dl class="mt-5 grid grid-cols-2 gap-3 border-t border-base-300 pt-4 text-xs">
+                  <div>
+                    <dt class="text-base-content/55">Context Window</dt>
+                    <dd class="mt-0.5 font-mono font-semibold">
+                      {model.contextWindow}
+                    </dd>
+                  </div>
+                  <div>
+                    <dt class="text-base-content/55">Max Output</dt>
+                    <dd class="mt-0.5 font-mono font-semibold">
+                      {model.maxOutput}
+                    </dd>
+                  </div>
+                  <div>
+                    <dt class="text-base-content/55">Thinking Mode</dt>
+                    <dd class="mt-0.5 font-semibold">{model.thinking}</dd>
+                  </div>
+                  <div>
+                    <dt class="text-base-content/55">Runtime</dt>
+                    <dd class="mt-0.5 font-semibold">{model.hosting}</dd>
+                  </div>
+                </dl>
+              </article>
+            ))
+          }
+        </div>
+      </section>
+
+      <!-- Visual Latency Comparison -->
+      <section>
+        <div class="flex items-center gap-2">
+          <HugeiconsIcon icon={Clock01Icon} size={22} strokeWidth={1.8} />
+          <h2 class="text-2xl font-semibold">Wall-Clock Latency Comparison</h2>
+        </div>
+        <p class="mt-2 text-sm text-base-content/75">
+          Lower is better. Every timing reflects end-to-end <code>pi -p</code>
+          worker runtime in Rex from launch to process exit under
+          <code>thinking: high</code>.
+        </p>
+
+        <div class="mt-4 space-y-4">
+          {
+            latencyComparisons.map((item) => (
+              <div class="rounded-box border border-base-300 bg-base-100 p-5">
+                <div class="flex flex-wrap items-baseline justify-between gap-2">
+                  <div>
+                    <h3 class="text-lg font-semibold">{item.label}</h3>
+                    <p class="text-xs text-base-content/65">{item.sublabel}</p>
+                  </div>
+                </div>
+
+                <div class="mt-4 space-y-3">
+                  <div>
+                    <div class="mb-1 flex items-center justify-between text-xs">
+                      <span class="flex items-center gap-2 font-medium">
+                        <img
+                          src="/muse-glimmer.svg"
+                          alt=""
+                          class="h-4 w-4 rounded"
+                        />
+                        muse-glimmer-1.5-30b
+                      </span>
+                      <span class="font-mono font-semibold text-success">
+                        {item.museGlimmerSeconds}s
+                      </span>
+                    </div>
+                    <div class="h-3 w-full overflow-hidden rounded-full bg-base-300">
+                      <div
+                        class="h-full rounded-full bg-gradient-to-r from-sky-400 to-indigo-500"
+                        style={`width: ${latencyPercent(item.museGlimmerSeconds)}%`}
+                      />
+                    </div>
+                  </div>
+
+                  <div>
+                    <div class="mb-1 flex items-center justify-between text-xs">
+                      <span class="flex items-center gap-2 font-medium">
+                        <img src="/qwen.svg" alt="" class="h-4 w-4" />
+                        qwen4-35b-a3b
+                      </span>
+                      <span class="font-mono font-semibold text-base-content/75">
+                        {item.qwen4Seconds !== null
+                          ? `${item.qwen4Seconds}s`
+                          : "Not run"}
+                      </span>
+                    </div>
+                    <div class="h-3 w-full overflow-hidden rounded-full bg-base-300">
+                      {item.qwen4Seconds !== null ? (
+                        <div
+                          class="h-full rounded-full bg-primary/70"
+                          style={`width: ${latencyPercent(item.qwen4Seconds)}%`}
+                        />
+                      ) : (
+                        <div class="h-full w-full bg-base-content/5" />
+                      )}
+                    </div>
+                  </div>
+                </div>
+
+                <p class="mt-3 text-xs text-base-content/70">{item.note}</p>
+              </div>
+            ))
+          }
+        </div>
+      </section>
+
+      <!-- Head-to-Head Scorecard -->
+      <section>
+        <div class="flex items-center gap-2">
+          <HugeiconsIcon icon={TaskDone01Icon} size={22} strokeWidth={1.8} />
+          <h2 class="text-2xl font-semibold">Head-to-Head Scorecard</h2>
+        </div>
+        <div
+          class="mt-4 overflow-x-auto rounded-box border border-base-300 bg-base-100"
+        >
+          <table class="table table-zebra">
+            <thead>
+              <tr>
+                <th>Evaluation Dimension</th>
+                <th>qwen4-35b-a3b</th>
+                <th>muse-glimmer-1.5-30b</th>
+                <th>Edge</th>
+              </tr>
+            </thead>
+            <tbody>
+              {
+                scorecardRows.map((row) => (
+                  <tr>
+                    <td class="font-medium">{row.metric}</td>
+                    <td
+                      class:list={[
+                        "font-mono text-sm",
+                        row.qwen4Tone === "success" && "text-success",
+                        row.qwen4Tone === "warning" && "text-warning",
+                        row.qwen4Tone === "neutral" && "text-base-content/75",
+                      ]}
+                    >
+                      {row.qwen4}
+                    </td>
+                    <td
+                      class:list={[
+                        "font-mono text-sm",
+                        row.museGlimmerTone === "success" && "text-success",
+                        row.museGlimmerTone === "warning" && "text-warning",
+                        row.museGlimmerTone === "neutral" &&
+                          "text-base-content/75",
+                      ]}
+                    >
+                      {row.museGlimmer}
+                    </td>
+                    <td>
+                      <span
+                        class:list={[
+                          "badge badge-sm whitespace-nowrap",
+                          row.winner === "Muse Glimmer" && "badge-success",
+                          row.winner === "Qwen4" && "badge-primary",
+                          row.winner === "Tie" && "badge-ghost",
+                          row.winner === "Muse Glimmer only" && "badge-info",
+                        ]}
+                      >
+                        {row.winner}
+                      </span>
+                    </td>
+                  </tr>
+                ))
+              }
+            </tbody>
+          </table>
+        </div>
+      </section>
+
+      <!-- Probe 1 Breakdown -->
+      <section>
+        <h2 class="text-2xl font-semibold">
+          Probe 1: Read-Only Codebase Audit (Elixir)
+        </h2>
+        <p class="mt-2 text-base-content/75">
+          Both workers were pointed at the <code>tama-dex</code> Elixir library
+          with read-only tools (<code>read, grep, find, ls</code>) and strict
+          output constraints (exact 3 Markdown headings, under 45 lines, no
+          preamble, no unverified claims). They had to trace batch execution
+          scope checks, sequential batch registration requirements, cassette
+          SHA-256 pinning and copy-vs-rebuild paths, and call out one genuine
+          subtle invariant without inventing bugs.
+        </p>
+
+        <div
+          class="mt-4 overflow-x-auto rounded-box border border-base-300 bg-base-100"
+        >
+          <table class="table table-sm">
+            <thead>
+              <tr>
+                <th>Verified Point</th>
+                <th>Ground Truth</th>
+                <th>qwen4-35b-a3b (18s)</th>
+                <th>muse-glimmer-1.5-30b (36s)</th>
+              </tr>
+            </thead>
+            <tbody>
+              {
+                probe1CitationAudit.map((row) => (
+                  <tr>
+                    <td class="font-medium">{row.target}</td>
+                    <td class="font-mono text-xs text-base-content/75">
+                      {row.actual}
+                    </td>
+                    <td class="text-xs text-warning">{row.qwen4}</td>
+                    <td
+                      class:list={[
+                        "text-xs",
+                        row.museGlimmer.includes("exact")
+                          ? "text-success"
+                          : "text-warning",
+                      ]}
+                    >
+                      {row.museGlimmer}
+                    </td>
+                  </tr>
+                ))
+              }
+            </tbody>
+          </table>
+        </div>
+
+        <div class="mt-4 grid grid-cols-1 gap-4 md:grid-cols-2">
+          <div class="rounded-box border border-base-300 bg-base-100 p-5">
+            <p class="text-sm font-semibold">
+              Section 3 Invariant — <code>qwen4-35b-a3b</code>
+            </p>
+            <p class="mt-2 text-sm leading-relaxed text-base-content/80">
+              Focused on local-batch dispatch ordering and the
+              <code>:not_run</code> boundary: because <code>local(:ok, ...)</code>
+              invokes <code>Execute.dispatch/2</code> directly without
+              re-checking scopes or schemas, correctness relies completely on
+              <code>Enum.reverse(checked)</code> preserving request order and
+              halting on the exact first <code>:unknown</code> or
+              <code>:stop + :failed</code> index.
+            </p>
+          </div>
+          <div class="rounded-box border border-success/30 bg-base-100 p-5">
+            <p class="text-sm font-semibold">
+              Section 3 Invariant — <code>muse-glimmer-1.5-30b</code>
+            </p>
+            <p class="mt-2 text-sm leading-relaxed text-base-content/80">
+              Spotted a sharper security-coupling invariant:
+              <code>Import.mode/2</code> treats <code>pin != nil</code> as proof
+              of a matching SHA-256 pin. That is sound <em>only</em> because
+              <code>install/4</code> executes inside the
+              <code>Reader.with_verified/3</code> callback where
+              <code>check_pin/2</code> already rejected mismatches on the same
+              in-memory snapshot—so reusing <code>mode/2</code> outside that
+              callback would silently trust an unverified cassette.
+            </p>
+          </div>
+        </div>
+      </section>
+
+      <!-- Probe 2 Breakdown -->
+      <section>
+        <h2 class="text-2xl font-semibold">
+          Probe 2: Multi-Bug Algorithmic Coding (No Shell Access)
+        </h2>
+        <p class="mt-2 text-base-content/75">
+          Both models were given a buggy dependency-aware retry scheduler
+          (<code>scheduler.py</code>), a frozen contract file
+          (<code>models.py</code> — explicitly marked forbidden to modify), and
+          only <code>read, edit, write, grep, find, ls</code>. Disabling
+          <code>bash</code> mirrors how we supervise default editing workers:
+          the model must reason cleanly without brute-force test loops, while
+          the orchestrator runs a hidden verification suite afterward.
+        </p>
+
+        <div
+          class="mt-4 overflow-x-auto rounded-box border border-base-300 bg-base-100"
+        >
+          <table class="table table-zebra table-sm">
+            <thead>
+              <tr>
+                <th>Hidden Test Case</th>
+                <th>Invariant Verified</th>
+                <th>qwen4-35b-a3b (2m 4s)</th>
+                <th>muse-glimmer-1.5-30b (20s)</th>
+              </tr>
+            </thead>
+            <tbody>
+              {
+                probe2Checks.map((check) => (
+                  <tr>
+                    <td class="font-medium whitespace-nowrap">{check.name}</td>
+                    <td class="text-xs text-base-content/75">{check.detail}</td>
+                    <td class="text-xs font-semibold text-success">
+                      {check.qwen4}
+                    </td>
+                    <td class="text-xs font-semibold text-success">
+                      {check.museGlimmer}
+                    </td>
+                  </tr>
+                ))
+              }
+            </tbody>
+          </table>
+        </div>
+
+        <div role="alert" class="alert alert-info alert-soft mt-4">
+          <HugeiconsIcon
+            icon={InformationCircleIcon}
+            size={20}
+            strokeWidth={1.8}
+          />
+          <p class="text-sm">
+            <strong>Algorithmic nuance:</strong> Both passed 6/6 hidden tests +
+            1/1 public test with zero forbidden edits. <code>qwen4-35b-a3b</code>
+            used iterative Kahn&rsquo;s algorithm (immune to Python recursion
+            limits on deep graphs) while <code>muse-glimmer-1.5-30b</code> used
+            concise 3-color DFS + a fixpoint loop and finished
+            <strong>~6&times; faster</strong> with cleaner file hygiene (proper
+            trailing EOF newline).
+          </p>
+        </div>
+      </section>
+
+      <!-- Probe 3 Stretch Breakdown -->
+      <section>
+        <div class="flex flex-wrap items-center gap-3">
+          <h2 class="text-2xl font-semibold">
+            Probe 3: Harder Multi-File Stretch Test (Muse Glimmer)
+          </h2>
+          <span class="badge badge-info badge-sm">7/7 Hidden Tests in 22s</span>
+        </div>
+        <p class="mt-2 text-base-content/75">
+          Because both models aced Probe 2, we pushed
+          <code>muse-glimmer-1.5-30b</code> with a trickier two-file systems
+          assignment (still with <strong>no shell access</strong>): implement a
+          snapshot-isolated transactional KV store across
+          <code>store.py</code> and <code>tx.py</code> (keeping
+          <code>errors.py</code> frozen) with tombstones, prefix scans,
+          write-write conflict detection, and SQL-semantics nested savepoints.
+        </p>
+
+        <div class="mt-4 grid grid-cols-1 gap-3 md:grid-cols-2">
+          {
+            probe3Checks.map((item) => (
+              <div class="flex items-start gap-3 rounded-box border border-base-300 bg-base-100 p-4">
+                <span class="mt-0.5 text-success">
+                  <HugeiconsIcon
+                    icon={CheckmarkCircle02Icon}
+                    size={18}
+                    strokeWidth={2}
+                  />
+                </span>
+                <div>
+                  <p class="text-sm font-semibold">{item.test}</p>
+                  <p class="mt-1 text-xs leading-relaxed text-base-content/75">
+                    {item.detail}
+                  </p>
+                </div>
+              </div>
+            ))
+          }
+        </div>
+      </section>
+
+      <!-- Delegation Playbook -->
+      <section>
+        <h2 class="text-2xl font-semibold">Delegation Fit</h2>
+        <p class="mt-2 text-base-content/75">
+          How we would assign work between a frontier orchestrator and a local
+          <code>pi</code> worker running these models:
+        </p>
+        <div
+          class="mt-4 overflow-x-auto rounded-box border border-base-300 bg-base-100"
+        >
+          <table class="table table-zebra">
+            <thead>
+              <tr>
+                <th>Workload</th>
+                <th>Recommendation</th>
+                <th>Why</th>
+              </tr>
+            </thead>
+            <tbody>
+              {
+                delegationMatrix.map((row) => (
+                  <tr>
+                    <td class="font-medium">{row.workload}</td>
+                    <td>
+                      <span
+                        class:list={[
+                          "badge badge-sm whitespace-nowrap",
+                          row.tone === "success" && "badge-success",
+                          row.tone === "info" && "badge-info",
+                          row.tone === "warning" && "badge-warning",
+                        ]}
+                      >
+                        {row.fit}
+                      </span>
+                    </td>
+                    <td class="text-sm text-base-content/80">{row.reason}</td>
+                  </tr>
+                ))
+              }
+            </tbody>
+          </table>
+        </div>
+      </section>
+
+      <!-- Methodology & Fairness Notes -->
+      <section>
+        <h2 class="text-2xl font-semibold">Methodology &amp; Fairness Notes</h2>
+        <div class="prose prose-invert mt-3 max-w-none text-base-content/75">
+          <ul>
+            <li>
+              <strong>Identical harness and briefs:</strong> Both models ran
+              under <code>pi -p --no-session --no-extensions --no-mcp --no-skills --no-context-files --no-approve</code>
+              with <code>thinking: high</code>, receiving identical prompt
+              briefs for Probes 1 and 2.
+            </li>
+            <li>
+              <strong>Concurrency disclosure:</strong> During the
+              <code>qwen4-35b-a3b</code> session, Probes 1 and 2 were launched
+              in parallel on the same local GPU host (~18s overlap), whereas all
+              three <code>muse-glimmer-1.5-30b</code> probes were run
+              sequentially. Even discounting that overlap,
+              <code>muse-glimmer-1.5-30b</code> remained ~5&ndash;6&times;
+              faster on Probe 2.
+            </li>
+            <li>
+              <strong>Stretch test asymmetry:</strong> Probe 3 was designed and
+              run after the local server switched to
+              <code>muse-glimmer-1.5-30b</code>, so it is reported transparently
+              as a stretch test rather than a head-to-head score.
+            </li>
+            <li>
+              <strong>No-shell verification:</strong> Coding workers were
+              intentionally denied shell access; all unit and hidden tests were
+              executed independently by the orchestrator after worker exit,
+              alongside file-boundary checks.
+            </li>
+          </ul>
+        </div>
+      </section>
+    </div>
+  </section>
+</Main>
