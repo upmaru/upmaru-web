@@ -1,0 +1,173 @@
+---
+import Scene from "./Scene.astro";
+
+const products = [
+  {
+    name: "Macus",
+    platform: "macOS on Apple silicon",
+    description: "Our Mac app starts a Linux virtual machine with ExOS and Incus. Give an agent a container where it can install dependencies and run tests while you keep working in macOS.",
+    examples: [
+      {
+        label: "Incus",
+        commands: ["macus start", "incus launch images:debian/13 macus:dev"],
+        result: "Macus adds its gateway to your Incus client as `macus`. The second command starts a Debian container named `dev` inside the VM.",
+      },
+      {
+        label: "Docker",
+        commands: ["docker --context macus run --rm busybox:1.37 echo hello"],
+        result: "The `macus` Docker context uses the same gateway. This command runs BusyBox in the VM, prints `hello` and removes the container.",
+      },
+    ],
+  },
+  {
+    name: "Omacus",
+    platform: "Omarchy Linux",
+    description: "We’re designing Omacus for developers who already work in Linux. On Omarchy, ExOS and Incus run directly on your workstation. You choose which project files an agent can use.",
+    examples: [
+      {
+        label: "Incus",
+        commands: ["incus launch images:debian/13 omacus:dev", "incus exec omacus:dev -- bash"],
+        result: "Omacus will add its gateway to your Incus client as `omacus`. These commands start a Debian container on your workstation and open a shell inside it.",
+      },
+      {
+        label: "Docker",
+        commands: ["docker --context omacus run --rm busybox:1.37 echo hello"],
+        result: "The `omacus` Docker context will use the same gateway. The container runs directly on your workstation, without a VM.",
+      },
+    ],
+  },
+] as const;
+---
+
+<section id="how-it-works" aria-labelledby="desktop-heading">
+  <div class="shell">
+    <div class="intro">
+      <header>
+        <h2 id="desktop-heading">It starts on your laptop.</h2>
+        <p class="lede">
+          We’re building <a href="#Macus">Macus</a> for macOS and
+          <a href="#Omacus">Omacus</a> for Omarchy around <strong>ExOS</strong>,
+          which checks what your agents can do. They share one desktop app and
+          work without an Opsmaru account.
+        </p>
+      </header>
+      <div class="picture">
+        <div class="scene">
+          <Scene kind="desktop" />
+          <span class="tag" style="left: 40%" aria-hidden="true">Gateway</span>
+          <span class="tag" style="left: 75%" aria-hidden="true">Gateway</span>
+        </div>
+        <p class="caption">
+          Keep using <span class="docker">Docker</span> and <span class="incus">Incus</span>.
+          Both connect through the gateway on your machine, and your containers run behind it.
+        </p>
+      </div>
+    </div>
+
+    <div class="products">
+      {products.map(({ name, platform, description, examples }) => (
+        <article id={name} aria-labelledby={`${name}-title`}>
+          <div>
+            <h3 id={`${name}-title`}>{name}</h3>
+            <p class="platform">{platform}</p>
+          </div>
+          <p class="description">{description}</p>
+          <div class="examples" role="group" aria-label={`${name} command examples`}>
+            {examples.map(({ label, commands, result }, i) => (
+              <Fragment>
+                <label>
+                  <input type="radio" name={`${name}-example`} value={i} checked={i === 0} class="sr-only" />
+                  {label}
+                </label>
+                <div class="example">
+                  <pre>{commands.map((command) => (
+                    <code>{command.split(/(--[\w-]+)/).map((part) =>
+                      part.startsWith("--") ? <span>{part}</span> : part
+                    )}</code>
+                  ))}</pre>
+                  <p>{result.split("`").map((part, i) => i % 2 ? <code>{part}</code> : part)}</p>
+                </div>
+              </Fragment>
+            ))}
+          </div>
+        </article>
+      ))}
+    </div>
+  </div>
+</section>
+
+<style>
+  section { background: var(--panel); padding-block: clamp(4rem, 7vw, 6rem); }
+  .intro {
+    display: grid;
+    grid-template-columns: minmax(0, 5fr) minmax(0, 7fr);
+    align-items: center;
+    gap: 2rem clamp(1.5rem, 3vw, 3rem);
+    /* The scene stands on the section's background. */
+    --scene-floor: var(--page);
+    --docker: #24bcff;
+    --incus: var(--ink);
+  }
+  .scene { position: relative; }
+  .tag { position: absolute; top: 30.5%; transform: translate(-50%, -100%); font-weight: 600; line-height: 1.2; white-space: nowrap; }
+  .caption { max-width: 36rem; margin: 1.25rem auto 0; color: var(--muted); text-align: center; text-wrap: balance; }
+  .caption span { color: var(--ink); font-weight: 600; white-space: nowrap; }
+  .caption span::before { content: ""; display: inline-block; width: 1.1em; height: 4px; margin-right: 0.35em; border-radius: 2px; vertical-align: 0.22em; }
+  .caption .docker::before { background: var(--docker); }
+  .caption .incus::before { background: var(--incus); }
+  h2 { font-size: clamp(2.125rem, 4.2vw, 3.5rem); letter-spacing: -0.04em; line-height: 1.05; margin-bottom: 1.1rem; }
+  header strong { color: var(--ink); font-weight: 600; }
+  header a { color: var(--link); text-decoration: underline; text-underline-offset: 0.2em; text-decoration-thickness: 1px; }
+  .products {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 0 clamp(2.5rem, 5vw, 5rem);
+    margin-top: 3rem;
+  }
+  article {
+    display: grid;
+    grid-template-rows: subgrid;
+    grid-row: span 3;
+    gap: 1rem;
+    scroll-margin-top: 1rem;
+  }
+  h3 { font-size: 2.1rem; letter-spacing: -0.035em; }
+  .platform { font-weight: 500; }
+  .description { color: var(--muted); text-wrap: pretty; }
+  .examples { align-self: start; display: flex; flex-wrap: wrap; gap: 0.6rem 0.35rem; font-size: 0.95rem; }
+  label { display: grid; align-items: center; min-height: 2.75rem; padding-inline: 1rem; font-weight: 600; border-radius: 99px; color: var(--muted); cursor: pointer; }
+  label:hover { color: var(--ink); }
+  label:has(:checked) { background: var(--selected); color: var(--ink); }
+  label:has(:focus-visible) { outline: 2px solid var(--focus); outline-offset: 2px; }
+  .example { order: 1; width: 100%; }
+  label:not(:has(:checked)) + .example { display: none; }
+  pre {
+    padding: 1rem 1.1rem;
+    margin-bottom: 0.85rem;
+    border-radius: var(--radius-lg);
+    background: var(--code);
+    color: var(--on-code);
+    font-size: 0.85rem;
+    line-height: 1.7;
+    white-space: pre-wrap;
+    overflow-wrap: anywhere;
+  }
+  pre code { display: block; position: relative; padding-left: 1.3em; }
+  pre code::before { content: "$"; position: absolute; left: 0; color: var(--code-muted); }
+  pre span { color: var(--code-flag); white-space: nowrap; }
+  .example p { color: var(--muted); text-wrap: pretty; }
+  .example p code { color: var(--ink); font-size: 0.92em; }
+  @media (prefers-reduced-motion: no-preference) {
+    .scene :global(.flow) { animation: travel 1.6s linear infinite; }
+    :global([data-paused]) .scene :global(.flow) { animation-play-state: paused; }
+    @keyframes travel { to { stroke-dashoffset: -42; } }
+  }
+  @media (max-width: 960px) {
+    .intro { grid-template-columns: minmax(0, 1fr); }
+    .picture { max-width: 36rem; }
+  }
+  @media (max-width: 760px) {
+    .products { grid-template-columns: minmax(0, 1fr); row-gap: 3.5rem; }
+    article { display: flex; flex-direction: column; }
+  }
+</style>

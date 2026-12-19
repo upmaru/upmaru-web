@@ -1,20 +1,20 @@
 ---
-import { mini } from "../../brand/scene.mjs";
+import { desktop, fleet } from "../../brand/scene.mjs";
 
-// A small isometric scene. Agent marks come from the hero's symbols.
-const { kind } = Astro.props as {
-  kind: "macus" | "omacus" | "opsmaru";
+// An isometric scene. Agent marks come from the hero's symbols.
+const scenes = {
+  desktop: { draw: desktop, viewBox: "-376 -214 752 446" },
+  fleet: { draw: fleet, viewBox: "-320 -485 640 660" },
 };
-const { defs, body } = mini(`${kind}-`, kind);
+const { kind } = Astro.props as { kind: keyof typeof scenes };
+const { draw, viewBox } = scenes[kind];
+const { defs, body } = draw(`${kind}-`);
 ---
 
-<svg
-  viewBox="-225 -172 450 300"
-  fill="none"
-  aria-hidden="true"
->
+<svg viewBox={viewBox} fill="none" aria-hidden="true">
   <defs set:html={defs} />
   <g set:html={body} />
+  <slot />
 </svg>
 
 <style>
