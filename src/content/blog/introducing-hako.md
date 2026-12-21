@@ -5,8 +5,8 @@ author: Zack Siri
 authorImage: /zack-profile.jpg
 icon: PackageIcon
 ogImage: /products/hako/og.png
-pubDate: 2026-12-21
-updatedDate: 2026-12-21
+pubDate: 2026-12-22
+updatedDate: 2026-12-22
 ---
 
 <img src="/products/hako/mark.svg" alt="The hako mark: an open box with a glowing orb inside" width="160" height="160" />
