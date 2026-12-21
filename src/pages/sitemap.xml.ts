@@ -54,6 +54,7 @@ export const GET: APIRoute = async ({ site }) => {
 
   const urls: SitemapUrl[] = [
     { path: "/" },
+    { path: "/hako" },
     { path: "/blog", lastmod: blogPosts[0]?.lastmod },
     { path: "/llm-tests", lastmod: llmEntries[0]?.pubDate },
     { path: "/privacy" },
