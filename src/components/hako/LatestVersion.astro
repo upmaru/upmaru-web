@@ -1,0 +1,9 @@
+---
+// A server island that names the latest hako release, read from GitHub.
+import { ISLAND_CACHE, getReleases } from "./releases";
+
+Astro.response.headers.set("Cache-Control", ISLAND_CACHE);
+const latest = (await getReleases(Astro.locals))?.find((release) => !release.prerelease);
+---
+
+<span>{latest ? `${latest.tag} on Hex` : "On Hex"}</span>

@@ -1,0 +1,493 @@
+---
+import { Code } from "astro:components";
+import Main from "../../../layouts/Main.astro";
+import LayerScene from "../../../components/hako/LayerScene.astro";
+import RunTimeline from "../../../components/hako/RunTimeline.astro";
+import Releases from "../../../components/hako/Releases.astro";
+import LatestVersion from "../../../components/hako/LatestVersion.astro";
+import { hakoSvg } from "../../../brand/hako.mjs";
+import {
+  HAKO_DOCS,
+  HAKO_GUIDE,
+  HAKO_HEX,
+  HAKO_POST,
+  HAKO_REPO,
+  HAKO_SKILL,
+} from "../../../components/hako/links";
+
+export const prerender = true;
+
+const layers = [
+  {
+    title: "Your app and its hako.json",
+    text: "A Mix release, or any self-contained Linux program, with a manifest that says how to start it.",
+  },
+  {
+    title: "Native libraries",
+    text: "Only the libraries you list in extraLibs, such as OpenSSL or libsodium.",
+  },
+  {
+    title: "/bin/hako",
+    text: "A 650 KB launcher that runs as PID 1. It starts your app, supervises it and answers health checks.",
+  },
+  {
+    title: "glibc, CA certificates and time zones",
+    text: "The same base for every image, so the lower layers are shared and cached.",
+  },
+];
+
+const missing = ["sh", "bash", "zsh", "busybox", "toybox", "apk", "apt", "dpkg", "nix", "curl", "musl"];
+
+const build = [
+  {
+    title: "Describe how to start",
+    text: "Hako.step/1 writes hako.json into your Mix release. Other programs check in a hako.json of their own.",
+    code: "mix release",
+  },
+  {
+    title: "Assemble the layers",
+    text: "mkImage puts glibc, /bin/hako, your libraries and your app into separate layers with nix2container.",
+    code: "hako.lib.<system>.mkImage",
+  },
+  {
+    title: "Check what went in",
+    text: "The build fails if any shell, package manager, curl or musl is in the image, or if a command cannot run.",
+    code: "no opt-out",
+  },
+  {
+    title: "Push the image",
+    text: "Copy the non-root OCI image straight to any registry. No Docker daemon is needed.",
+    code: "nix run .#image.copyTo",
+  },
+];
+
+const reasons = [
+  {
+    title: "Nothing to break into",
+    text: "If someone finds a way into your app, there is no shell to run commands with and no curl to download tools.",
+  },
+  {
+    title: "glibc, not musl",
+    text: "Native NIFs and host libraries such as NVIDIA drivers work as they do on a normal Linux machine.",
+  },
+  {
+    title: "A real PID 1",
+    text: "/bin/hako reaps zombie processes, forwards signals and runs your migrations before the app starts.",
+  },
+  {
+    title: "No runtime cost",
+    text: "For Elixir, :hako is a build step with runtime: false. It never joins your application tree.",
+  },
+];
+
+const elixir = [
+  {
+    title: "Add hako to your release",
+    text: "Add the dependency, then put Hako.step/1 after :assemble. List the tasks to run before your app starts.",
+    lang: "elixir",
+    file: "mix.exs",
+    code: `defp deps do
+  [{:hako, "~> 0.1", runtime: false}]
+end
+
+defp releases do
+  [
+    my_app: [
+      include_executables_for: [],
+      steps: [:assemble, &Hako.step/1],
+      hako: [
+        pre_start: ["MyApp.Release.migrate()"],
+        healthcheck: [path: "/health", port: 4000]
+      ]
+    ]
+  ]
+end`,
+  },
+  {
+    title: "Build the image with Nix",
+    text: "Pin a hako release in your flake and pass it your Mix release. Build the release with Nix's Erlang so it links against the same glibc.",
+    lang: "nix",
+    file: "flake.nix",
+    code: `inputs.hako.url = "https://github.com/upmaru/hako/archive/refs/tags/v0.1.0.tar.gz";
+
+packages.image = hako.lib.\${system}.mkImage {
+  name = "ghcr.io/your-org/my-app";
+  tag = "0.1.0";
+  release = myAppRelease;
+  releaseName = "my_app";
+  extraLibs = [ pkgs.openssl ];
+  ports = [ 4000 ];
+};`,
+  },
+  {
+    title: "Run it",
+    text: "Load the image and start it with a read-only root. Migrations run first. If one fails, the container stops.",
+    lang: "bash",
+    file: "Terminal",
+    code: `nix run .#image.copyToDockerDaemon
+
+docker run --rm --read-only \\
+  --tmpfs /tmp:rw,nosuid,nodev,mode=1777 \\
+  -p 4000:4000 -e DATABASE_URL="ecto://..." \\
+  ghcr.io/your-org/my-app:0.1.0`,
+  },
+];
+
+const linux = [
+  {
+    title: "Write a hako.json",
+    text: "Give the command as a list with an absolute path. There is no shell to split a string. Unknown fields fail validation.",
+    lang: "json",
+    file: "hako.json",
+    code: `{
+  "schema_version": 1,
+  "runtime": "exec",
+  "command": ["/app/bin/server", "--port", "8080"],
+  "pre_start": [["/app/bin/migrate", "up"]],
+  "healthcheck": { "port": 8080, "path": "/health" }
+}`,
+  },
+  {
+    title: "Build the image with Nix",
+    text: "Pass your package and manifest to mkImage. It works for Rust, Go, C and Zig, static binaries, Bun and a headless JVM.",
+    lang: "nix",
+    file: "flake.nix",
+    code: `packages.image = hako.lib.\${system}.mkImage {
+  name = "ghcr.io/your-org/my-service";
+  tag = "0.1.0";
+  packages = [ myService ];
+  config = ./hako.json;
+  ports = [ 8080 ];
+};`,
+  },
+  {
+    title: "Run and check it",
+    text: "The same launcher runs your program and answers health checks, so your orchestrator doesn't need curl.",
+    lang: "yaml",
+    file: "deployment.yaml",
+    code: `readinessProbe:
+  exec:
+    command: ["/bin/hako", "healthcheck"]
+  periodSeconds: 10`,
+  },
+];
+
+const guides = [
+  { tabs: "elixir", label: "Elixir and Phoenix", steps: elixir, note: "" },
+  {
+    tabs: "linux",
+    label: "Any Linux program",
+    steps: linux,
+    note: "The exec runtime for programs other than Mix releases is in the next hako release.",
+  },
+];
+
+const more = [
+  { href: HAKO_REPO, title: "Source on GitHub", text: "The launcher, the Nix builder and the full README. Apache 2.0." },
+  { href: HAKO_DOCS, title: "Documentation", text: "Every option for the release step, mkImage and /bin/hako on HexDocs." },
+  { href: HAKO_GUIDE, title: "Shell-less guide", text: "What to use instead of System.shell, os.system and npm start, in eight languages." },
+  { href: HAKO_SKILL, title: "Agent skill", text: "Teach your coding agent to write code that runs without a shell." },
+  { href: HAKO_POST, title: "Why we built hako", text: "The announcement, and the problems that led to it." },
+];
+---
+
+<Main
+  title="hako | Shell-less container images for Elixir and Linux programs"
+  description="hako packages an Elixir release or any self-contained Linux program into a small, non-root container image with no shell, no package manager and no curl."
+  image={new URL("/products/hako/og.png", Astro.site ?? "https://upmaru.com").toString()}
+>
+  <div class="hako">
+    <section class="intro">
+      <div class="shell">
+        <div class="mark" set:html={hakoSvg("hako-hero-")} />
+        <div>
+          <p class="eyebrow">hako <span lang="ja">箱</span> · open source</p>
+          <h1>Package your app into a shell-less container image.</h1>
+          <p class="lede">
+            hako packages an Elixir release or any self-contained Linux program into a
+            non-root, glibc-based container image. The image has no shell, no package
+            manager and no curl. The build fails if one gets in.
+          </p>
+          <div class="actions">
+            <a href="#get-started" class="pill">Get started</a>
+            <a href={HAKO_REPO} class="pill pill-quiet">View on GitHub</a>
+          </div>
+          <ul class="facts">
+            <li>
+              <LatestVersion server:defer>
+                <span slot="fallback">On Hex</span>
+              </LatestVersion>
+            </li>
+            <li>x86_64 and aarch64 Linux</li>
+            <li>Apache 2.0</li>
+          </ul>
+        </div>
+      </div>
+    </section>
+
+    <section class="shell what" aria-labelledby="what-heading">
+      <header>
+        <h2 id="what-heading">What is in the box</h2>
+        <p class="lede">
+          A hako image holds four layers and one process. Each layer is built by Nix, so the
+          same inputs give the same image.
+        </p>
+      </header>
+      <LayerScene items={layers} />
+      <div class="missing">
+        <h3>What is never in the box</h3>
+        <ul>{missing.map((name) => <li><s>{name}</s></li>)}</ul>
+        <p>
+          hako checks the app and every Nix store path it depends on. When it finds one of these,
+          it names the file and the package that brought it in.
+        </p>
+      </div>
+    </section>
+
+    <section class="how" aria-labelledby="how-heading">
+      <div class="shell">
+        <header>
+          <h2 id="how-heading">How it works</h2>
+          <p class="lede">hako does its work in two places: when you build the image, and when the container runs.</p>
+        </header>
+
+        <h3 class="phase">When you build</h3>
+        <ol class="flow">
+          {build.map(({ title, text, code }, i) => (
+            <li>
+              <span class="num">{i + 1}</span>
+              <h4>{title}</h4>
+              <p>{text}</p>
+              <code>{code}</code>
+            </li>
+          ))}
+        </ol>
+
+        <h3 class="phase">When the container runs</h3>
+        <div class="run"><RunTimeline /></div>
+        <p class="caption">
+          /bin/hako starts first and stays for the whole run. Your app gets the signals it would
+          get as PID 1, and the container exits with your app's status.
+        </p>
+      </div>
+    </section>
+
+    <section class="shell why" aria-labelledby="why-heading">
+      <h2 id="why-heading">Why build images this way</h2>
+      <div class="reasons">
+        {reasons.map(({ title, text }) => (
+          <div>
+            <h3>{title}</h3>
+            <p>{text}</p>
+          </div>
+        ))}
+      </div>
+    </section>
+
+    <section id="get-started" class="start" aria-labelledby="start-heading">
+      <div class="shell">
+        <header>
+          <h2 id="start-heading">Get started</h2>
+          <p class="lede">You need Nix with flakes turned on. Pick what you are packaging.</p>
+        </header>
+        <div class="switch" role="tablist" aria-label="What you are packaging">
+          {guides.map(({ tabs, label }, i) => (
+            <button
+              type="button"
+              role="tab"
+              id={`tab-${tabs}`}
+              aria-controls={`panel-${tabs}`}
+              aria-selected={i === 0 ? "true" : "false"}
+              tabindex={i === 0 ? 0 : -1}
+              data-hako-tab
+            >
+              {label}
+            </button>
+          ))}
+        </div>
+        {guides.map(({ tabs, steps, note }, i) => (
+          <div role="tabpanel" id={`panel-${tabs}`} aria-labelledby={`tab-${tabs}`} hidden={i !== 0} data-hako-panel>
+            {note && <p class="note">{note}</p>}
+            <ol class="guide">
+              {steps.map(({ title, text, lang, file, code }, n) => (
+                <li>
+                  <div class="say">
+                    <span class="num">{n + 1}</span>
+                    <h3>{title}</h3>
+                    <p>{text}</p>
+                  </div>
+                  <figure>
+                    <figcaption>{file}</figcaption>
+                    <Code code={code} lang={lang as any} theme="github-dark" />
+                  </figure>
+                </li>
+              ))}
+            </ol>
+          </div>
+        ))}
+      </div>
+    </section>
+
+    <section id="releases" class="shell releases" aria-labelledby="releases-heading">
+      <header>
+        <h2 id="releases-heading">Releases</h2>
+        <p class="lede">What changed in each version of hako, from the release notes on GitHub.</p>
+      </header>
+      <Releases server:defer>
+        <p slot="fallback" class="loading">Loading the release notes from GitHub.</p>
+      </Releases>
+    </section>
+
+    <section class="shell more" aria-labelledby="more-heading">
+      <h2 id="more-heading">Learn more</h2>
+      <ul>
+        {more.map(({ href, title, text }) => (
+          <li>
+            <a href={href}>
+              <strong>{title} <span aria-hidden="true">→</span></strong>
+              <span>{text}</span>
+            </a>
+          </li>
+        ))}
+      </ul>
+      <p class="hex">
+        Install from <a href={HAKO_HEX}>hex.pm/packages/hako</a>.
+      </p>
+    </section>
+  </div>
+</Main>
+
+<script>
+  // Tabs for the getting started guides. Arrow keys move between them.
+  document.addEventListener("astro:page-load", () => {
+    const tabs = [...document.querySelectorAll<HTMLButtonElement>("[data-hako-tab]")];
+    const select = (tab: HTMLButtonElement) => {
+      tabs.forEach((other) => {
+        const on = other === tab;
+        other.setAttribute("aria-selected", String(on));
+        other.tabIndex = on ? 0 : -1;
+        document.getElementById(other.getAttribute("aria-controls")!)!.hidden = !on;
+      });
+    };
+    tabs.forEach((tab, i) => {
+      tab.addEventListener("click", () => select(tab));
+      tab.addEventListener("keydown", (event) => {
+        const step = event.key === "ArrowRight" ? 1 : event.key === "ArrowLeft" ? -1 : 0;
+        if (!step) return;
+        const next = tabs[(i + step + tabs.length) % tabs.length];
+        select(next);
+        next.focus();
+      });
+    });
+  });
+</script>
+
+<style>
+  .hako { overflow-x: clip; }
+  section h2 { font-size: clamp(2.125rem, 4.2vw, 3.5rem); letter-spacing: -0.04em; line-height: 1.05; }
+  section > header, .shell > header { max-width: 46rem; margin-bottom: 2.5rem; }
+  section header .lede { margin-top: 1rem; }
+
+  .intro { background: var(--panel); }
+  .intro .shell {
+    display: grid;
+    grid-template-columns: minmax(0, 20rem) minmax(0, 1fr);
+    align-items: center;
+    gap: clamp(2rem, 6vw, 6rem);
+    padding-block: clamp(3rem, 6vw, 5.5rem);
+  }
+  .mark :global(svg) { display: block; width: 100%; height: auto; filter: drop-shadow(0 18px 40px #24bcff33); }
+  .eyebrow { color: var(--muted); font-weight: 600; }
+  .eyebrow span { margin-left: 0.15rem; font-weight: 500; }
+  h1 { max-width: 13em; margin-block: 0.5rem 1.25rem; font-size: clamp(2.5rem, 5.2vw, 4.5rem); letter-spacing: -0.04em; line-height: 1.03; }
+  .intro .lede { max-width: 38rem; }
+  .actions { display: flex; flex-wrap: wrap; gap: 0.75rem; margin-top: 2rem; }
+  .facts { display: flex; flex-wrap: wrap; gap: 0.5rem 1.5rem; margin-top: 1.75rem; color: var(--muted); font-size: 0.95rem; }
+  .facts li { display: flex; align-items: center; gap: 0.5rem; }
+  .facts li::before { content: ""; width: 0.4rem; height: 0.4rem; border-radius: 99px; background: var(--live); }
+
+  .what { padding-block: clamp(4rem, 7vw, 6.5rem); }
+  .missing { max-width: 46rem; margin-top: 3rem; padding: 1.5rem 1.75rem; border: 1px solid var(--line); border-radius: 1rem; }
+  .missing h3 { font-size: 1.35rem; letter-spacing: -0.02em; }
+  .missing ul { display: flex; flex-wrap: wrap; gap: 0.5rem; margin-block: 1rem; }
+  .missing li { padding: 0.2rem 0.75rem; border-radius: 99px; background: var(--danger-tint); color: var(--danger); font-family: var(--font-mono); font-size: 0.9rem; }
+  .missing p { color: var(--muted); }
+
+  .how { padding-block: clamp(4rem, 7vw, 6.5rem); background: var(--panel); }
+  .phase { margin-block: 2.5rem 1.25rem; font-size: 1.6rem; letter-spacing: -0.03em; }
+  .phase:first-of-type { margin-top: 0; }
+  .flow { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 2.25rem; counter-reset: flow; }
+  .flow li { position: relative; display: flex; flex-direction: column; gap: 0.5rem; padding: 1.4rem; border: 1px solid var(--line); border-radius: 1rem; background: var(--raised); }
+  /* An arrow joins each step to the next one. */
+  .flow li:not(:last-child)::after {
+    content: "→";
+    position: absolute;
+    top: 50%;
+    right: -1.75rem;
+    transform: translateY(-50%);
+    color: var(--muted);
+    font-size: 1.25rem;
+  }
+  .flow h4 { font-size: 1.2rem; font-weight: 600; letter-spacing: -0.02em; line-height: 1.25; }
+  .flow p { flex: 1; color: var(--muted); font-size: 0.975rem; text-wrap: pretty; }
+  .flow code { width: fit-content; padding: 0.15rem 0.55rem; border-radius: 0.4rem; background: var(--code); color: var(--on-code); font-size: 0.8rem; }
+  .num {
+    display: grid;
+    place-items: center;
+    width: 1.9rem;
+    height: 1.9rem;
+    border-radius: 99px;
+    background: var(--action);
+    color: var(--on-action);
+    font-size: 0.9rem;
+    font-weight: 600;
+  }
+  .run { overflow-x: auto; padding: 1.5rem 1.75rem 1.25rem; border: 1px solid var(--line); border-radius: 1rem; background: var(--raised); }
+  .caption { max-width: 46rem; margin-top: 1rem; color: var(--muted); }
+
+  .why { padding-block: clamp(4rem, 7vw, 6.5rem); }
+  .reasons { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 2.5rem; margin-top: 2.5rem; }
+  .reasons h3 { margin-bottom: 0.5rem; font-size: 1.35rem; letter-spacing: -0.02em; }
+  .reasons p { color: var(--muted); text-wrap: pretty; }
+
+  .start { padding-block: clamp(4rem, 7vw, 6.5rem); border-top: 1px solid var(--line); }
+  .switch { display: inline-flex; gap: 0.25rem; padding: 0.3rem; border-radius: 99px; background: var(--panel); }
+  .switch button { min-height: 2.75rem; padding: 0.5rem 1.25rem; border-radius: 99px; color: var(--muted); font-weight: 600; cursor: pointer; }
+  .switch button:hover { color: var(--ink); }
+  .switch button[aria-selected="true"] { background: var(--raised); color: var(--ink); box-shadow: var(--shadow-raised); }
+  .note { width: fit-content; margin-top: 1.5rem; padding: 0.5rem 1rem; border-radius: 0.75rem; background: var(--warn-tint); color: var(--warn); font-weight: 500; }
+  .guide { display: grid; gap: 2.5rem; margin-top: 2rem; }
+  .guide > li { display: grid; grid-template-columns: minmax(0, 22rem) minmax(0, 1fr); gap: clamp(1.5rem, 4vw, 3.5rem); align-items: start; }
+  .say { display: grid; justify-items: start; gap: 0.6rem; }
+  .say h3 { font-size: 1.35rem; letter-spacing: -0.02em; }
+  .say p { color: var(--muted); text-wrap: pretty; }
+  figure { overflow: hidden; border-radius: 1rem; background: var(--code); }
+  figcaption { padding: 0.6rem 1.1rem; border-bottom: 1px solid #ffffff14; color: var(--code-muted); font-family: var(--font-mono); font-size: 0.8rem; }
+  figure :global(pre) { margin: 0; padding: 1rem 1.1rem 1.2rem; overflow-x: auto; font-size: 0.875rem; line-height: 1.65; }
+
+  .releases { padding-block: clamp(4rem, 7vw, 6.5rem); border-top: 1px solid var(--line); }
+  .loading { min-height: 12rem; padding: 1.5rem 1.75rem; border: 1px solid var(--line); border-radius: 1rem; color: var(--muted); }
+
+  .more { padding-block: clamp(4rem, 7vw, 6.5rem); border-top: 1px solid var(--line); }
+  .more ul { display: grid; grid-template-columns: repeat(auto-fit, minmax(15rem, 1fr)); gap: 1rem; margin-top: 2rem; }
+  .more ul a { display: grid; align-content: start; gap: 0.4rem; height: 100%; padding: 1.25rem 1.4rem; border: 1px solid var(--line); border-radius: 1rem; }
+  .more ul a:hover { background: var(--hover); }
+  .more strong { font-size: 1.1rem; font-weight: 600; }
+  .more a span:not([aria-hidden]) { color: var(--muted); }
+  .hex { margin-top: 1.5rem; color: var(--muted); }
+  .hex a { color: var(--link); font-weight: 600; }
+  .hex a:hover { text-decoration: underline; text-underline-offset: 0.2em; }
+
+  @media (max-width: 1100px) {
+    .flow, .reasons { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+    .flow li:nth-child(2)::after { display: none; }
+  }
+  @media (max-width: 800px) {
+    .intro .shell { grid-template-columns: 1fr; }
+    .mark { max-width: 9rem; }
+    .flow, .reasons { grid-template-columns: 1fr; gap: 1.75rem; }
+    .flow li:not(:last-child)::after { content: "↓"; top: auto; right: auto; bottom: -1.65rem; left: 1.4rem; transform: none; }
+    .flow li:nth-child(2)::after { display: block; }
+    .guide > li { grid-template-columns: 1fr; gap: 1rem; }
+  }
+</style>

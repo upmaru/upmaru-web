@@ -7,6 +7,9 @@ import rehypeMermaid from "rehype-mermaid";
 export default defineConfig({
   site: "https://upmaru.com",
   output: "server",
+  redirects: {
+    "/hako": "/products/hako",
+  },
   adapter: cloudflare({
     imageService: "compile",
   }),
