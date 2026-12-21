@@ -7,6 +7,7 @@ import llmTestOgImage from "./og-templates/llm-test";
 import llmTestRunOgImage from "./og-templates/llm-test-run";
 import postOgImage from "./og-templates/post";
 import siteOgImage from "./og-templates/site";
+import hakoOgImage from "./og-templates/hako";
 
 const require = createRequire(import.meta.url);
 type ResvgConstructor = (typeof import("@resvg/resvg-js"))["Resvg"];
@@ -111,6 +112,11 @@ async function loadPublicAssetAsDataUri(publicPath: string | null) {
 
 export async function generateOgImageForPost(post: CollectionEntry<"blog">) {
   const svg = await satori(postOgImage(post), options);
+  return await svgBufferToPngBuffer(svg);
+}
+
+export async function generateOgImageForHako() {
+  const svg = await satori(hakoOgImage(), options);
   return await svgBufferToPngBuffer(svg);
 }
 

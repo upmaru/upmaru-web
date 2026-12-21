@@ -1,0 +1,82 @@
+---
+// What /bin/hako does from the moment a container starts until it stops. Time runs left to right.
+const x0 = 230;
+const rows = [
+  { y: 56, name: "Docker or Kubernetes", note: "starts, probes and stops it" },
+  { y: 136, name: "/bin/hako", note: "PID 1 for the whole run" },
+  { y: 206, name: "pre_start", note: "one task at a time" },
+  { y: 276, name: "Your app", note: "BEAM or any program" },
+];
+const down = (x: number, from: number, to: number) => `M${x} ${from}V${to}`;
+const probes = [610, 690, 770];
+---
+
+<svg viewBox="0 0 960 316" role="img" aria-labelledby="run-title run-desc">
+  <title id="run-title">What /bin/hako does while a container runs</title>
+  <desc id="run-desc">
+    The container runtime starts /bin/hako as PID 1. It runs each pre_start task in order, starts
+    your app directly with execve, answers health checks, forwards SIGTERM to the app and exits
+    with the app's status.
+  </desc>
+  <defs>
+    <marker id="run-arrow" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+      <path d="M0 0L10 5L0 10Z" class="head" />
+    </marker>
+  </defs>
+
+  {
+    rows.map(({ y, name, note }) => (
+      <g>
+        <text x="0" y={y - 2} class="name">{name}</text>
+        <text x="0" y={y + 17} class="note">{note}</text>
+      </g>
+    ))
+  }
+
+  <path d={`M${x0} 56H940`} class="lane" />
+
+  <rect x={x0} y="122" width="700" height="28" rx="14" class="hako" />
+  <text x={x0 + 16} y="141" class="in">supervises, reaps zombies, forwards signals</text>
+
+  <rect x="262" y="194" width="112" height="24" rx="12" class="task" />
+  <text x="318" y="211" class="in mono" text-anchor="middle">migrate</text>
+  <rect x="382" y="194" width="92" height="24" rx="12" class="task" />
+  <text x="428" y="211" class="in mono" text-anchor="middle">seed</text>
+
+  <rect x="500" y="262" width="384" height="28" rx="14" class="app" />
+  <text x="516" y="281" class="in">serving traffic</text>
+
+  <g class="arrows">
+    <path d={down(x0 + 10, 60, 118)} marker-end="url(#run-arrow)" />
+    <path d={down(272, 154, 190)} marker-end="url(#run-arrow)" />
+    <path d={down(510, 154, 258)} marker-end="url(#run-arrow)" />
+    {probes.map((x) => <path d={down(x, 60, 118)} marker-end="url(#run-arrow)" class="probe" />)}
+    <path d={down(856, 60, 118)} marker-end="url(#run-arrow)" class="signal" />
+    <path d={down(856, 154, 258)} marker-end="url(#run-arrow)" class="signal" />
+    <path d={down(920, 118, 60)} marker-end="url(#run-arrow)" />
+  </g>
+
+  <text x={x0 + 10} y="40" class="event" text-anchor="middle">start</text>
+  <text x="690" y="40" class="event" text-anchor="middle">hako healthcheck → 200</text>
+  <text x="856" y="40" class="event signal-text" text-anchor="middle">SIGTERM</text>
+  <text x="926" y="40" class="event" text-anchor="middle">exit</text>
+  <text x="516" y="246" class="event">execve</text>
+</svg>
+
+<style>
+  svg { display: block; width: 100%; min-width: 46rem; overflow: visible; font-family: var(--font-sans); }
+  .name { fill: var(--ink); font-size: 16px; font-weight: 600; }
+  .note { fill: var(--muted); font-size: 13px; }
+  .in { fill: var(--ink); font-size: 13px; font-weight: 500; }
+  .mono, .event { font-family: var(--font-mono); }
+  .event { fill: var(--muted); font-size: 13px; }
+  .lane { stroke: var(--line); stroke-width: 2; stroke-dasharray: 4 6; }
+  .hako { fill: var(--raised); stroke: var(--ink); stroke-width: 1.5; }
+  .task { fill: var(--panel); stroke: var(--control); }
+  .app { fill: var(--live-tint); stroke: var(--live); stroke-width: 1.5; }
+  .arrows path { fill: none; stroke: var(--muted); stroke-width: 1.5; }
+  .arrows .probe { stroke: var(--live); stroke-dasharray: 3 4; }
+  .arrows .signal { stroke: var(--ink); stroke-width: 2; }
+  .head { fill: var(--muted); }
+  .signal-text { fill: var(--ink); font-weight: 600; }
+</style>

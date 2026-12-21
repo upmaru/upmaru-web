@@ -1,0 +1,57 @@
+---
+import { GLASS, hakoImage, LAYERS } from "../../brand/hako.mjs";
+
+// The image pulled apart into its layers, with a lead from each layer to its label.
+// Labels come top first, the same order a reader meets them.
+const { items } = Astro.props as { items: { title: string; text: string }[] };
+const { defs, body } = hakoImage("hako-layers-");
+const view = { top: -450, height: 590 };
+// A lead starts at the right corner of a layer's top face, or halfway up the glass.
+const leads = [...LAYERS].reverse().map((z, i) =>
+  i === 0 ? { x: +(GLASS * 2 * 0.866).toFixed(1), y: -z - 32 } : { x: 180.1, y: -z - 14 },
+);
+---
+
+<div class="layers">
+  <div class="picture">
+    <svg viewBox={`-215 ${view.top} 430 ${view.height}`} fill="none" aria-hidden="true">
+      <defs set:html={defs} />
+      <g set:html={body} />
+      <g class="leads">
+        {leads.map(({ x, y }) => (
+          <>
+            <path d={`M${x} ${y}H215`} />
+            <circle cx={x} cy={y} r="3.5" />
+          </>
+        ))}
+      </g>
+    </svg>
+  </div>
+  <ol>
+    {items.map(({ title, text }, i) => (
+      <li style={`--at: ${(((leads[i].y - view.top) / view.height) * 100).toFixed(2)}%`}>
+        <h3>{title}</h3>
+        <p>{text}</p>
+      </li>
+    ))}
+  </ol>
+</div>
+
+<style>
+  .layers { display: grid; grid-template-columns: minmax(0, 30rem) minmax(0, 1fr); gap: clamp(1rem, 2vw, 1.5rem); }
+  svg { display: block; width: 100%; overflow: visible; }
+  .leads path { stroke: var(--control); }
+  .leads circle { fill: var(--ink); }
+  ol { position: relative; }
+  /* Each heading sits on the lead from its layer. */
+  li { position: absolute; top: var(--at); transform: translateY(-1rem); }
+  h3 { font-size: 1.35rem; line-height: 1.4; letter-spacing: -0.02em; }
+  li p { max-width: 26rem; margin-top: 0.25rem; color: var(--muted); text-wrap: pretty; }
+  @media (max-width: 1000px) {
+    .layers { grid-template-columns: minmax(0, 1fr); }
+    .picture { max-width: 26rem; }
+    .leads { display: none; }
+    ol { display: grid; gap: 1.5rem; }
+    li { position: static; transform: none; }
+  }
+</style>
