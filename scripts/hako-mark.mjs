@@ -1,9 +1,9 @@
-// Writes the hako mark to public/hako as an SVG and PNGs. Run it after changing src/brand/hako.mjs.
+// Writes the hako mark to public/products/hako as an SVG and PNGs. Run it after changing src/brand/hako.mjs.
 import { writeFileSync, mkdirSync } from "node:fs";
 import { Resvg } from "@resvg/resvg-js";
 import { hakoSvg } from "../src/brand/hako.mjs";
 
-const out = new URL("../public/hako/", import.meta.url);
+const out = new URL("../public/products/hako/", import.meta.url);
 mkdirSync(out, { recursive: true });
 const svg = hakoSvg("hako-");
 writeFileSync(new URL("mark.svg", out), svg + "\n");

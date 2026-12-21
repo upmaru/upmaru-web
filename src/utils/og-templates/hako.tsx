@@ -10,7 +10,7 @@ export default function hakoOgImage() {
       title="Shell-less container images."
       titleSize={80}
       description="Package an Elixir release or any Linux program with no shell, no package manager and no curl."
-      footer="upmaru.com/hako"
+      footer="upmaru.com/products/hako"
       aside={
         <img src={mark} alt="" width={400} height={400} style={{ position: "absolute", right: 40, top: 115 }} />
       }

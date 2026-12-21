@@ -1,5 +1,5 @@
 import type { APIRoute } from "astro";
-import { generateOgImageForHako } from "../../utils/generateOgImages";
+import { generateOgImageForHako } from "../../../utils/generateOgImages";
 
 export const prerender = true;
 

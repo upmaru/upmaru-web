@@ -1,0 +1,86 @@
+---
+// A server island: the hako page stays prebuilt, and this part is filled in from GitHub.
+import { HAKO_REPO } from "./links";
+import { ISLAND_CACHE, formatDate, getReleases } from "./releases";
+
+Astro.response.headers.set("Cache-Control", ISLAND_CACHE);
+const releases = await getReleases(Astro.locals);
+const [latest, ...earlier] = releases ?? [];
+const all = `${HAKO_REPO}/releases`;
+---
+
+{
+  latest ? (
+    <div class="releases">
+      <article class="latest" aria-labelledby="release-latest">
+        <header>
+          <h3 id="release-latest">
+            <a href={latest.url}>{latest.name}</a>
+          </h3>
+          <span class:list={["badge", { pre: latest.prerelease }]}>
+            {latest.prerelease ? "Pre-release" : "Latest"}
+          </span>
+          <time datetime={latest.date}>{formatDate(latest.date)}</time>
+        </header>
+        <div class="notes" set:html={latest.notesHtml} />
+      </article>
+
+      {earlier.length > 0 && (
+        <ul class="earlier" aria-label="Earlier releases">
+          {earlier.map((release) => (
+            <li>
+              <details>
+                <summary>
+                  <strong>{release.name}</strong>
+                  {release.prerelease && <span class="badge pre">Pre-release</span>}
+                  <time datetime={release.date}>{formatDate(release.date)}</time>
+                </summary>
+                <div class="notes" set:html={release.notesHtml} />
+                <a href={release.url} class="more">View {release.tag} on GitHub</a>
+              </details>
+            </li>
+          ))}
+        </ul>
+      )}
+
+      <a href={all} class="all">All releases on GitHub <span aria-hidden="true">→</span></a>
+    </div>
+  ) : (
+    <p class="none">
+      The release notes couldn't be loaded. Read them on <a href={all}>GitHub</a>.
+    </p>
+  )
+}
+
+<style>
+  .releases { display: grid; gap: 1rem; }
+  .latest { padding: 1.5rem 1.75rem; border: 1px solid var(--line); border-radius: 1rem; background: var(--raised); }
+  .latest header { display: flex; flex-wrap: wrap; align-items: center; gap: 0.5rem 0.9rem; margin-bottom: 1rem; }
+  h3 { font-size: 1.6rem; letter-spacing: -0.03em; }
+  h3 a:hover { text-decoration: underline; text-underline-offset: 0.2em; }
+  .badge { padding: 0.15rem 0.65rem; border-radius: 99px; background: var(--ok-tint); color: var(--ok); font-size: 0.8rem; font-weight: 600; }
+  .badge.pre { background: var(--warn-tint); color: var(--warn); }
+  time { color: var(--muted); font-size: 0.95rem; }
+
+  .notes { max-width: 52rem; color: var(--ink); text-wrap: pretty; }
+  .notes :global(p), .notes :global(ul), .notes :global(ol) { margin-block: 0.6rem; }
+  .notes :global(ul) { padding-left: 1.25rem; list-style: disc; }
+  .notes :global(ol) { padding-left: 1.25rem; list-style: decimal; }
+  .notes :global(li + li) { margin-top: 0.45rem; }
+  .notes :global(h1), .notes :global(h2), .notes :global(h3) { margin-block: 1.1rem 0.4rem; font-size: 1.1rem; font-weight: 600; }
+  .notes :global(code) { padding: 0.05rem 0.35rem; border-radius: 0.3rem; background: var(--panel); font-size: 0.85em; }
+  .notes :global(a) { color: var(--link); text-decoration: underline; text-underline-offset: 0.2em; }
+
+  .earlier { display: grid; gap: 0.5rem; }
+  details { border: 1px solid var(--line); border-radius: 0.85rem; }
+  summary { display: flex; flex-wrap: wrap; align-items: center; gap: 0.4rem 0.9rem; min-height: 2.75rem; padding: 0.6rem 1.25rem; cursor: pointer; }
+  summary:hover { background: var(--hover); border-radius: 0.85rem; }
+  details[open] summary { border-bottom: 1px solid var(--line); border-radius: 0.85rem 0.85rem 0 0; }
+  details .notes { padding: 0.25rem 1.25rem; }
+  .more { display: inline-block; margin: 0 1.25rem 1rem; color: var(--link); font-weight: 600; }
+
+  .all, .none a { color: var(--link); font-weight: 600; }
+  .all { justify-self: start; margin-top: 0.5rem; }
+  .all:hover, .more:hover, .none a:hover { text-decoration: underline; text-underline-offset: 0.2em; }
+  .none { padding: 1.25rem 1.5rem; border: 1px solid var(--line); border-radius: 1rem; color: var(--muted); }
+</style>

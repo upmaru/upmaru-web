@@ -1,0 +1,153 @@
+---
+import Main from "../../layouts/Main.astro";
+import PageHeader from "../../components/site/PageHeader.astro";
+import LatestVersion from "../../components/hako/LatestVersion.astro";
+import { hakoSvg } from "../../brand/hako.mjs";
+import { HAKO_REPO } from "../../components/hako/links";
+
+export const prerender = true;
+
+// Each product is described on the home page until it has a page of its own.
+const building = [
+  {
+    name: "Macus",
+    role: "Desktop · macOS",
+    href: "/#Macus",
+    text: "A Mac app that starts a Linux virtual machine with ExOS and Incus, so an agent gets a container to work in while you keep using macOS.",
+  },
+  {
+    name: "Omacus",
+    role: "Desktop · Omarchy",
+    href: "/#Omacus",
+    text: "For developers who already work in Linux. ExOS and Incus run directly on your workstation, and you choose which project files an agent can use.",
+  },
+  {
+    name: "Opsmaru",
+    role: "Fleet",
+    href: "/#Opsmaru",
+    text: "Launch ExOS virtual machines in the cloud and use them as one pool of compute, from the same desktop app.",
+  },
+  {
+    name: "Memovee",
+    role: "Memory",
+    href: "/#memory-and-orchestration",
+    text: "Keeps the decisions and results your team chooses to save, with their sources. You decide which agents can recall them.",
+  },
+  {
+    name: "Tama",
+    role: "Orchestration",
+    href: "/#memory-and-orchestration",
+    text: "Proposes workflows your team can test and approve, coordinates agents and asks for help when a step needs review.",
+  },
+];
+---
+
+<Main
+  title="Products | Upmaru"
+  description="What Upmaru is building for teams that run their own AI infrastructure, and the open source projects we release along the way."
+>
+  <div class="shell products">
+    <PageHeader title="Products">
+      <p>
+        What we are building so your organization can run its own AI infrastructure, and the
+        open source projects we release along the way.
+      </p>
+    </PageHeader>
+
+    <section aria-labelledby="open-heading">
+      <header>
+        <h2 id="open-heading">Open source</h2>
+        <p>Released and free to use. The source, issues and releases are on <a href={HAKO_REPO}>GitHub</a>.</p>
+      </header>
+      <a href="/products/hako" class="hako">
+        <div class="mark" set:html={hakoSvg("products-hako-")} />
+        <div class="body">
+          <p class="role">Container images · Apache 2.0</p>
+          <h3>hako <span lang="ja">箱</span></h3>
+          <p>
+            Packages an Elixir release or any self-contained Linux program into a non-root
+            container image with no shell, no package manager and no curl.
+          </p>
+          <p class="meta">
+            <span class="live" aria-hidden="true"></span>
+            <LatestVersion server:defer>
+              <span slot="fallback">On Hex</span>
+            </LatestVersion>
+          </p>
+          <span class="go">See how hako works <span aria-hidden="true">→</span></span>
+        </div>
+      </a>
+    </section>
+
+    <section aria-labelledby="building-heading">
+      <header>
+        <h2 id="building-heading">What we are building</h2>
+        <p>These are in development. Each one is described on the home page for now.</p>
+      </header>
+      <ul class="grid">
+        {building.map(({ name, role, href, text }) => (
+          <li>
+            <a href={href}>
+              <p class="role">{role}</p>
+              <h3>{name}</h3>
+              <p>{text}</p>
+              <span class="go">Read more <span aria-hidden="true">→</span></span>
+            </a>
+          </li>
+        ))}
+      </ul>
+    </section>
+  </div>
+</Main>
+
+<style>
+  .products { padding-bottom: clamp(4rem, 7vw, 6.5rem); }
+  section { padding-block: 2.5rem; border-top: 1px solid var(--line); }
+  section header { display: grid; gap: 0.4rem; max-width: 44rem; margin-bottom: 1.75rem; }
+  h2 { font-size: clamp(1.75rem, 3vw, 2.25rem); letter-spacing: -0.035em; }
+  section header p { color: var(--muted); }
+
+  .role { color: var(--muted); font-size: 0.85rem; font-weight: 600; letter-spacing: 0.01em; }
+  h3 { font-size: 1.5rem; letter-spacing: -0.03em; }
+  .go { margin-top: auto; padding-top: 0.5rem; color: var(--link); font-weight: 600; }
+
+  .hako {
+    display: grid;
+    grid-template-columns: minmax(0, 12rem) minmax(0, 1fr);
+    align-items: center;
+    gap: clamp(1.5rem, 4vw, 3.5rem);
+    padding: clamp(1.5rem, 3vw, 2.25rem);
+    border: 1px solid var(--line);
+    border-radius: 1.25rem;
+    background: var(--panel);
+  }
+  .hako:hover { background: var(--hover); }
+  .hako:hover .go { text-decoration: underline; text-underline-offset: 0.2em; }
+  .mark :global(svg) { display: block; width: 100%; height: auto; filter: drop-shadow(0 14px 30px #24bcff33); }
+  .body { display: flex; flex-direction: column; gap: 0.55rem; max-width: 40rem; }
+  .body h3 { font-size: 2rem; }
+  .body h3 span { color: var(--muted); font-weight: 500; }
+  .body > p:not(.role):not(.meta) { text-wrap: pretty; }
+  .meta { display: flex; align-items: center; gap: 0.5rem; color: var(--muted); font-size: 0.95rem; }
+  .live { width: 0.4rem; height: 0.4rem; border-radius: 99px; background: var(--live); }
+  section header a { color: var(--link); font-weight: 600; }
+  section header a:hover { text-decoration: underline; text-underline-offset: 0.2em; }
+
+  /* Three desktop and fleet products on the first row, memory and orchestration on the second. */
+  .grid { display: grid; grid-template-columns: repeat(6, minmax(0, 1fr)); gap: 1rem; }
+  .grid li { grid-column: span 2; }
+  .grid li:nth-child(n + 4) { grid-column: span 3; }
+  .grid a { display: flex; flex-direction: column; gap: 0.45rem; height: 100%; padding: 1.4rem 1.5rem; border: 1px solid var(--line); border-radius: 1rem; }
+  .grid a:hover { background: var(--hover); }
+  .grid a:hover .go { text-decoration: underline; text-underline-offset: 0.2em; }
+  .grid p:not(.role) { color: var(--muted); text-wrap: pretty; }
+
+  @media (max-width: 900px) {
+    .grid { grid-template-columns: 1fr; }
+    .grid li, .grid li:nth-child(n + 4) { grid-column: auto; }
+  }
+  @media (max-width: 640px) {
+    .hako { grid-template-columns: 1fr; }
+    .mark { max-width: 7rem; }
+  }
+</style>

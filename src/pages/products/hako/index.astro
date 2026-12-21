@@ -1,9 +1,11 @@
 ---
 import { Code } from "astro:components";
-import Main from "../../layouts/Main.astro";
-import LayerScene from "../../components/hako/LayerScene.astro";
-import RunTimeline from "../../components/hako/RunTimeline.astro";
-import { hakoSvg } from "../../brand/hako.mjs";
+import Main from "../../../layouts/Main.astro";
+import LayerScene from "../../../components/hako/LayerScene.astro";
+import RunTimeline from "../../../components/hako/RunTimeline.astro";
+import Releases from "../../../components/hako/Releases.astro";
+import LatestVersion from "../../../components/hako/LatestVersion.astro";
+import { hakoSvg } from "../../../brand/hako.mjs";
 import {
   HAKO_DOCS,
   HAKO_GUIDE,
@@ -11,7 +13,7 @@ import {
   HAKO_POST,
   HAKO_REPO,
   HAKO_SKILL,
-} from "../../components/hako/links";
+} from "../../../components/hako/links";
 
 export const prerender = true;
 
@@ -192,7 +194,7 @@ const more = [
 <Main
   title="hako | Shell-less container images for Elixir and Linux programs"
   description="hako packages an Elixir release or any self-contained Linux program into a small, non-root container image with no shell, no package manager and no curl."
-  image={new URL("/hako/og.png", Astro.site ?? "https://upmaru.com").toString()}
+  image={new URL("/products/hako/og.png", Astro.site ?? "https://upmaru.com").toString()}
 >
   <div class="hako">
     <section class="intro">
@@ -211,7 +213,11 @@ const more = [
             <a href={HAKO_REPO} class="pill pill-quiet">View on GitHub</a>
           </div>
           <ul class="facts">
-            <li>v0.1.0 on Hex</li>
+            <li>
+              <LatestVersion server:defer>
+                <span slot="fallback">On Hex</span>
+              </LatestVersion>
+            </li>
             <li>x86_64 and aarch64 Linux</li>
             <li>Apache 2.0</li>
           </ul>
@@ -320,6 +326,16 @@ const more = [
           </div>
         ))}
       </div>
+    </section>
+
+    <section id="releases" class="shell releases" aria-labelledby="releases-heading">
+      <header>
+        <h2 id="releases-heading">Releases</h2>
+        <p class="lede">What changed in each version of hako, from the release notes on GitHub.</p>
+      </header>
+      <Releases server:defer>
+        <p slot="fallback" class="loading">Loading the release notes from GitHub.</p>
+      </Releases>
     </section>
 
     <section class="shell more" aria-labelledby="more-heading">
@@ -448,6 +464,9 @@ const more = [
   figure { overflow: hidden; border-radius: 1rem; background: var(--code); }
   figcaption { padding: 0.6rem 1.1rem; border-bottom: 1px solid #ffffff14; color: var(--code-muted); font-family: var(--font-mono); font-size: 0.8rem; }
   figure :global(pre) { margin: 0; padding: 1rem 1.1rem 1.2rem; overflow-x: auto; font-size: 0.875rem; line-height: 1.65; }
+
+  .releases { padding-block: clamp(4rem, 7vw, 6.5rem); border-top: 1px solid var(--line); }
+  .loading { min-height: 12rem; padding: 1.5rem 1.75rem; border: 1px solid var(--line); border-radius: 1rem; color: var(--muted); }
 
   .more { padding-block: clamp(4rem, 7vw, 6.5rem); border-top: 1px solid var(--line); }
   .more ul { display: grid; grid-template-columns: repeat(auto-fit, minmax(15rem, 1fr)); gap: 1rem; margin-top: 2rem; }

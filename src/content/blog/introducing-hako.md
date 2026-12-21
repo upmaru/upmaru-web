@@ -4,12 +4,12 @@ description: hako packages your app into a container image with no shell, no pac
 author: Zack Siri
 authorImage: /zack-profile.jpg
 icon: PackageIcon
-ogImage: /hako/og.png
+ogImage: /products/hako/og.png
 pubDate: 2026-12-21
 updatedDate: 2026-12-21
 ---
 
-<img src="/hako/mark.svg" alt="The hako mark: an open box with a glowing orb inside" width="160" height="160" />
+<img src="/products/hako/mark.svg" alt="The hako mark: an open box with a glowing orb inside" width="160" height="160" />
 
 Today we are releasing **hako**, an open source tool that packages your application into a container image with nothing in it but your application and what it needs to run. *Hako* (箱) is Japanese for box.
 
@@ -68,7 +68,7 @@ At Upmaru we build software that lets an organization run its own AI infrastruct
 
 ## Learn more
 
-- [The hako page](/hako) shows what goes in an image, how the build and the launcher work, and how to get started.
+- [The hako page](/products/hako) shows what goes in an image, how the build and the launcher work, and how to get started.
 - [The README on GitHub](https://github.com/upmaru/hako) has the full quick start and every option.
 - [The documentation on HexDocs](https://hexdocs.pm/hako) covers the Elixir release step.
 
