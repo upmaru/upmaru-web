@@ -1,7 +1,7 @@
 {
   "name": "upmaru-web",
   "type": "module",
-  "version": "0.8.0",
+  "version": "0.9.0",
   "scripts": {
     "dev": "astro dev",
     "start": "astro dev",
@@ -12,7 +12,8 @@
     "cf-typegen": "wrangler types",
     "astro": "astro",
     "design": "node scripts/sync-design.mjs",
-    "hako-mark": "node scripts/hako-mark.mjs"
+    "hako-mark": "node scripts/hako-mark.mjs",
+    "exos-mark": "node scripts/exos-mark.mjs"
   },
   "dependencies": {
     "@astrojs/react": "^4.4.2",

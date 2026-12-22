@@ -9,6 +9,7 @@ export default defineConfig({
   output: "server",
   redirects: {
     "/hako": "/products/hako",
+    "/exos": "/products/exos",
   },
   adapter: cloudflare({
     imageService: "compile",

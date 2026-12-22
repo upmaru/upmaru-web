@@ -8,6 +8,7 @@ import llmTestRunOgImage from "./og-templates/llm-test-run";
 import postOgImage from "./og-templates/post";
 import siteOgImage from "./og-templates/site";
 import hakoOgImage from "./og-templates/hako";
+import exosOgImage from "./og-templates/exos";
 
 const require = createRequire(import.meta.url);
 type ResvgConstructor = (typeof import("@resvg/resvg-js"))["Resvg"];
@@ -117,6 +118,11 @@ export async function generateOgImageForPost(post: CollectionEntry<"blog">) {
 
 export async function generateOgImageForHako() {
   const svg = await satori(hakoOgImage(), options);
+  return await svgBufferToPngBuffer(svg);
+}
+
+export async function generateOgImageForExos() {
+  const svg = await satori(exosOgImage(), options);
   return await svgBufferToPngBuffer(svg);
 }
 

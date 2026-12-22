@@ -1,0 +1,120 @@
+---
+// One request from an agent, from finding the operation to getting the result. Time runs left to right.
+const lanes = [
+  { y: 56, name: "Your agent", note: "any MCP client" },
+  { y: 122, name: "Gateway", note: "Macus or Omacus" },
+  { y: 202, name: "ExOS", note: "on the machine" },
+  { y: 282, name: "You", note: "decide what changes" },
+  { y: 352, name: "The machine", note: "files, packages, processes" },
+  { y: 430, name: "Record", note: "written by ExOS" },
+];
+const [agent, gateway, exos, you, machine, record] = lanes.map(({ y }) => y);
+// Requests go down and answers come back up, always through the gateway.
+const calls = [
+  { x: 250, label: "search", up: false },
+  { x: 362, label: "git.clone", up: true },
+  { x: 500, label: "execute", up: false },
+  { x: 626, label: "needs approval", up: true, ask: true },
+  { x: 790, label: "execute", up: false },
+  { x: 1010, label: "result", up: true },
+];
+const entries = [
+  { x: 600, label: "requested" },
+  { x: 712, label: "approved" },
+  { x: 838, label: "started" },
+  { x: 962, label: "succeeded" },
+];
+---
+
+<svg viewBox="0 0 1080 460" role="img" aria-labelledby="request-title request-desc">
+  <title id="request-title">What happens when an agent asks to clone a repository</title>
+  <desc id="request-desc">
+    The agent searches through the gateway and ExOS returns git.clone. The agent asks to run it. ExOS checks the request and answers that it needs approval. You review
+    the exact request and approve it once. The agent asks again, ExOS checks again, clones the
+    repository on the machine and returns the result. ExOS records the request, the approval, the
+    start and the outcome.
+  </desc>
+  <defs>
+    <marker id="request-arrow" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+      <path d="M0 0L10 5L0 10Z" class="head" />
+    </marker>
+    <marker id="request-arrow-ask" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+      <path d="M0 0L10 5L0 10Z" class="head-ask" />
+    </marker>
+  </defs>
+
+  {
+    lanes.map(({ y, name, note }) => (
+      <g>
+        <text x="0" y={y - 2} class="name">{name}</text>
+        <text x="0" y={y + 17} class="note">{note}</text>
+      </g>
+    ))
+  }
+
+  <path d={`M210 ${agent}H1070`} class="lane" />
+  <path d={`M210 ${record}H1070`} class="lane" />
+
+  {
+    calls.map(({ x, label, up, ask }) => (
+      <g class:list={{ ask }}>
+        <text x={x} y="38" class="event" text-anchor="middle">{label}</text>
+        <path
+          d={up ? `M${x} ${exos - 18}V${agent + 5}` : `M${x} ${agent + 5}V${exos - 18}`}
+          marker-end={`url(#request-arrow${ask ? "-ask" : ""})`}
+          class="arrow"
+        />
+      </g>
+    ))
+  }
+
+  <rect x="210" y={gateway - 14} width="860" height="28" rx="14" class="bar" />
+  <text x="386" y={gateway + 5} class="in">signs the agent in and signs each request</text>
+
+  <rect x="210" y={exos - 14} width="860" height="28" rx="14" class="core" />
+  <text x="306" y={exos + 5} class="in on" text-anchor="middle">find what is allowed</text>
+  <text x="500" y={exos + 5} class="in on" text-anchor="middle">check</text>
+  <text x="790" y={exos + 5} class="in on" text-anchor="middle">check again</text>
+  <text x="962" y={exos + 5} class="in on" text-anchor="middle">confirm</text>
+
+  <g class="ask">
+    <path d={`M600 ${exos + 14}V${you - 18}`} marker-end="url(#request-arrow-ask)" class="arrow" />
+    <path d={`M712 ${you - 14}V${exos + 18}`} marker-end="url(#request-arrow-ask)" class="arrow" />
+    <rect x="586" y={you - 14} width="140" height="28" rx="14" class="approve" />
+    <text x="656" y={you + 5} class="in" text-anchor="middle">Approve once</text>
+  </g>
+
+  <path d={`M838 ${exos + 14}V${machine - 18}`} marker-end="url(#request-arrow)" class="arrow" />
+  <path d={`M962 ${machine - 14}V${exos + 18}`} marker-end="url(#request-arrow)" class="arrow" />
+  <rect x="824" y={machine - 14} width="152" height="28" rx="14" class="work" />
+  <text x="900" y={machine + 5} class="in" text-anchor="middle">clones the repo</text>
+
+  {
+    entries.map(({ x, label }) => (
+      <g>
+        <circle cx={x} cy={record} r="5" class="entry" />
+        <text x={x} y={record + 24} class="event" text-anchor="middle">{label}</text>
+      </g>
+    ))
+  }
+</svg>
+
+<style>
+  svg { display: block; width: 100%; min-width: 58rem; overflow: visible; font-family: var(--font-sans); }
+  .name { fill: var(--ink); font-size: 16px; font-weight: 600; }
+  .note { fill: var(--muted); font-size: 13px; }
+  .in { fill: var(--ink); font-size: 13px; font-weight: 500; }
+  .on { fill: var(--on-action); }
+  .event { fill: var(--muted); font-family: var(--font-mono); font-size: 13px; }
+  .lane { stroke: var(--line); stroke-width: 2; stroke-dasharray: 4 6; }
+  .bar { fill: var(--raised); stroke: var(--control); }
+  .core { fill: var(--action); }
+  .approve { fill: var(--ask-tint); stroke: var(--ask); stroke-width: 1.5; }
+  .work { fill: var(--live-tint); stroke: var(--live); stroke-width: 1.5; }
+  .arrow { fill: none; stroke: var(--muted); stroke-width: 1.5; }
+  .head { fill: var(--muted); }
+  .head-ask { fill: var(--ask); }
+  .ask .arrow { stroke: var(--ask); }
+  .ask .event { fill: var(--ask); font-weight: 600; }
+  .entry { fill: var(--ink); }
+</style>

@@ -1,0 +1,176 @@
+---
+// What the owner of a machine sets rules for, with the Macus screens that show it.
+import Screen from "./Screen.astro";
+import { EXOS_PROPOSALS } from "./links";
+
+const icons = {
+  allow: '<path d="M20 6 9 17l-5-5"/>',
+  ask: '<path d="M18 11V6a2 2 0 0 0-4 0"/><path d="M14 10V4a2 2 0 0 0-4 0v2"/><path d="M10 10.5V6a2 2 0 0 0-4 0v8"/><path d="M18 8a2 2 0 1 1 4 0v6a8 8 0 0 1-8 8h-2c-2.8 0-4.5-.86-5.99-2.34l-3.6-3.6a2 2 0 0 1 2.83-2.82L7 15"/>',
+  never: '<circle cx="12" cy="12" r="10"/><path d="m15 9-6 6M9 9l6 6"/>',
+  resources: '<rect x="4" y="4" width="16" height="16" rx="2"/><rect x="9" y="9" width="6" height="6" rx="1"/><path d="M9 1v3M15 1v3M9 20v3M15 20v3M1 9h3M1 15h3M20 9h3M20 15h3"/>',
+  network: '<circle cx="12" cy="12" r="10"/><path d="M12 2a14.5 14.5 0 0 0 0 20 14.5 14.5 0 0 0 0-20M2 12h20"/>',
+  files: '<path d="M15 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V7Z"/><path d="M14 2v6h6M16 13H8M16 17H8"/>',
+  commands: '<path d="m4 17 6-6-6-6M12 19h8"/>',
+  folders: '<path d="M20 20a2 2 0 0 0 2-2V8a2 2 0 0 0-2-2h-8L10 3H4a2 2 0 0 0-2 2v13a2 2 0 0 0 2 2Z"/>',
+  images: '<path d="m21 8-9-5-9 5v8l9 5 9-5Z"/><path d="m3 8 9 5 9-5M12 13v8"/>',
+};
+
+const decisions = [
+  { icon: icons.allow, kind: "allow", title: "Allow", text: "The request goes ahead, and ExOS records it." },
+  { icon: icons.ask, kind: "ask", title: "Ask me", text: "The request waits until you approve it." },
+  { icon: icons.never, kind: "never", title: "Never", text: "ExOS refuses it. Anything without a rule is refused too." },
+];
+
+const controls = [
+  {
+    icon: icons.resources,
+    title: "Processors, memory and disk",
+    text: "Each container gets a set amount of each. You approve the exact figures, and if they change you’re asked again.",
+  },
+  {
+    icon: icons.network,
+    title: "Internet access",
+    text: "A new container can’t connect out. You allow the hosts it needs, such as github.com, and can remove one while the container runs.",
+  },
+  {
+    icon: icons.files,
+    title: "Files",
+    text: "Set each path to read, read and write, or no access. An agent can edit a project and still be refused its .env file, even from a script.",
+  },
+  {
+    icon: icons.commands,
+    title: "Commands",
+    text: "Choose which agents can run commands, as which user and for how long. You can ask to approve the risky ones.",
+  },
+  {
+    icon: icons.folders,
+    title: "Shared folders",
+    text: "A container sees none of your folders until one is shared with it. By default, write access waits for your approval.",
+  },
+  {
+    icon: icons.images,
+    title: "Images and settings",
+    text: "List the images and settings a container can use. Settings that weaken its isolation always need your approval.",
+  },
+];
+---
+
+<section id="what-you-control" class="shell control" aria-labelledby="control-heading">
+  <header>
+    <h2 id="control-heading">What you control</h2>
+    <p class="lede">
+      You decide how much of the machine an agent can use, where it can connect and which files
+      it can open. ExOS enforces your rules on the machine, so an agent can’t change its own
+      limits.
+    </p>
+  </header>
+
+  <dl class="decisions">
+    {decisions.map(({ icon, kind, title, text }) => (
+      <div>
+        <dt class={kind}><svg viewBox="0 0 24 24" aria-hidden="true" set:html={icon} />{title}</dt>
+        <dd>{text}</dd>
+      </div>
+    ))}
+  </dl>
+
+  <figure>
+    <div class="screen">
+      <Screen
+        name="approval"
+        size={[2720, 1800]}
+        phone={[1080, 1008]}
+        alt="Macus asks: Let Claude Code create web-preview? It would be a Debian container with 2 CPUs, 2 GiB of memory and 20 GiB of disk. It can’t see your files or reach the internet. The buttons are Deny and Approve once."
+      />
+    </div>
+    <figcaption>
+      Claude Code asks for a container. Before you approve, you see its processors, memory and
+      disk, and whether it can reach your files or the internet.
+    </figcaption>
+  </figure>
+
+  <ul class="controls">
+    {controls.map(({ icon, title, text }) => (
+      <li>
+        <svg viewBox="0 0 24 24" aria-hidden="true" set:html={icon} />
+        <h3>{title}</h3>
+        <p>{text}</p>
+      </li>
+    ))}
+  </ul>
+
+  <div class="pair">
+    <figure>
+      <div class="screen">
+        <Screen
+          name="permissions"
+          size={[760, 1360]}
+          alt="Permissions in Macus. Read folders you share: Allow. Write to folders you share: Ask me. Open .env files and keys: Never. Run commands: Allow, for Claude Code and pi only. Create instances: Ask me. Start, stop and restart: Ask me. Delete instances: Never."
+        />
+      </div>
+      <figcaption>You set each permission once, for every agent or only the ones you name.</figcaption>
+    </figure>
+    <figure>
+      <div class="screen">
+        <Screen
+          name="network"
+          size={[2120, 1640]}
+          phone={[1050, 1420]}
+          below={960}
+          alt="The network map in Macus. The web-build and postgres containers share a network called shop-net, marked No internet access. The dev-box and docs-site containers use the default network, which can connect out."
+        />
+      </div>
+      <figcaption>The map shows which containers can reach the internet. The two on shop-net can only reach each other.</figcaption>
+    </figure>
+  </div>
+
+  <p class="built">
+    These screens come from the Macus design and show sample data. ExOS already checks operations,
+    workspace files and programs. The rules for containers and their network are designed but not
+    built yet. You can <a href={EXOS_PROPOSALS}>read the proposals on GitHub</a>.
+  </p>
+</section>
+
+<style>
+  .control { padding-block: clamp(4rem, 7vw, 6.5rem); }
+  h2 { font-size: clamp(2.125rem, 4.2vw, 3.5rem); letter-spacing: -0.04em; line-height: 1.05; }
+  header { max-width: 46rem; margin-bottom: 2.25rem; }
+  .lede { margin-top: 1rem; }
+  svg { width: 1.5rem; height: 1.5rem; fill: none; stroke: currentColor; stroke-width: 1.75; stroke-linecap: round; stroke-linejoin: round; }
+
+  .decisions, .controls { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 2.25rem 2.5rem; }
+  .decisions { margin-bottom: 2.5rem; }
+  dt { display: flex; align-items: center; gap: 0.5rem; font-size: 1.2rem; font-weight: 600; letter-spacing: -0.02em; }
+  dt svg { flex: none; width: 1.3rem; height: 1.3rem; stroke-width: 2; }
+  .allow svg { color: var(--ok); }
+  .ask svg { color: var(--ask); }
+  .never svg { color: var(--danger); }
+  dd { margin-top: 0.3rem; color: var(--muted); text-wrap: pretty; }
+
+  .screen { overflow: hidden; border: 1px solid var(--line); border-radius: 1.25rem; }
+  figcaption, .built { color: var(--muted); text-wrap: pretty; }
+  figcaption { max-width: 46rem; margin-top: 0.9rem; }
+
+  .controls { margin-block: 3.5rem; }
+  .controls svg { color: var(--link); }
+  .controls h3 { margin-block: 0.6rem 0.4rem; font-size: 1.35rem; letter-spacing: -0.02em; }
+  .controls p { color: var(--muted); text-wrap: pretty; }
+
+  /* The columns follow the shapes of the two screens, so both come out the same height. */
+  .pair { display: grid; grid-template-columns: minmax(0, 760fr) minmax(0, 1758fr); gap: 1.5rem; }
+
+  .built { max-width: 46rem; margin-top: 2.5rem; padding-top: 1.25rem; border-top: 1px solid var(--line); }
+  .built a { color: var(--link); font-weight: 600; }
+  .built a:hover { text-decoration: underline; text-underline-offset: 0.2em; }
+
+  @media (max-width: 960px) {
+    .controls { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+    .pair { grid-template-columns: minmax(0, 760fr) minmax(0, 1006fr); }
+  }
+  @media (max-width: 640px) {
+    .decisions, .controls, .pair { grid-template-columns: minmax(0, 1fr); }
+    .decisions { gap: 1.25rem; }
+    .controls { gap: 1.75rem; margin-block: 2.5rem; }
+    .pair { gap: 2rem; }
+  }
+</style>
