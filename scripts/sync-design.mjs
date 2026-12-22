@@ -12,6 +12,8 @@ const FILES = {
   "web/tokens.css": "src/design/tokens.css",
   "src/orb.mjs": "src/design/orb.mjs",
   "web/favicons": "public",
+  "logo/macus-icon.svg": "public/products/exos/macus.svg",
+  "logo/omacus-icon.svg": "public/products/exos/omacus.svg",
 };
 
 const version = process.argv[2];
