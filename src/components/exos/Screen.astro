@@ -1,0 +1,25 @@
+---
+// A screen from the Macus design, in the page's theme. `phone` gives a tighter crop for windows up to `below` pixels wide.
+interface Props {
+  name: string;
+  alt: string;
+  size: [number, number];
+  phone?: [number, number];
+  below?: number;
+}
+const { name, alt, size, phone, below = 640 } = Astro.props;
+const src = (file: string) => `/products/exos/screens/${file}.webp`;
+---
+
+{["light", "dark"].map((theme) => (
+  <picture class={theme}>
+    {phone && <source media={`(max-width: ${below}px)`} srcset={src(`${name}-phone-${theme}`)} width={phone[0]} height={phone[1]} />}
+    <img src={src(`${name}-${theme}`)} alt={alt} width={size[0]} height={size[1]} loading="lazy" decoding="async" />
+  </picture>
+))}
+
+<style>
+  img { display: block; width: 100%; height: auto; }
+  :global([data-theme="dark"]) .light,
+  :global(html:not([data-theme="dark"])) .dark { display: none; }
+</style>
