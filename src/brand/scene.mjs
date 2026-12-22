@@ -4,23 +4,23 @@ import { RING } from "../design/orb.mjs";
 
 const C = 0.866;
 const S = 0.46;
-const n = (v) => +v.toFixed(1);
-const P = (x, y, z = 0) => [n((x - y) * C), n((x + y) * S - z)];
+export const n = (v) => +v.toFixed(1);
+export const P = (x, y, z = 0) => [n((x - y) * C), n((x + y) * S - z)];
 /** The ground point drawn at a given place on screen. */
-const ground = (a, b) => [(a / C + b / S) / 2, (b / S - a / C) / 2];
-const path = (points) => points.map((p) => p.join(" ")).join("L");
-const v = (name) => `var(--scene-${name})`;
+export const ground = (a, b) => [(a / C + b / S) / 2, (b / S - a / C) / 2];
+export const path = (points) => points.map((p) => p.join(" ")).join("L");
+export const v = (name) => `var(--scene-${name})`;
 const INK = "var(--ink)";
-const PLAIN = [v("top"), v("left"), v("right"), v("edge")];
-const CORE = [v("core-top"), v("core-left"), v("core-right"), v("core-edge")];
+export const PLAIN = [v("top"), v("left"), v("right"), v("edge")];
+export const CORE = [v("core-top"), v("core-left"), v("core-right"), v("core-edge")];
 
-const face = (points, fill, edge, width = 0.8) =>
+export const face = (points, fill, edge, width = 0.8) =>
   `<path d="M${path(points)}Z" fill="${fill}" stroke="${edge}" stroke-width="${width}" stroke-linejoin="round"/>`;
 
-const line = (points, color, width, extra = "") =>
+export const line = (points, color, width, extra = "") =>
   `<path d="M${path(points.map((p) => P(...p)))}" fill="none" stroke="${color}" stroke-width="${width}" stroke-linejoin="round" stroke-linecap="round"${extra}/>`;
 
-function box(x, y, hx, hy, h, z = 0, [top, left, right, edge] = PLAIN) {
+export function box(x, y, hx, hy, h, z = 0, [top, left, right, edge] = PLAIN) {
   const a = x - hx, b = x + hx, c = y - hy, d = y + hy;
   return (
     face([P(a, d, z), P(b, d, z), P(b, d, z + h), P(a, d, z + h)], left, edge) +
@@ -41,7 +41,7 @@ function rounded(x, y, h, r) {
 }
 
 /** A rounded platform. Each side face is shaded by the direction it points. */
-function tile(x, y, h, z = 0, height = 10) {
+export function tile(x, y, h, z = 0, height = 10) {
   const outline = rounded(x, y, h, 16);
   let sides = "";
   outline.forEach((p, i) => {
@@ -60,7 +60,7 @@ function tile(x, y, h, z = 0, height = 10) {
   );
 }
 
-function rack(x, y, h, w = 27, z = 10) {
+export function rack(x, y, h, w = 27, z = 10) {
   let s = box(x, y, w, w, h, z, CORE);
   let seams = "";
   let lights = "";
@@ -81,7 +81,7 @@ function mark(name, x, y, z, size, fill) {
 }
 
 /** A glass container with the mark of the agent that works inside it. */
-function container(x, y, h, height, name, z = 10) {
+export function container(x, y, h, height, name, z = 10) {
   const a = x - h, b = x + h, c = y - h, d = y + h;
   const top = z + height;
   const edge = `color-mix(in srgb, ${v("glass")} 80%, ${v("edge")})`;
@@ -103,7 +103,7 @@ const DESKTOPS = {
 };
 
 /** `show` is an agent's name or one of DESKTOPS. */
-function laptop(x, y, w, show, z = 10) {
+export function laptop(x, y, w, show, z = 10) {
   const d = w * 0.7, h = w * 1.3;
   const back = y - d * 0.62;
   const screen = [P(x - w + 5, back + 3, z + 10), P(x + w - 5, back + 3, z + 10), P(x + w - 5, back + 3, z + h), P(x - w + 5, back + 3, z + h)];
@@ -172,13 +172,23 @@ export function makeKit(id) {
   return { shadow, drum, ring, defs };
 }
 
+/** The grid on the floor of a ring with this inner radius. */
+export function floorGrid(inner) {
+  let grid = "";
+  for (let g = -300; g <= 300; g += 60) {
+    const e = Math.sqrt(inner * inner - g * g) - 4;
+    grid += `M${path([P(g, -e), P(g, e)])}M${path([P(-e, g), P(e, g)])}`;
+  }
+  return `<path d="${grid}" stroke="${v("grid")}"/>`;
+}
+
 export const AGENTS = ["claude", "codex", "pi"];
 
-const memoryStack = (kit, x, y) =>
+export const memoryStack = (kit, x, y) =>
   kit.shadow(x, y, 76) + tile(x, y, 76) +
   kit.drum(x - 28, y - 28, 25, 4) + kit.drum(x + 34, y - 30, 25, 3) + kit.drum(x - 30, y + 34, 25, 3) + kit.drum(x + 32, y + 32, 25, 2);
 
-function workflow(kit, x, y, middle = CORE) {
+export function workflow(kit, x, y, middle = CORE) {
   const nodes = [[-44, -44], [44, -44], [0, 0], [-44, 44], [44, 44]];
   const z = 62;
   const at = ([a, b], h) => [x + a, y + b, h];
@@ -204,13 +214,7 @@ export function hero(id) {
   s += AGENTS.map((name, i) =>
     `<g class="route" data-agent="${name}">${line(route(i), v("wire"), 3.5)}${line(route(i), "#fff", 1.6, ' stroke-dasharray="8 22" class="flow"')}</g>`,
   ).join("");
-  s += ring.back;
-  let grid = "";
-  for (let g = -300; g <= 300; g += 60) {
-    const e = Math.sqrt(inner * inner - g * g) - 4;
-    grid += `M${path([P(g, -e), P(g, e)])}M${path([P(-e, g), P(e, g)])}`;
-  }
-  s += `<path d="${grid}" stroke="${v("grid")}"/>`;
+  s += ring.back + floorGrid(inner);
   s += road([[0, inner - 10], [0, 80]]) + road([[-80, 0], [-at + 70, 0]]) + road([[0, -80], [0, -at + 70]]) + road([[80, 0], [at - 70, 0]]);
   s += road([[-at, -70], [-at, -at + 40], [-at + 40, -at], [-70, -at]].map(([x, y]) => [x * 0.93, y * 0.93]));
   s += memoryStack(kit, -at, 0) + workflow(kit, 0, -at);
@@ -229,9 +233,9 @@ export function hero(id) {
 }
 
 /** The one thing to follow through the story: a fix the team keeps. */
-const FIX = ["#a5f0ff", "#24bcff", "#1584d8", "#e0fbff"];
+export const FIX = ["#a5f0ff", "#24bcff", "#1584d8", "#e0fbff"];
 /** The ring's orchid, for the step that waits for a person. */
-const GATE = ["#f0a8ff", "#ce6cf0", "#a06de0", "#f8d4ff"];
+export const GATE = ["#f0a8ff", "#ce6cf0", "#a06de0", "#f8d4ff"];
 const fix = (x, y, z, size = 11) => box(x, y, size, size, size * 1.7, z, FIX);
 
 /**

@@ -3,7 +3,7 @@ title: Introducing hako
 description: hako packages your app into a container image with no shell, no package manager and no curl. Here is why we built it.
 author: Zack Siri
 authorImage: /zack-profile.jpg
-icon: PackageIcon
+scene: hako
 ogImage: /products/hako/og.png
 pubDate: 2026-12-22
 updatedDate: 2026-12-22

@@ -11,12 +11,12 @@ const path = (points) => "M" + points.map((p) => p.map((v) => +v.toFixed(1)).joi
 const stops = (list) => list.map(([o, color]) => `<stop offset="${o}" stop-color="${color}"/>`).join("");
 
 /** Gradients for a glowing orb: a bright core that falls off to blue at the edge. */
-const ORB = (id) =>
+export const ORB = (id) =>
   `<radialGradient id="${id}o" cx=".4" cy=".36" r=".66"><stop offset="0" stop-color="#ffffff"/><stop offset=".22" stop-color="#b8f7ff"/><stop offset=".55" stop-color="#35beff"/><stop offset="1" stop-color="#3a5fe0"/></radialGradient>` +
   `<radialGradient id="${id}h"><stop offset="0" stop-color="#5fe3ff" stop-opacity=".85"/><stop offset=".45" stop-color="#24bcff" stop-opacity=".35"/><stop offset="1" stop-color="#24bcff" stop-opacity="0"/></radialGradient>`;
 
 /** A glowing orb of radius r at (x, y), with its halo. */
-const orb = (id, x, y, r) =>
+export const orb = (id, x, y, r) =>
   `<circle cx="${x}" cy="${y}" r="${r * 1.9}" fill="url(#${id}h)"/>` +
   `<circle cx="${x}" cy="${y}" r="${r}" fill="url(#${id}o)"/>` +
   `<ellipse cx="${x - r * 0.3}" cy="${y - r * 0.42}" rx="${r * 0.34}" ry="${r * 0.2}" fill="#fff" opacity=".55"/>`;
