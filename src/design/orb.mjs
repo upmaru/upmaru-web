@@ -26,6 +26,28 @@ const halves = (id, r, w, cap = "butt") =>
   `<path d="M${114.5 - r} 114.5a${r} ${r} 0 0 1 ${2 * r} 0" stroke="url(#${id}a)" stroke-width="${w}" fill="none"/>` +
   `<path d="M${114.5 - r} 114.5a${r} ${r} 0 0 0 ${2 * r} 0" stroke="url(#${id}b)" stroke-width="${w}" fill="none" stroke-linecap="${cap}"/>`;
 
+// A grid of dots wrapped around a smaller ball inside the glass. Dots shrink toward its edge, and fade
+// there and behind the eyes. Each band is one path of round caps, which keeps the SVG small.
+const DOTS = { radius: 92, gap: 11, opacity: 0.36 };
+// [distance from the center up to, dot size, strength]
+const BANDS = [[0.3, 2.5, 0.5], [0.48, 2.4, 0.7], [0.68, 2.1, 1], [0.82, 1.7, 0.9], [0.91, 1.3, 0.55], [0.97, 0.9, 0.25]];
+const dots = (id) => {
+  const paths = BANDS.map(() => "");
+  const { radius, gap } = DOTS;
+  // Half steps keep a line of dots from running down the middle of the face.
+  for (let i = -11.5; i < 12; i++)
+    for (let j = -11.5; j < 12; j++) {
+      const angle = (Math.hypot(i, j) * gap) / radius;
+      const out = Math.sin(angle);
+      const band = angle < Math.PI / 2 ? BANDS.findIndex(([limit]) => out <= limit) : -1;
+      if (band < 0) continue;
+      const at = (n) => +(114.5 + (n * gap * out) / angle).toFixed(1);
+      paths[band] += `M${at(i)} ${at(j)}h.01`;
+    }
+  return `<g fill="none" stroke="url(#${id}d)" stroke-linecap="round" opacity="${DOTS.opacity}">` +
+    paths.map((d, i) => `<path d="${d}" stroke-width="${BANDS[i][1]}" opacity="${BANDS[i][2]}"/>`).join("") + "</g>";
+};
+
 /**
  * @typedef {object} OrbOptions
  * @property {"rest" | "awake" | "look" | "think" | "ask"} [pose] Awake unless set.
@@ -47,15 +69,19 @@ export function orbParts(id, { pose, flat = false, halo = 0.5, live = false } = 
   const defs =
     across(`${id}a`, RING.a) + across(`${id}b`, RING.b) + down(`${id}l`, RING.l) + down(`${id}r`, RING.r) +
     (flat ? "" :
-      blur(`${id}f6`, 6) + blur(`${id}f12`, 12) + blur(`${id}f18`, 18) +
+      blur(`${id}f6`, 6) + blur(`${id}f18`, 18) +
+      // The eye glow covers the whole ball, so it is not cut off when the eyes close.
+      `<filter id="${id}f12" filterUnits="userSpaceOnUse" x="-114.5" y="-114.5" width="229" height="229"><feGaussianBlur stdDeviation="12"/></filter>` +
       `<radialGradient id="${id}w" gradientUnits="userSpaceOnUse" cx="98" cy="74" r="150"><stop offset="0" stop-color="#2c3f78"/><stop offset=".42" stop-color="#121a38"/><stop offset="1" stop-color="#050812"/></radialGradient>` +
       `<linearGradient id="${id}h" x1="0" x2="0" y1="0" y2="1"><stop offset="0" stop-color="#fff" stop-opacity=".36"/><stop offset="1" stop-color="#fff" stop-opacity=".03"/></linearGradient>` +
+      `<linearGradient id="${id}d" gradientUnits="userSpaceOnUse" x1="80" x2="150" y1="22" y2="207"><stop offset="0" stop-color="#8fd8ff" stop-opacity=".5"/><stop offset=".5" stop-color="#a9b4ff"/><stop offset="1" stop-color="#f0a8ff"/></linearGradient>` +
       `<clipPath id="${id}c"><circle ${C} r="113"/></clipPath>`);
   const shell = flat
     ? `<circle ${C} r="114" fill="#0c1226"/>${halves(id, 106, 17, "round")}`
     : (halo ? `<g class="orb-halo" opacity="${halo}" filter="url(#${id}f18)">${halves(id, 106, 18)}</g>` : "") +
       `<g clip-path="url(#${id}c)"><circle ${C} r="114" fill="url(#${id}w)"/>` +
       `<g class="orb-light"><g filter="url(#${id}f18)" opacity=".95">${halves(id, 112, 46)}</g><g filter="url(#${id}f6)">${halves(id, 114, 12)}</g></g>` +
+      dots(id) +
       // A faint dome reflection makes the ball read as glass.
       `<path d="M22 100C22 50 63 12 114.5 12S207 50 207 100C190 76 154 66 114.5 66S39 76 22 100Z" fill="url(#${id}h)"/></g>`;
   const glow = flat ? "" : `<g opacity=".7" filter="url(#${id}f12)">${eyes()}</g>`;
