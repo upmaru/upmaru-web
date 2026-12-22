@@ -1,0 +1,61 @@
+---
+import AgentMarks from "../home/AgentMarks.astro";
+import { exosStack, STACK } from "../../brand/exos.mjs";
+
+// A request's way down to the machine, with a lead from each layer to its label. Labels come top first.
+const { items } = Astro.props as { items: { title: string; text: string }[] };
+const { defs, body } = exosStack("exos-stack-");
+const view = { top: -540, height: 660 };
+// A lead starts at the right corner of a layer's top face.
+const corners = [[156, 12], [120, 14], [97, 10], [129, 8]];
+const leads = STACK.map((z, i) => ({ x: corners[i][0], y: -z - corners[i][1] })).reverse();
+---
+
+<div class="layers">
+  <div class="picture">
+    <svg viewBox={`-215 ${view.top} 430 ${view.height}`} fill="none" aria-hidden="true">
+      <AgentMarks />
+      <defs set:html={defs} />
+      <g set:html={body} />
+      <g class="leads">
+        {leads.map(({ x, y }) => (
+          <>
+            <path d={`M${x} ${y}H215`} />
+            <circle cx={x} cy={y} r="3.5" />
+          </>
+        ))}
+      </g>
+    </svg>
+  </div>
+  <ol>
+    {items.map(({ title, text }, i) => (
+      <li style={`--at: ${(((leads[i].y - view.top) / view.height) * 100).toFixed(2)}%`}>
+        <h3>{title}</h3>
+        <p>{text}</p>
+      </li>
+    ))}
+  </ol>
+</div>
+
+<style>
+  .layers { display: grid; grid-template-columns: minmax(0, 32rem) minmax(0, 1fr); gap: clamp(1rem, 2vw, 1.5rem); }
+  svg { display: block; width: 100%; overflow: visible; }
+  .leads path { stroke: var(--control); }
+  .leads circle { fill: var(--ink); }
+  ol { position: relative; }
+  /* Each heading sits on the lead from its layer. */
+  li { position: absolute; top: var(--at); transform: translateY(-1rem); }
+  h3 { font-size: 1.35rem; line-height: 1.4; letter-spacing: -0.02em; }
+  li p { max-width: 30rem; margin-top: 0.25rem; color: var(--muted); text-wrap: pretty; }
+  @media (prefers-reduced-motion: no-preference) {
+    .picture :global(.flow) { animation: travel 1.6s linear infinite; }
+    @keyframes travel { to { stroke-dashoffset: -28; } }
+  }
+  @media (max-width: 1000px) {
+    .layers { grid-template-columns: minmax(0, 1fr); }
+    .picture { max-width: 26rem; }
+    .leads { display: none; }
+    ol { display: grid; gap: 1.5rem; }
+    li { position: static; transform: none; }
+  }
+</style>

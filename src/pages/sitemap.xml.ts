@@ -56,6 +56,7 @@ export const GET: APIRoute = async ({ site }) => {
     { path: "/" },
     { path: "/products" },
     { path: "/products/hako" },
+    { path: "/products/exos" },
     { path: "/blog", lastmod: blogPosts[0]?.lastmod },
     { path: "/llm-tests", lastmod: llmEntries[0]?.pubDate },
     { path: "/privacy" },

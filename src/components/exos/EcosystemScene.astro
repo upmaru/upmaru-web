@@ -1,0 +1,47 @@
+---
+import { exosEcosystem } from "../../brand/exos.mjs";
+
+const { defs, body } = exosEcosystem("exos-eco-");
+const view = { x: -530, y: -330, width: 1060, height: 640 };
+// Where each name sits, in the scene's own units.
+const names = [
+  { text: "Memovee", role: "Memory", x: -324, y: -132 },
+  { text: "Tama", role: "Orchestration", x: 324, y: -132 },
+  { text: "Macus", role: "Your Mac", x: -250, y: 108 },
+  { text: "Omacus", role: "Your Linux workstation", x: 0, y: 170 },
+  { text: "Opsmaru", role: "Your cloud", x: 250, y: 108 },
+];
+const at = (x: number, y: number) =>
+  `left: ${(((x - view.x) / view.width) * 100).toFixed(2)}%; top: ${(((y - view.y) / view.height) * 100).toFixed(2)}%`;
+---
+
+<div class="scene">
+  <svg
+    viewBox={`${view.x} ${view.y} ${view.width} ${view.height}`}
+    fill="none"
+    role="img"
+    aria-label="A ring marks what your organization owns. Inside it, Macus, Omacus and Opsmaru each stand on ExOS. Memovee and Tama connect to them from behind."
+  >
+    <defs set:html={defs} />
+    <g set:html={body} />
+  </svg>
+  {names.map(({ text, role, x, y }) => (
+    <p style={at(x, y)} aria-hidden="true"><strong>{text}</strong><span>{role}</span></p>
+  ))}
+</div>
+
+<style>
+  .scene { position: relative; max-width: 66rem; margin-inline: auto; }
+  svg { display: block; width: 100%; overflow: visible; }
+  p { position: absolute; transform: translateX(-50%); line-height: 1.25; text-align: center; white-space: nowrap; }
+  strong { display: block; font-weight: 600; }
+  span { color: var(--muted); font-size: 0.9rem; }
+  @media (prefers-reduced-motion: no-preference) {
+    .scene :global(.flow) { animation: travel 1.6s linear infinite; }
+    @keyframes travel { to { stroke-dashoffset: -28; } }
+  }
+  @media (max-width: 800px) {
+    p { font-size: clamp(0.7rem, 2.9vw, 0.95rem); }
+    span { display: none; }
+  }
+</style>
