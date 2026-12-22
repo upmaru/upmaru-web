@@ -108,4 +108,8 @@ const links = [
     nav { gap: 0.8rem; font-size: 0.95rem; }
     .pill { padding-inline: 1rem; }
   }
+  /* Phones have no room for the button. The homepage hero and the footer carry the same link. */
+  @media (max-width: 440px) {
+    nav .pill { display: none; }
+  }
 </style>
