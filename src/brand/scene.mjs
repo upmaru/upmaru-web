@@ -172,6 +172,16 @@ export function makeKit(id) {
   return { shadow, drum, ring, defs };
 }
 
+/** The grid on the floor of a ring with this inner radius. */
+export function floorGrid(inner) {
+  let grid = "";
+  for (let g = -300; g <= 300; g += 60) {
+    const e = Math.sqrt(inner * inner - g * g) - 4;
+    grid += `M${path([P(g, -e), P(g, e)])}M${path([P(-e, g), P(e, g)])}`;
+  }
+  return `<path d="${grid}" stroke="${v("grid")}"/>`;
+}
+
 export const AGENTS = ["claude", "codex", "pi"];
 
 export const memoryStack = (kit, x, y) =>
@@ -204,13 +214,7 @@ export function hero(id) {
   s += AGENTS.map((name, i) =>
     `<g class="route" data-agent="${name}">${line(route(i), v("wire"), 3.5)}${line(route(i), "#fff", 1.6, ' stroke-dasharray="8 22" class="flow"')}</g>`,
   ).join("");
-  s += ring.back;
-  let grid = "";
-  for (let g = -300; g <= 300; g += 60) {
-    const e = Math.sqrt(inner * inner - g * g) - 4;
-    grid += `M${path([P(g, -e), P(g, e)])}M${path([P(-e, g), P(e, g)])}`;
-  }
-  s += `<path d="${grid}" stroke="${v("grid")}"/>`;
+  s += ring.back + floorGrid(inner);
   s += road([[0, inner - 10], [0, 80]]) + road([[-80, 0], [-at + 70, 0]]) + road([[0, -80], [0, -at + 70]]) + road([[80, 0], [at - 70, 0]]);
   s += road([[-at, -70], [-at, -at + 40], [-at + 40, -at], [-70, -at]].map(([x, y]) => [x * 0.93, y * 0.93]));
   s += memoryStack(kit, -at, 0) + workflow(kit, 0, -at);
@@ -229,9 +233,9 @@ export function hero(id) {
 }
 
 /** The one thing to follow through the story: a fix the team keeps. */
-const FIX = ["#a5f0ff", "#24bcff", "#1584d8", "#e0fbff"];
+export const FIX = ["#a5f0ff", "#24bcff", "#1584d8", "#e0fbff"];
 /** The ring's orchid, for the step that waits for a person. */
-const GATE = ["#f0a8ff", "#ce6cf0", "#a06de0", "#f8d4ff"];
+export const GATE = ["#f0a8ff", "#ce6cf0", "#a06de0", "#f8d4ff"];
 const fix = (x, y, z, size = 11) => box(x, y, size, size, size * 1.7, z, FIX);
 
 /**

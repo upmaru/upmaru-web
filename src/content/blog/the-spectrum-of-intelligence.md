@@ -3,7 +3,7 @@ title: The Spectrum of Intelligence
 description: Intelligence spans a spectrum from open-ended discovery to deterministic execution. This post explores what different tasks require and why that distinction matters when building intelligent systems.
 author: Zack Siri
 authorImage: /zack-profile.jpg
-icon: ChartRadarIcon
+scene: spectrum
 pubDate: 2026-03-19
 updatedDate: 2026-03-19
 ---

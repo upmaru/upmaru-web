@@ -1,4 +1,5 @@
 import { defineCollection, z } from "astro:content";
+import { POST_SCENES } from "./brand/posts.mjs";
 
 const blog = defineCollection({
   schema: z.object({
@@ -7,10 +8,7 @@ const blog = defineCollection({
     author: z.string().default("Upmaru Team"),
     authorImage: z.string().optional(),
     coverImage: z.string().optional(),
-    icon: z
-      .string()
-      .regex(/^[A-Za-z0-9]+Icon$/)
-      .optional(),
+    scene: z.enum(POST_SCENES).default("pages"),
     ogImage: z.string().optional(),
     pubDate: z.coerce.date(),
     updatedDate: z.coerce.date().optional(),

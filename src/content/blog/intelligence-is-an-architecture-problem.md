@@ -3,7 +3,7 @@ title: Intelligence Is an Architecture Problem
 description: LLMs generate language. Production systems must satisfy constraints. This post explores why intelligence emerges from layered architecture, not prompts.
 author: Zack Siri
 authorImage: /zack-profile.jpg
-icon: Flowchart02Icon
+scene: architecture
 pubDate: 2026-02-16
 updatedDate: 2026-02-16
 ---
