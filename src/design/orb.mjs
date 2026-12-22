@@ -1,12 +1,15 @@
 // The Upmaru orb. One drawing feeds the logo files, the site and the app icons.
-// Geometry sits in a 229 unit box. A pose is [x, y, rotation, length] for each eye.
+// Geometry sits in a 229 unit box. A pose is [x, y, rotation, length, width] for each eye.
+// Open eyes are ovals that lean outward. Without a width the eye is a pill, which only the folded chevron uses.
 export const POSES = {
   rest: [[-21.5, -5, 45, 97], [21.5, -5, -45, 97]],
-  awake: [[-28, 0, 0, 68], [28, 0, 0, 68]],
-  look: [[-6, -12, 0, 64], [44, -11, 0, 54]],
-  think: [[-26, -20, 0, 37], [26, -20, 0, 37]],
-  ask: [[-28, -4, 0, 86], [28, -4, 0, 86]],
+  awake: [[-36, 0, -14, 62, 42], [36, 0, 14, 62, 42]],
+  look: [[-12, -12, -10, 62, 42], [47, -11, 12, 54, 33]],
+  think: [[-34, -20, 0, 40, 40], [34, -20, 0, 40, 40]],
+  ask: [[-39, -4, -12, 80, 52], [39, -4, 12, 80, 52]],
 };
+// The flat mark is awake with larger eyes set further apart, so they stay two shapes at 16px.
+export const MARK = [[-41, 0, -14, 72, 46], [41, 0, 14, 72, 46]];
 export const EYE = 36.8;
 export const RING = {
   a: [[0, "#4e84ff"], [0.54, "#24bcff"], [1, "#00f0ff"]],
@@ -25,7 +28,7 @@ const halves = (id, r, w, cap = "butt") =>
 
 /**
  * @typedef {object} OrbOptions
- * @property {"rest" | "awake" | "look" | "think" | "ask"} [pose]
+ * @property {"rest" | "awake" | "look" | "think" | "ask"} [pose] Awake unless set.
  * @property {boolean} [flat] The small mark, without glass.
  * @property {number} [halo] Glow strength around the ball, 0 to 1.
  * @property {boolean} [live] Adds class names for animating the eyes.
@@ -36,10 +39,10 @@ const halves = (id, r, w, cap = "butt") =>
  * @param {string} id
  * @param {OrbOptions} [options]
  */
-export function orbParts(id, { pose = "awake", flat = false, halo = 0.5, live = false } = {}) {
-  const [left, right] = POSES[pose];
-  const eye = ([x, y, rot, len], fill, side) =>
-    `<rect${live ? ` class="orb-eye orb-${side}"` : ""} x="${-EYE / 2}" y="${-len / 2}" width="${EYE}" height="${len}" rx="${EYE / 2}" fill="url(#${id}${fill})" transform="translate(${x} ${y}) rotate(${rot})"/>`;
+export function orbParts(id, { pose, flat = false, halo = 0.5, live = false } = {}) {
+  const [left, right] = pose ? POSES[pose] : flat ? MARK : POSES.awake;
+  const eye = ([x, y, rot, len, oval], fill, side, width = oval ?? EYE) =>
+    `<rect${live ? ` class="orb-eye orb-${side}"` : ""} x="${-width / 2}" y="${-len / 2}" width="${width}" height="${len}" rx="${width / 2}"${oval ? ` ry="${len / 2}"` : ""} fill="url(#${id}${fill})" transform="translate(${x} ${y}) rotate(${rot})"/>`;
   const eyes = () => eye(right, "r", "right") + eye(left, "l", "left");
   const defs =
     across(`${id}a`, RING.a) + across(`${id}b`, RING.b) + down(`${id}l`, RING.l) + down(`${id}r`, RING.r) +

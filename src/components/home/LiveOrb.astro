@@ -48,15 +48,15 @@ import { orbSvg } from "../../design/orb.mjs";
     live-orb .orb-right { animation: orb-right 7s ease-in-out infinite; }
     [data-paused] live-orb .orb-eye { animation-play-state: paused; }
   }
-  /* Awake, one blink, then the eyes fold into the chevron. */
+  /* Awake, one blink, then the ovals become pills and fold into the chevron. Matches awake and rest in orb.mjs. */
   @keyframes orb-left {
-    0%, 26%, 32%, 62%, 96%, 100% { transform: translate(-28px, 0) rotate(0deg); height: 68px; y: -34px; }
-    29% { transform: translate(-28px, 0) rotate(0deg); height: 36.8px; y: -18.4px; }
-    70%, 88% { transform: translate(-21.5px, -5px) rotate(45deg); height: 97px; y: -48.5px; }
+    0%, 26%, 32%, 62%, 96%, 100% { transform: translate(-36px, 0) rotate(-14deg); width: 42px; height: 62px; x: -21px; y: -31px; rx: 21px; ry: 31px; }
+    29% { transform: translate(-36px, 0) rotate(0deg); width: 42px; height: 12px; x: -21px; y: -6px; rx: 21px; ry: 6px; }
+    70%, 88% { transform: translate(-21.5px, -5px) rotate(45deg); width: 36.8px; height: 97px; x: -18.4px; y: -48.5px; rx: 18.4px; ry: 18.4px; }
   }
   @keyframes orb-right {
-    0%, 26%, 32%, 62%, 96%, 100% { transform: translate(28px, 0) rotate(0deg); height: 68px; y: -34px; }
-    29% { transform: translate(28px, 0) rotate(0deg); height: 36.8px; y: -18.4px; }
-    70%, 88% { transform: translate(21.5px, -5px) rotate(-45deg); height: 97px; y: -48.5px; }
+    0%, 26%, 32%, 62%, 96%, 100% { transform: translate(36px, 0) rotate(14deg); width: 42px; height: 62px; x: -21px; y: -31px; rx: 21px; ry: 31px; }
+    29% { transform: translate(36px, 0) rotate(0deg); width: 42px; height: 12px; x: -21px; y: -6px; rx: 21px; ry: 6px; }
+    70%, 88% { transform: translate(21.5px, -5px) rotate(-45deg); width: 36.8px; height: 97px; x: -18.4px; y: -48.5px; rx: 18.4px; ry: 18.4px; }
   }
 </style>
