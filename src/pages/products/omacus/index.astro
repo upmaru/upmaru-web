@@ -1,0 +1,141 @@
+---
+import Main from "../../../layouts/Main.astro";
+import AppPage from "../../../components/apps/AppPage.astro";
+import {
+  DESKTOP_REPO,
+  OMACUS_DESIGN,
+  OMACUS_PROPOSAL,
+  OMACUS_REPO,
+  OMACUS_TASKS,
+} from "../../../components/apps/links";
+
+export const prerender = true;
+
+const page = {
+  name: "Omacus",
+  status: "in design",
+  icon: "/products/exos/omacus.svg",
+  heading: "Let agents work on your Linux workstation, within your limits.",
+  lede: "Omacus will connect your coding agents to ExOS on Omarchy. ExOS and Incus run directly on your workstation, without a virtual machine, and you choose what each agent can reach.",
+  actions: [
+    { href: "#how-it-works", label: "See how it will work" },
+    { href: OMACUS_REPO, label: "Follow it on GitHub" },
+  ],
+  facts: ["Omarchy on x86-64 first", "Works without an Opsmaru account", "Designed in public on GitHub"],
+  scene: {
+    os: "omarchy" as const,
+    label: "Inside a ring that marks your workstation, a laptop connects through a gateway to ExOS and the four containers around it. There is no virtual machine around them.",
+    names: ["Workstation", "Gateway", "Containers"] as [string, string, string],
+    heading: "How Omacus will work",
+    lede: "You already run Linux, so Omacus doesn’t need a virtual machine. It adds a small service that connects your agents to ExOS on the same computer.",
+    caption: "will connect through one gateway. Containers run directly on your workstation.",
+  },
+  steps: {
+    heading: "From setup to the first request",
+    items: [
+      {
+        title: "Review the plan",
+        text: "Omacus checks your workstation without changing it. Then it shows the packages, accounts and services it would add, and waits for your approval.",
+      },
+      {
+        title: "Pair an agent",
+        text: "Each agent pairs with a code that works once and expires. It gets access of its own, which you can remove without affecting the others.",
+      },
+      {
+        title: "Check each request",
+        text: "The agent searches for an operation and asks to run it. Omacus signs the request, and ExOS checks it against your permissions.",
+      },
+      {
+        title: "Keep the result",
+        text: "ExOS records what ran. If the connection drops, Omacus looks up that record instead of running the request again.",
+      },
+    ],
+  },
+  uses: {
+    heading: "What it’s for",
+    lede: "These are the jobs we’re designing Omacus around. None of them works yet, and the first version covers only the start.",
+    items: [
+      {
+        title: "Choose what an agent can see",
+        text: "Share one project folder with a container. An agent can work on that code there, without seeing the rest of your home folder.",
+      },
+      {
+        title: "Close the window and keep going",
+        text: "Omacus runs as a background service. Close the desktop app and your agents stay connected. Everything you need to manage them is in the command line too.",
+      },
+      {
+        title: "Give each agent its own limits",
+        text: "Let one agent read a project and another change it. Remove one agent’s access and its next request fails, even if it had already found the operation.",
+      },
+      {
+        title: "Keep the Incus setup you have",
+        text: "Omacus is planned to work beside your existing projects, networks and storage. Uninstalling it removes its own services and leaves your data in place.",
+      },
+    ],
+  },
+  limits: {
+    heading: "What to know before you use it",
+    lede: "Running directly on Linux is simpler and shares files easily. It also has limits, and we’d rather you know them now.",
+    items: [
+      {
+        title: "Containers share your kernel",
+        text: "That suits code you trust. Work that needs a kernel of its own needs a virtual machine, which won’t be in the first version.",
+      },
+      {
+        title: "ExOS records its own requests",
+        text: "It can show what an agent did through ExOS. It can’t show commands you or another program ran outside it.",
+      },
+      {
+        title: "If ExOS stops, requests stop",
+        text: "Omacus won’t find another way to run a request when ExOS is down. It refuses it and tells you why.",
+      },
+      {
+        title: "Agents don’t control Incus",
+        text: "Neither the app nor the gateway gets full control of Incus. An agent can’t switch to another computer or act as you.",
+      },
+    ],
+  },
+  today: {
+    heading: "Where Omacus is today",
+    lede: "Omacus is a design. There’s nothing to install yet. We’re starting with one small request that proves the setup is safe, before any project folder is shared.",
+    done: {
+      heading: "Planned for the first version",
+      items: [
+        "Check a workstation and show a setup plan",
+        "Pair an agent and remove its access",
+        "Run one read-only request through ExOS",
+        "Keep running after a restart or a closed window",
+        "Undo a failed setup, roll back and uninstall",
+      ],
+    },
+    next: {
+      heading: "Planned after that",
+      items: [
+        "Share project folders",
+        "Create containers and run commands in them",
+        "Set up Incus for you",
+        "Run work in a virtual machine or on another computer",
+      ],
+    },
+  },
+  more: [
+    { href: OMACUS_PROPOSAL, title: "The proposal", text: "What the first version includes and what it leaves out." },
+    { href: OMACUS_DESIGN, title: "The design", text: "How setup, pairing and the gateway fit together." },
+    { href: OMACUS_TASKS, title: "The task list", text: "Every step, and what has to pass before it counts as done." },
+    { href: DESKTOP_REPO, title: "The desktop app", text: "The app Omacus and Macus share." },
+    { href: "/products/macus", title: "On a Mac? See Macus", text: "It works from source today, using a virtual machine." },
+  ],
+};
+---
+
+<Main
+  title="Omacus | Agents on your Linux workstation, within your limits"
+  description={page.lede}
+  image={new URL("/products/omacus/og.png", Astro.site ?? "https://upmaru.com").toString()}
+>
+  <AppPage {...page}>
+    <p slot="limits" class="note">
+      You’ll set the rules in ExOS. <a href="/products/exos#what-you-control">See what you’ll be able to control</a>.
+    </p>
+  </AppPage>
+</Main>

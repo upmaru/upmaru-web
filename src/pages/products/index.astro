@@ -8,18 +8,18 @@ import { HAKO_REPO } from "../../components/hako/links";
 
 export const prerender = true;
 
-// Apart from ExOS, each product is described on the home page until it has a page of its own.
+// Opsmaru, Memovee and Tama are described on the home page until they have pages of their own.
 const building = [
   {
     name: "Macus",
     role: "Desktop · macOS",
-    href: "/#Macus",
+    href: "/products/macus",
     text: "A Mac app that starts a Linux virtual machine with ExOS and Incus, so an agent gets a container to work in while you keep using macOS.",
   },
   {
     name: "Omacus",
     role: "Desktop · Omarchy",
-    href: "/#Omacus",
+    href: "/products/omacus",
     text: "For developers who already work in Linux. ExOS and Incus run directly on your workstation, and you choose which project files an agent can use.",
   },
   {
@@ -83,7 +83,7 @@ const building = [
     <section aria-labelledby="building-heading">
       <header>
         <h2 id="building-heading">What we are building</h2>
-        <p>These are in development. Apart from ExOS, each one is described on the home page for now.</p>
+        <p>These are in development or in design. Opsmaru, Memovee and Tama are described on the home page for now.</p>
       </header>
       <a href="/products/exos" class="feature">
         <div class="mark" set:html={exosSvg("products-exos-")} />

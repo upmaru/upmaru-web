@@ -135,3 +135,35 @@ export function exosEcosystem(id) {
     ring.front;
   return { defs: kit.defs + ring.defs + SIDE(id), body };
 }
+
+/**
+ * One computer inside the ring. Agents, Docker and Incus leave the desktop in lanes of their own, pass one gateway
+ * and reach the containers around ExOS. On a Mac a virtual machine encloses them. On Linux they stand on the computer itself.
+ * @param {string} id
+ * @param {"macos" | "omarchy"} os
+ */
+export function exosMachine(id, os) {
+  const kit = makeKit(id);
+  const ring = kit.ring(350, 316, 18);
+  // Everything stands a little in front of the middle, which leaves room for the names behind it.
+  const y0 = 14, desk = -182, gate = -30, yard = 152, half = 104;
+  const lanes = [[y0 - 34, "var(--agents)"], [y0, "var(--docker)"], [y0 + 34, "var(--incus)"]]
+    .map(([y, color]) =>
+      line([[desk + 44, y], [yard - half, y]], v("road"), 8) + line([[desk + 44, y], [yard - half, y]], "var(--scene-floor)", 4.5) +
+      line([[desk + 44, y], [yard - half, y]], color, 2.6, ' stroke-dasharray="5 9" class="flow"'))
+    .join("");
+  const [ox, oy] = P(yard, y0, 22);
+  const corner = (x, y, name) => container(yard + x, y0 + y, 25, 46, name, 10);
+  const body =
+    ring.back + kit.shadow(desk, y0, 60) + lanes + laptop(desk, y0, 56, os, 0) +
+    box(gate, y0 - 58, 8, 7, 56, 0, CORE) +
+    kit.shadow(yard, y0, half) + tile(yard, y0, half, 0, 10) +
+    corner(-62, -62, "claude") + corner(62, -62, "codex") +
+    disc(id, yard, y0, 42, 10, 12) + orb(id, ox, n(oy - 11), 15) +
+    corner(-62, 62, "pi") + corner(62, 62, "") +
+    (os === "macos" ? container(yard, y0, half - 5, 88, "", 10) : "") +
+    box(gate, y0 + 58, 8, 7, 56, 0, CORE) + box(gate, y0, 8, 65, 10, 56, CORE) +
+    line([[gate + 8, y0 - 52, 61], [gate + 8, y0 + 52, 61]], v("led"), 2.8) +
+    ring.front;
+  return { defs: kit.defs + ring.defs + ORB(id) + SIDE(id), body };
+}

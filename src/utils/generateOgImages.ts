@@ -9,6 +9,7 @@ import postOgImage from "./og-templates/post";
 import siteOgImage from "./og-templates/site";
 import hakoOgImage from "./og-templates/hako";
 import exosOgImage from "./og-templates/exos";
+import appOgImage, { type AppOgImage } from "./og-templates/app";
 
 const require = createRequire(import.meta.url);
 type ResvgConstructor = (typeof import("@resvg/resvg-js"))["Resvg"];
@@ -123,6 +124,13 @@ export async function generateOgImageForHako() {
 
 export async function generateOgImageForExos() {
   const svg = await satori(exosOgImage(), options);
+  return await svgBufferToPngBuffer(svg);
+}
+
+export async function generateOgImageForApp(app: AppOgImage) {
+  const icon = await loadPublicAssetAsDataUri(app.icon);
+  if (!icon) throw new Error(`No icon at public${app.icon}`);
+  const svg = await satori(appOgImage({ ...app, icon }), options);
   return await svgBufferToPngBuffer(svg);
 }
 

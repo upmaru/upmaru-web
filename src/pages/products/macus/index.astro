@@ -1,0 +1,189 @@
+---
+import Main from "../../../layouts/Main.astro";
+import AppPage from "../../../components/apps/AppPage.astro";
+import Screen from "../../../components/exos/Screen.astro";
+import {
+  DESKTOP_REPO,
+  MACUS_ARCHITECTURE,
+  MACUS_DOCKER,
+  MACUS_INSTALL,
+  MACUS_MCP,
+  MACUS_PROPOSALS,
+  MACUS_REPO,
+} from "../../../components/apps/links";
+
+export const prerender = true;
+
+const page = {
+  name: "Macus",
+  status: "in development",
+  icon: "/products/exos/macus.svg",
+  heading: "Give your agents a Linux machine on your Mac.",
+  lede: "Macus starts a Linux virtual machine on your Mac, with ExOS and Incus inside. Your agents install packages, run tests and start services in containers there, while you keep using macOS.",
+  actions: [
+    { href: "#how-it-works", label: "See how it works" },
+    { href: MACUS_REPO, label: "View the source" },
+  ],
+  facts: ["Apple silicon, macOS 15 or later", "Works without an Opsmaru account", "Open source under the MIT license"],
+  scene: {
+    os: "macos" as const,
+    label: "Inside a ring that marks your Mac, a laptop connects through a gateway to a glass box, the Linux virtual machine. ExOS sits in the middle of it with four containers around it.",
+    names: ["Your Mac", "Gateway", "Linux virtual machine"] as [string, string, string],
+    heading: "How Macus works",
+    lede: "One command starts everything. Macus uses the virtualization built into macOS, so you don’t need another virtual machine app.",
+    caption: "connect through one gateway on your Mac. Containers run inside the virtual machine.",
+  },
+  steps: {
+    heading: "From install to a working container",
+    items: [
+      {
+        title: "Start Macus",
+        text: "It downloads a Linux system built for Macus, checks it and starts it. Your containers and their data stay on their own disk between restarts.",
+        code: "macus start",
+      },
+      {
+        title: "Connect your tools",
+        text: "Macus adds itself to your Incus client, and to Docker if you ask. It leaves your other connections alone.",
+        code: "macus docker setup",
+      },
+      {
+        title: "Give an agent access",
+        text: "Create a token with only the permissions the agent needs. Any MCP client that can send the token can connect.",
+        code: "macus server token issue",
+      },
+      {
+        title: "Let it work",
+        text: "The agent gets two tools. It searches for an operation, then runs it in a container instead of on your Mac.",
+        code: "search, execute",
+      },
+    ],
+  },
+  uses: {
+    heading: "What you can use it for",
+    lede: "Some of this works today when you build Macus from source. The rest is designed and still to be built.",
+    items: [
+      {
+        title: "Run an agent’s work away from your Mac",
+        text: "Give an agent a Debian container where it can install dependencies and run tests. If it breaks something, delete the container. Your Mac’s own packages and settings aren’t touched.",
+        command: "incus launch images:debian/13 macus:dev",
+      },
+      {
+        title: "Keep using Docker",
+        text: "Run containers, build images and start Compose projects with the Docker commands you know. They run in the Macus virtual machine, so you don’t need a second one.",
+        command: "docker --context macus compose up",
+      },
+      {
+        title: "Use a database from your Mac apps",
+        text: "Publish a port from a container and open it at 127.0.0.1 on your Mac. You turn this on once, and Macus tells you if a port is already taken.",
+        command: "macus docker setup --forward-ports",
+      },
+      {
+        title: "Try a change and go back",
+        text: "Take a snapshot of a container before a risky step, then restore it if the result is wrong. An agent can take snapshots too, if its token allows it.",
+        command: "incus snapshot create macus:dev before-upgrade",
+      },
+      {
+        title: "Hand a task to another agent",
+        text: "Your main agent will be able to ask for a second one, such as pi, Codex or Claude Code, in a container of its own. You approve its model, its budget and the folder it can use on one screen.",
+        planned: true,
+      },
+      {
+        title: "Use a model that runs on your Mac",
+        text: "Agents in containers will be able to use a model from Ollama or LM Studio, or your own provider account. Your keys stay out of the containers, and you set how much each agent can spend.",
+        planned: true,
+      },
+    ],
+  },
+  limits: {
+    heading: "What you control",
+    lede: "Agents reach the virtual machine only through the gateway, and the gateway asks who they are every time.",
+    items: [
+      {
+        title: "What an agent can do",
+        text: "A token can allow looking, changing, running commands or deleting, each on its own. An agent can’t see operations its token doesn’t allow.",
+      },
+      {
+        title: "How long it can do it",
+        text: "Set a date when a token expires, or revoke it at any time. Requests already running with it end within five seconds.",
+      },
+      {
+        title: "Which folders to share",
+        text: "A Docker container can mount a Mac folder only if you’ve shared it with Macus. You can share a folder as read-only.",
+      },
+      {
+        title: "Who can connect",
+        text: "The gateway listens only on your Mac unless you change that. Macus keeps a log of requests and who sent them.",
+      },
+    ],
+  },
+  today: {
+    heading: "Where Macus is today",
+    lede: "Macus has no packaged release yet. You can build it from source and run it from the command line.",
+    done: {
+      heading: "Working from source",
+      items: [
+        "Start the virtual machine with one command",
+        "Manage containers and virtual machines with Incus",
+        "Run Docker containers, builds and Compose projects",
+        "Connect agents over MCP with limited tokens",
+        "Upgrade the Linux system and roll it back",
+      ],
+    },
+    next: {
+      heading: "What we’re building next",
+      items: [
+        "A desktop app for setup, containers and approvals",
+        "Send every request through ExOS, with approvals and a record",
+        "Open a container by name, such as web.macus.internal",
+        "Give an agent a container, a model and a budget",
+        "Install from Homebrew or a disk image",
+      ],
+    },
+  },
+  more: [
+    { href: MACUS_INSTALL, title: "Build it from source", text: "What you need, and how to test it without touching an existing setup." },
+    { href: MACUS_MCP, title: "Connect an agent", text: "The MCP endpoint, tokens and the operations they allow." },
+    { href: MACUS_DOCKER, title: "Docker on Macus", text: "Where containers run, shared folders and published ports." },
+    { href: MACUS_ARCHITECTURE, title: "Architecture", text: "The parts of Macus and what each one is trusted with." },
+    { href: "/products/omacus", title: "On Linux? See Omacus", text: "The same idea for Omarchy, without a virtual machine." },
+  ],
+};
+---
+
+<Main
+  title="Macus | A Linux machine for your agents, on your Mac"
+  description={page.lede}
+  image={new URL("/products/macus/og.png", Astro.site ?? "https://upmaru.com").toString()}
+>
+  <AppPage {...page}>
+    <p slot="limits" class="note">
+      Today these limits come from Macus itself. ExOS will add finer rules and approvals for each
+      request, and <a href="/products/exos#what-you-control">the ExOS page shows how those will work</a>.
+    </p>
+    <div slot="today">
+      <p class="note">
+        Docker support is still going through tests on real hardware, and a large upload can stop
+        partway. Check the result if one fails. Every planned feature has
+        a <a href={MACUS_PROPOSALS}>proposal on GitHub</a>.
+      </p>
+      <figure>
+        <Screen
+          name="approval"
+          size={[2720, 1800]}
+          phone={[1080, 1008]}
+          alt="The Macus app asks: Let Claude Code create web-preview? It would be a Debian container with 2 CPUs, 2 GiB of memory and 20 GiB of disk. It can’t see your files or reach the internet. The buttons are Deny and Approve once."
+        />
+      </figure>
+      <p class="note caption">
+        The design for the Macus app, with sample data. It shares
+        its <a href={DESKTOP_REPO}>source on GitHub</a> with Omacus. Early builds can show whether
+        Macus is running, but can’t approve requests yet.
+      </p>
+    </div>
+  </AppPage>
+</Main>
+
+<style>
+  figure { overflow: hidden; margin-top: 2.5rem; border: 1px solid var(--line); border-radius: 1.25rem; }
+  .caption { margin-top: 1rem; }
+</style>

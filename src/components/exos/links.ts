@@ -1,6 +1,6 @@
-// ExOS reaches people through Macus and Omacus. Point these at their own pages once those exist.
-export const MACUS_PAGE = "/#Macus";
-export const OMACUS_PAGE = "/#Omacus";
+// ExOS reaches people through Macus and Omacus.
+export const MACUS_PAGE = "/products/macus";
+export const OMACUS_PAGE = "/products/omacus";
 export const OPSMARU_PAGE = "/#Opsmaru";
 export const MEMORY_PAGE = "/#memory-and-orchestration";
 
