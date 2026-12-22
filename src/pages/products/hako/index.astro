@@ -87,7 +87,7 @@ const elixir = [
     lang: "elixir",
     file: "mix.exs",
     code: `defp deps do
-  [{:hako, "~> 0.1", runtime: false}]
+  [{:hako, "~> 0.2", runtime: false}]
 end
 
 defp releases do
@@ -108,7 +108,7 @@ end`,
     text: "Pin a hako release in your flake and pass it your Mix release. Build the release with Nix's Erlang so it links against the same glibc.",
     lang: "nix",
     file: "flake.nix",
-    code: `inputs.hako.url = "https://github.com/upmaru/hako/archive/refs/tags/v0.1.0.tar.gz";
+    code: `inputs.hako.url = "https://github.com/upmaru/hako/archive/refs/tags/v0.2.0.tar.gz";
 
 packages.image = hako.lib.\${system}.mkImage {
   name = "ghcr.io/your-org/my-app";
@@ -173,13 +173,8 @@ const linux = [
 ];
 
 const guides = [
-  { tabs: "elixir", label: "Elixir and Phoenix", steps: elixir, note: "" },
-  {
-    tabs: "linux",
-    label: "Any Linux program",
-    steps: linux,
-    note: "The exec runtime for programs other than Mix releases is in the next hako release.",
-  },
+  { tabs: "elixir", label: "Elixir and Phoenix", steps: elixir },
+  { tabs: "linux", label: "Any Linux program", steps: linux },
 ];
 
 const more = [
@@ -305,9 +300,8 @@ const more = [
             </button>
           ))}
         </div>
-        {guides.map(({ tabs, steps, note }, i) => (
+        {guides.map(({ tabs, steps }, i) => (
           <div role="tabpanel" id={`panel-${tabs}`} aria-labelledby={`tab-${tabs}`} hidden={i !== 0} data-hako-panel>
-            {note && <p class="note">{note}</p>}
             <ol class="guide">
               {steps.map(({ title, text, lang, file, code }, n) => (
                 <li>
@@ -455,7 +449,6 @@ const more = [
   .switch button { min-height: 2.75rem; padding: 0.5rem 1.25rem; border-radius: 99px; color: var(--muted); font-weight: 600; cursor: pointer; }
   .switch button:hover { color: var(--ink); }
   .switch button[aria-selected="true"] { background: var(--raised); color: var(--ink); box-shadow: var(--shadow-raised); }
-  .note { width: fit-content; margin-top: 1.5rem; padding: 0.5rem 1rem; border-radius: 0.75rem; background: var(--warn-tint); color: var(--warn); font-weight: 500; }
   .guide { display: grid; gap: 2.5rem; margin-top: 2rem; }
   .guide > li { display: grid; grid-template-columns: minmax(0, 22rem) minmax(0, 1fr); gap: clamp(1.5rem, 4vw, 3.5rem); align-items: start; }
   .say { display: grid; justify-items: start; gap: 0.6rem; }
