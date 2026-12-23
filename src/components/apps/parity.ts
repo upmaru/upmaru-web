@@ -1,6 +1,6 @@
 // Macus and Omacus do the same jobs. Only where the work runs is different, so both pages
 // take their use cases and cheat sheet from here.
-import type { Group } from "./CheatSheet.astro";
+import type { Agent, Group, Item } from "./CheatSheet.astro";
 import type { UseIconName } from "./UseIcon.astro";
 import { INCUS_INSTALL, INCUS_WITH_DOCKER, MACUS_DOCKER_SETUP, MACUS_MCP } from "./links";
 
@@ -77,6 +77,88 @@ const starterPrompt = (app: App) => {
 Start by checking that dev is running. Tell me what’s installed in it, then ask me what to work on.`;
 };
 
+const AGENTS = [
+  { id: "claude", name: "Claude Code", mark: "mark-claude" },
+  { id: "codex", name: "Codex", mark: "mark-codex" },
+  { id: "pi", name: "pi", mark: "mark-pi" },
+  { id: "opencode", name: "OpenCode", mark: "mark-opencode" },
+  { id: "other", name: "Other agent" },
+];
+
+const MCP_URL = "https://127.0.0.1:8443/mcp";
+const CERTIFICATE = '"$HOME/.tama/incus-mac/server/gateway.crt"';
+const tokenFile = (id: string) => `"$HOME/macus-${id}.token"`;
+const readToken = (id: string) => `MACUS_TOKEN="$(cat ${tokenFile(id)})"`;
+
+// Macus accepts only the 2026-07-28 version of MCP. Each of these was checked against an endpoint that does the same.
+const setup: Record<string, { note: string; items: Item[] }> = {
+  claude: {
+    note: "You need Claude Code 2.1.323 or later.",
+    items: [
+      { label: "Add Macus to Claude Code", command: `claude mcp add --scope user --transport http macus ${MCP_URL} --header "Authorization: Bearer $(cat ${tokenFile("claude")})"` },
+      { label: "Start Claude Code so it trusts the Macus certificate", command: `NODE_EXTRA_CA_CERTS=${CERTIFICATE} claude` },
+    ],
+  },
+  codex: {
+    note: "Codex turns off the version of MCP that Macus uses, because its support is still in development. The second command turns it on.",
+    items: [
+      { label: "Turn on the newer version of MCP", command: "codex features enable mcp_2026_07_28" },
+      { label: "Add Macus to Codex", command: `codex mcp add macus --url ${MCP_URL} --bearer-token-env-var MACUS_TOKEN` },
+      { label: "Start Codex with the token and the Macus certificate", command: `${readToken("codex")} CODEX_CA_CERTIFICATE=${CERTIFICATE} codex` },
+    ],
+  },
+  pi: {
+    note: "We checked these steps with pi 1.10.0.",
+    items: [
+      { label: "Add Macus to pi", command: `pi mcp add macus --url ${MCP_URL} --bearer-token-env-var MACUS_TOKEN` },
+      { label: "Start pi with the token and the Macus certificate", command: `${readToken("pi")} NODE_EXTRA_CA_CERTS=${CERTIFICATE} pi` },
+    ],
+  },
+  opencode: {
+    note: "We checked these steps with OpenCode 2.6.7. Version 2.1.3 is too old to connect.",
+    items: [
+      { label: "Add Macus to OpenCode", command: `opencode mcp add macus --global --url ${MCP_URL} --header 'Authorization=Bearer {env:MACUS_TOKEN}'` },
+      { label: "Start OpenCode with the token and the Macus certificate", command: `${readToken("opencode")} NODE_EXTRA_CA_CERTS=${CERTIFICATE} opencode --standalone` },
+    ],
+  },
+  other: {
+    note: "Your agent needs to support the 2026-07-28 version of MCP over HTTP. Some don’t yet: Gemini CLI 0.74.1 couldn’t connect when we checked.",
+    items: [
+      { label: "Use this address", command: MCP_URL },
+      { label: "Send the token in this header", command: "Authorization: Bearer TOKEN" },
+      { label: "Trust this certificate", command: "$HOME/.tama/incus-mac/server/gateway.crt" },
+      { label: "If your agent runs on Node.js, add this before its command", command: `NODE_EXTRA_CA_CERTS=${CERTIFICATE}` },
+    ],
+  },
+};
+
+const macusAgents: Agent[] = AGENTS.map((agent) => {
+  const id = agent.id === "other" ? "agent" : agent.id;
+  return {
+    ...agent,
+    note: setup[agent.id].note,
+    items: [
+      {
+        label: "Create a token that lasts a week and can’t delete containers",
+        command: `macus server token issue --principal ${id} --scope incus.read --scope incus.write --scope incus.exec --expires-in 7d --output ${tokenFile(id)}`,
+      },
+      ...setup[agent.id].items,
+    ],
+  };
+});
+
+const omacusAgents: Agent[] = AGENTS.map((agent) => {
+  const name = agent.id === "other" ? "your agent" : agent.name;
+  return {
+    ...agent,
+    items: [
+      { label: `Create a pairing code for ${name} and choose what it can do` },
+      { label: `Add Omacus to ${name}` },
+      { label: `Start ${name} and check that it’s connected` },
+    ],
+  };
+});
+
 export function cheatSheet(app: App): Group[] {
   const mac = app === "Macus";
   const remote = mac ? "macus:" : "";
@@ -97,42 +179,24 @@ export function cheatSheet(app: App): Group[] {
       ],
     },
     {
-      title: "Connect Claude Code",
+      title: "Connect your agent",
       planned: !mac,
       text: mac
-        ? "Macus uses the 2026-07-28 version of MCP, so you need Claude Code 2.1.323 or later. Other MCP clients can use the same address, token and certificate."
-        : "Agents will connect over MCP and get the same two tools as on Macus, search and execute. Each one pairs with a code that works once.",
+        ? "Choose your agent. Each one gets a token of its own, so you can take one agent’s access away without affecting the others."
+        : "Any agent that supports MCP will be able to connect. Each one pairs with a code that works once, and gets the same two tools as on Macus: search and execute.",
       link: mac ? { href: MACUS_MCP, label: "Read the MCP guide" } : undefined,
-      items: mac
-        ? [
-            {
-              label: "Create a token that lasts a week and can’t delete containers",
-              command: 'macus server token issue --principal claude --scope incus.read --scope incus.write --scope incus.exec --expires-in 7d --output "$HOME/macus-claude.token"',
-            },
-            {
-              label: "Add Macus to Claude Code",
-              command: 'claude mcp add --transport http macus https://127.0.0.1:8443/mcp --header "Authorization: Bearer $(cat "$HOME/macus-claude.token")"',
-            },
-            {
-              label: "Start Claude Code so it trusts the Macus certificate",
-              command: 'NODE_EXTRA_CA_CERTS="$HOME/.tama/incus-mac/server/gateway.crt" claude',
-            },
-            { label: "Find the token’s ID", command: "macus server token list" },
-            { label: "Take the access away, with the ID from that list", command: "macus server token revoke ID" },
-          ]
-        : [
-            { label: "Create a pairing code and choose what the agent can do" },
-            { label: "Add Omacus to Claude Code" },
-            { label: "See which agents have access" },
-            { label: "Take an agent’s access away" },
-          ],
+      agents: mac ? macusAgents : omacusAgents,
+      items: [
+        own("See which agents have access", "macus server token list"),
+        own(mac ? "Take one agent’s access away, with the ID from that list" : "Take one agent’s access away", "macus server token revoke ID"),
+      ],
     },
     {
       title: "Get your agent started",
       planned: !mac,
       text: mac
-        ? "Create a container, then paste the starter prompt into a new chat. You can also save it in your project’s CLAUDE.md or AGENTS.md. The prompt guides the agent, and its token decides what it can do."
-        : "You’ll paste this starter prompt into a new chat, or save it in your project’s CLAUDE.md or AGENTS.md. The prompts need Omacus. The first command works today.",
+        ? "Create a container, then paste the starter prompt into a new chat. It works with any agent. You can also save it in your project’s AGENTS.md, or CLAUDE.md for Claude Code. The prompt guides the agent, and its token decides what it can do."
+        : "You’ll paste this starter prompt into a new chat with any agent, or save it in your project’s AGENTS.md, or CLAUDE.md for Claude Code. The prompts need Omacus. The first command works today.",
       items: [
         { label: "Create a container for it to work in", command: `incus launch images:debian/13 ${remote}dev` },
         { label: "Starter prompt", ask: starterPrompt(app) },
