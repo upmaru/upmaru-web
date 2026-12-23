@@ -3,8 +3,8 @@ title: "Cache gateway trust"
 description: "Every native request and every stream recheck asks Macus.Proxy.Host whether the client certificate is still trusted. Today each answer reads the gateway…"
 product: "macus"
 source: "openspec/changes/cache-gateway-trust/proposal.md"
-revision: "c6b65ab2132875f64c90e703514b131c3e8486ba"
-date: "2026-12-23"
+revision: "cfde3dd11a15e0306c7e35386d15a57697e9c69b"
+date: "2026-12-24"
 tasks: 8
 done: 8
 ---

@@ -3,8 +3,8 @@ title: "Runtime API"
 description: "The bundled macus client calls the public runtime API over the Macus server's pinned HTTPS endpoint for runtime, doctor, setup readiness and every…"
 product: "macus"
 source: "docs/api.md"
-revision: "c6b65ab2132875f64c90e703514b131c3e8486ba"
-date: "2026-12-23"
+revision: "cfde3dd11a15e0306c7e35386d15a57697e9c69b"
+date: "2026-12-24"
 ---
 
 The bundled `macus` client calls the [public runtime API](#public-runtime-api) over the Macus server's pinned HTTPS endpoint for `runtime`, `doctor`, setup readiness and every lifecycle, progress and health request of `macus start`, reads the control socket only to identify an already-serving daemon while `macus start` activates the services, and registers the standard Incus CLI with the server's HTTPS endpoint. See [the CLI reference](/docs/macus/cli). It does not add daemon routes or implement workload operations. Behind the server, the Swift daemon serves two owner-only Unix sockets in its state directory, default `~/.tama/incus-mac`. `runtime.sock` controls the outer VM ([private runtime API](#private-runtime-api)). `incus.sock` carries unmodified Incus HTTP, WebSockets, exec, events and streaming operations. They are the server's backend, not a client interface. Possession of either socket grants privileged control of the Linux appliance, so keep them owner-only. The daemon opens no TCP listener and no SSH is used. The server opens the HTTPS gateway on loopback by default and may also open opt-in native Docker port mirrors on loopback.

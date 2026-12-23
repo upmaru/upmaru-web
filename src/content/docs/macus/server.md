@@ -3,8 +3,8 @@ title: "Server, trust and tokens"
 description: "The Macus server (server/) is the one HTTPS gateway in front of the private Swift runtime. It serves native Incus at / and /1.0, the runtime API and the…"
 product: "macus"
 source: "docs/server.md"
-revision: "c6b65ab2132875f64c90e703514b131c3e8486ba"
-date: "2026-12-23"
+revision: "cfde3dd11a15e0306c7e35386d15a57697e9c69b"
+date: "2026-12-24"
 ---
 
 The Macus server (`server/`) is the one HTTPS gateway in front of the private

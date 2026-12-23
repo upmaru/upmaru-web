@@ -3,8 +3,8 @@ title: "Add gateway access log"
 description: "The Macus server keeps no record of the native Incus requests it relays. STATE/logs/server.out.log holds whatever the release prints, with no caller, no…"
 product: "macus"
 source: "openspec/changes/add-gateway-access-log/proposal.md"
-revision: "c6b65ab2132875f64c90e703514b131c3e8486ba"
-date: "2026-12-23"
+revision: "cfde3dd11a15e0306c7e35386d15a57697e9c69b"
+date: "2026-12-24"
 tasks: 15
 done: 15
 ---

@@ -3,8 +3,8 @@ title: "Add network map"
 description: "Macus.app needs a Network page that shows how the Mac, the exOS appliance, its bridges and the instances connect, and which of them serve websites the…"
 product: "macus"
 source: "openspec/changes/add-network-map/proposal.md"
-revision: "c6b65ab2132875f64c90e703514b131c3e8486ba"
-date: "2026-12-23"
+revision: "cfde3dd11a15e0306c7e35386d15a57697e9c69b"
+date: "2026-12-24"
 tasks: 8
 done: 0
 ---

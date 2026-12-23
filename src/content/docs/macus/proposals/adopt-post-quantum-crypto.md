@@ -3,8 +3,8 @@ title: "Adopt post quantum crypto"
 description: "Macus already signs ExOS requests with ML-DSA-65 and can negotiate hybrid TLS using Teals. The remaining work is to qualify both transports, bundle a…"
 product: "macus"
 source: "openspec/changes/adopt-post-quantum-crypto/proposal.md"
-revision: "c6b65ab2132875f64c90e703514b131c3e8486ba"
-date: "2026-12-23"
+revision: "cfde3dd11a15e0306c7e35386d15a57697e9c69b"
+date: "2026-12-24"
 tasks: 8
 done: 0
 ---

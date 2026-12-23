@@ -30,7 +30,10 @@ export const PRODUCTS = [
       },
       {
         title: "How it works",
-        docs: [{ from: "docs/architecture.md", slug: "architecture", title: "Architecture" }],
+        docs: [
+          { from: "docs/architecture.md", slug: "architecture", title: "Architecture" },
+          { from: "docs/cli-internals.md", slug: "cli-internals", title: "How the command works" },
+        ],
       },
     ],
   },
