@@ -1,66 +1,9 @@
 // Macus and Omacus do the same jobs. Only where the work runs is different, so both pages
-// take their use cases and cheat sheet from here.
+// take their cheat sheet from here.
 import type { Agent, Group, Item } from "./CheatSheet.astro";
-import type { UseIconName } from "./UseIcon.astro";
 import { INCUS_INSTALL, INCUS_WITH_DOCKER, MACUS_DOCKER_SETUP, MACUS_MCP } from "./links";
 
 type App = "Macus" | "Omacus";
-type Use = { icon: UseIconName; title: string; text: string; command?: string; planned?: boolean };
-
-export function useCases(app: App): Use[] {
-  const mac = app === "Macus";
-  const computer = mac ? "Mac" : "workstation";
-  return [
-    {
-      icon: "box",
-      title: "Keep an agent’s work in a container",
-      text: `Give an agent a Debian container where it can install dependencies and run tests. If it breaks something, delete the container. Your ${computer}’s own packages and settings aren’t touched.`,
-      command: `incus launch images:debian/13 ${mac ? "macus:" : ""}dev`,
-    },
-    {
-      icon: "container",
-      title: "Keep using Docker",
-      text: `Run containers, build images and start Compose projects with the Docker commands you know. ${mac ? "They run in the Macus virtual machine, so you don’t need a second one." : "They run on your workstation, so you don’t need a virtual machine."}`,
-      command: mac ? "docker --context macus compose up" : "docker compose up",
-    },
-    {
-      icon: "database",
-      title: `Use a database from your ${mac ? "Mac" : "desktop"} apps`,
-      text: `Publish a port from a container and open it at 127.0.0.1 on your ${computer}. ${mac ? "You turn this on once, and Macus tells you if a port is already taken." : "There’s nothing to turn on, because the container runs on the same computer."}`,
-      command: mac
-        ? "macus docker setup --forward-ports"
-        : "docker run -d -e POSTGRES_PASSWORD=example -p 127.0.0.1:55432:5432 postgres:17",
-    },
-    {
-      icon: "undo-2",
-      title: "Try a change and go back",
-      text: "Take a snapshot of a container before a risky step, then restore it if the result is wrong. An agent can take snapshots too, if you allow it.",
-      command: `incus snapshot create ${mac ? "macus:" : ""}dev before-upgrade`,
-    },
-    {
-      icon: "sliders-horizontal",
-      title: "Give each agent its own limits",
-      text: "Let one agent look at your containers and another change them. Remove one agent’s access and its next request fails, while the others keep working.",
-    },
-    {
-      icon: "eye",
-      title: "Choose what an agent can see",
-      text: `Containers can’t see the files on your ${computer} until you share a folder. Share one project, and make it read-only if nothing in it should change.`,
-    },
-    {
-      icon: "bot",
-      title: "Hand a task to another agent",
-      text: "Your main agent will be able to ask for a second one, such as pi, Codex or Claude Code, in a container of its own. You approve its model, its budget and the folder it can use on one screen.",
-      planned: true,
-    },
-    {
-      icon: "cpu",
-      title: `Use a model that runs on your ${computer}`,
-      text: "Agents in containers will be able to use a model from Ollama or LM Studio, or your own provider account. Your keys stay out of the containers, and you set how much each agent can spend.",
-      planned: true,
-    },
-  ].map((use) => (mac ? use : { ...use, planned: true })) as Use[];
-}
 
 const starterPrompt = (app: App) => {
   const computer = app === "Macus" ? "Mac" : "workstation";
@@ -100,7 +43,7 @@ const setup: Record<string, { note: string; items: Item[] }> = {
     ],
   },
   codex: {
-    note: "Codex turns off the version of MCP that Macus uses, because its support is still in development. The second command turns it on.",
+    note: "You need Codex 0.147.0 or later. The second command turns on the version of MCP that Macus uses, which Codex still has in development.",
     items: [
       { label: "Turn on the newer version of MCP", command: "codex features enable mcp_2026_07_28" },
       { label: "Add Macus to Codex", command: `codex mcp add macus --url ${MCP_URL} --bearer-token-env-var MACUS_TOKEN` },
@@ -108,21 +51,21 @@ const setup: Record<string, { note: string; items: Item[] }> = {
     ],
   },
   pi: {
-    note: "We checked these steps with pi 1.10.0.",
+    note: "You need pi 1.8.0 or later.",
     items: [
       { label: "Add Macus to pi", command: `pi mcp add macus --url ${MCP_URL} --bearer-token-env-var MACUS_TOKEN` },
       { label: "Start pi with the token and the Macus certificate", command: `${readToken("pi")} NODE_EXTRA_CA_CERTS=${CERTIFICATE} pi` },
     ],
   },
   opencode: {
-    note: "We checked these steps with OpenCode 2.6.7. Version 2.1.3 is too old to connect.",
+    note: "You need OpenCode 2.4.0 or later.",
     items: [
       { label: "Add Macus to OpenCode", command: `opencode mcp add macus --global --url ${MCP_URL} --header 'Authorization=Bearer {env:MACUS_TOKEN}'` },
       { label: "Start OpenCode with the token and the Macus certificate", command: `${readToken("opencode")} NODE_EXTRA_CA_CERTS=${CERTIFICATE} opencode --standalone` },
     ],
   },
   other: {
-    note: "Your agent needs to support the 2026-07-28 version of MCP over HTTP. Some don’t yet: Gemini CLI 0.74.1 couldn’t connect when we checked.",
+    note: "Your agent needs to support the 2026-07-28 version of MCP over HTTP.",
     items: [
       { label: "Use this address", command: MCP_URL },
       { label: "Send the token in this header", command: "Authorization: Bearer TOKEN" },
