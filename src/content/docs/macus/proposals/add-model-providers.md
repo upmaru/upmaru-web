@@ -3,8 +3,8 @@ title: "Add model providers"
 description: "Agents that run inside an instance need models. Their programs (pi, Codex, Claude Code) expect a provider URL and a key, and a key placed in an instance…"
 product: "macus"
 source: "openspec/changes/add-model-providers/proposal.md"
-revision: "c6b65ab2132875f64c90e703514b131c3e8486ba"
-date: "2026-12-23"
+revision: "cfde3dd11a15e0306c7e35386d15a57697e9c69b"
+date: "2026-12-24"
 tasks: 8
 done: 0
 ---

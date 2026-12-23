@@ -1,17 +1,31 @@
 ---
 title: "Setup on Linux"
-description: "Omacus SHALL inspect the target without mutation, identify an existing isolated Incus installation and ExOS router, and require owner approval of exact…"
+description: "Omacus SHALL package a verified Linux client for each of x86-64 and ARM64 separately from its headless CLI and service and SHALL keep shell integration…"
 product: "omacus"
 source: "openspec/changes/add-native-linux-gateway/specs/native-setup/spec.md"
-revision: "8c2b41aa58cad6b3d4348698dca40537169fe6e2a41b41dfa990656490d8891e"
-date: "2026-12-15"
+revision: "1a850fa1c0a5a006e379bdede774c958958888d2c82860d3b93b1a5b9fdcdffa"
+date: "2026-12-24"
 ---
 
 ## ADDED Requirements
 
+### Requirement: Independent desktop delivery
+
+Omacus SHALL package a verified Linux client for each of x86-64 and ARM64 separately from its headless CLI and service and SHALL keep shell integration optional. The package manager SHALL own upgrades.
+
+#### Scenario: Incompatible desktop input
+
+- **WHEN** the desktop archive fails its pinned digest, target, resource or protocol checks
+- **THEN** packaging fails without replacing the last compatible package pair
+
+#### Scenario: Desktop removal
+
+- **WHEN** the owner removes only the desktop and shell components
+- **THEN** the service, pairing state, receipt history and CLI remain usable without a graphical session
+
 ### Requirement: Review before setup
 
-Omacus SHALL inspect the target without mutation, identify an existing isolated Incus installation and ExOS router, and require owner approval of exact setup changes on a supported x86-64 Omarchy host.
+Omacus SHALL inspect the target without mutation, identify an existing isolated Incus installation and ExOS router, and require owner approval of exact setup changes on a supported x86-64 or ARM64 Omarchy host.
 
 #### Scenario: Suitable host
 
@@ -27,6 +41,20 @@ Omacus SHALL inspect the target without mutation, identify an existing isolated 
 
 - **WHEN** the target or affected resources change before apply
 - **THEN** setup stops and requires a refreshed plan
+
+### Requirement: Supported architectures
+
+Every Omacus release SHALL include x86-64 and ARM64 builds of the service and CLI from the same source revision, and an optional desktop package for each, with the same capabilities. Setup SHALL install only the build that matches the host.
+
+#### Scenario: Either architecture
+
+- **WHEN** the owner sets up Omacus on a supported x86-64 or ARM64 host
+- **THEN** setup installs the matching build and offers the same pairing, permissions and recovery
+
+#### Scenario: Wrong or unsupported architecture
+
+- **WHEN** the build does not match the host or the host has another architecture
+- **THEN** setup reports the mismatch without changing the host
 
 ### Requirement: Least privilege installation
 
@@ -44,7 +72,7 @@ Only a trusted installer SHALL apply an approved plan. The gateway SHALL run unp
 
 ### Requirement: Recoverable lifecycle
 
-Setup, upgrades and removal SHALL preserve unrelated projects, pools, bridges, workspaces, credentials and journal history. Removal SHALL revoke installation trust and limit cleanup to owned service resources. Data deletion SHALL require separate consent.
+Setup, upgrades and removal SHALL preserve unrelated projects, pools, bridges, workspaces, credentials and journal history. Service removal SHALL revoke installation trust and limit cleanup to owned service resources. Data deletion SHALL require separate consent.
 
 #### Scenario: Upgrade fails
 

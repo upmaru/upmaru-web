@@ -3,8 +3,8 @@ title: "Readable CLI output"
 description: "Macus output exposes internal field/stage names, dense nested values and raw booleans. Interactive startup writes its final summary before clearing the…"
 product: "macus"
 source: "openspec/changes/readable-cli-output/proposal.md"
-revision: "c6b65ab2132875f64c90e703514b131c3e8486ba"
-date: "2026-12-23"
+revision: "cfde3dd11a15e0306c7e35386d15a57697e9c69b"
+date: "2026-12-24"
 tasks: 17
 done: 17
 ---

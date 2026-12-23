@@ -3,8 +3,8 @@ title: "Drop route version prefix"
 description: "The owner decided that no Macus endpoint carries a version prefix: each endpoint's namespace is the name of its context. The public gateway already serves…"
 product: "macus"
 source: "openspec/changes/drop-route-version-prefix/proposal.md"
-revision: "c6b65ab2132875f64c90e703514b131c3e8486ba"
-date: "2026-12-23"
+revision: "cfde3dd11a15e0306c7e35386d15a57697e9c69b"
+date: "2026-12-24"
 tasks: 7
 done: 7
 ---

@@ -1,5 +1,5 @@
 export const MACUS_REPO = "https://github.com/upmaru/macus";
-export const MACUS_INSTALL = "/docs/macus/overview#test-a-fresh-installation";
+export const MACUS_INSTALL = "/docs/macus/overview#what-you-need";
 export const MACUS_ARCHITECTURE = "/docs/macus/architecture";
 export const MACUS_DOCKER = "/docs/macus/docker";
 export const MACUS_DOCKER_SETUP = "/docs/macus/cli#docker-client-setup";

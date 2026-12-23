@@ -3,8 +3,8 @@ title: "Adopt ExOS appliance"
 description: "Zack decided (2026-12-05) to move the appliance guest from Alpine Linux to exOS, the NixOS-based operating environment, in two channels: lts (Linux 6.18…"
 product: "macus"
 source: "openspec/changes/adopt-exos-appliance/proposal.md"
-revision: "c6b65ab2132875f64c90e703514b131c3e8486ba"
-date: "2026-12-23"
+revision: "cfde3dd11a15e0306c7e35386d15a57697e9c69b"
+date: "2026-12-24"
 tasks: 9
 done: 7
 ---

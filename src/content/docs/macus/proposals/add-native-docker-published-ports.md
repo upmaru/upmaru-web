@@ -3,8 +3,8 @@ title: "Add native Docker published ports"
 description: "A standalone Docker create with a supported TCP publication currently falls back to nested dockerd. Macus can keep the workload native by translating the…"
 product: "macus"
 source: "openspec/changes/add-native-docker-published-ports/proposal.md"
-revision: "c6b65ab2132875f64c90e703514b131c3e8486ba"
-date: "2026-12-23"
+revision: "cfde3dd11a15e0306c7e35386d15a57697e9c69b"
+date: "2026-12-24"
 tasks: 7
 done: 6
 ---

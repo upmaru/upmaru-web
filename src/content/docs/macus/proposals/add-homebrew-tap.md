@@ -3,8 +3,8 @@ title: "Add Homebrew tap"
 description: "The current isolated source installer cannot prove the experience of a user installing Macus through Homebrew. A tap with prebuilt bottles will let…"
 product: "macus"
 source: "openspec/changes/add-homebrew-tap/proposal.md"
-revision: "c6b65ab2132875f64c90e703514b131c3e8486ba"
-date: "2026-12-23"
+revision: "cfde3dd11a15e0306c7e35386d15a57697e9c69b"
+date: "2026-12-24"
 tasks: 22
 done: 18
 ---
@@ -13,11 +13,11 @@ done: 18
 
 The current isolated source installer cannot prove the experience of a user installing Macus through Homebrew. A tap with prebuilt bottles will let testers exercise installation, first startup, upgrades and removal without a host Swift, Elixir or Erlang toolchain, while keeping development distribution distinct from a production release.
 
-**Reconciliation 2026-11-20** (add-elixir-server task 9.6): the package this change delivers is no longer Swift-only. Since add-elixir-server tasks 9.2–9.5 and 9.7, the formula and candidate carry the Swift `macus` executable **and** the paired bundled-ERTS Macus server release at `libexec/macus`, assembled from the same commit, and installation is passive with `macus start` activating two per-user jobs. The payload contract and provenance are owned by [add-elixir-server design §7](https://github.com/upmaru/macus/blob/c6b65ab2132875f64c90e703514b131c3e8486ba/openspec/changes/add-elixir-server/design.md); this change owns the Homebrew delivery surface around it. Its tap-publication, installed-package hardware acceptance and integration-review tasks remain open.
+**Reconciliation 2026-11-20** (add-elixir-server task 9.6): the package this change delivers is no longer Swift-only. Since add-elixir-server tasks 9.2–9.5 and 9.7, the formula and candidate carry the Swift `macus` executable **and** the paired bundled-ERTS Macus server release at `libexec/macus`, assembled from the same commit, and installation is passive with `macus start` activating two per-user jobs. The payload contract and provenance are owned by [add-elixir-server design §7](https://github.com/upmaru/macus/blob/cfde3dd11a15e0306c7e35386d15a57697e9c69b/openspec/changes/add-elixir-server/design.md); this change owns the Homebrew delivery surface around it. Its tap-publication, installed-package hardware acceptance and integration-review tasks remain open.
 
 ## What Changes
 
-- Add a Macus formula and reproducible ARM64 bottle workflow, with macOS 15+ restrictions, actual checksums and source-commit provenance. The bottle carries both components: the Swift executable and the paired bundled-ERTS server release (pinned shared dependency, SHA-256-pinned opsmaru_incus cassette) as a checksummed resource. Bottle installation needs no host Swift, Elixir or Erlang toolchain; contributors can still build from source with Swift 6.4 only.
+- Add a Macus formula and reproducible ARM64 bottle workflow, with macOS 26+ restrictions, actual checksums and source-commit provenance. The bottle carries both components: the Swift executable and the paired bundled-ERTS server release (pinned shared dependency, SHA-256-pinned opsmaru_incus cassette) as a checksummed resource. Bottle installation needs no host Swift, Elixir or Erlang toolchain; contributors can still build from source with Swift 6.4 only.
 - Provide a local Git tap rehearsal before publication, then populate the existing public Upmaru tap repository and prepare an immutable development artifact publication path. Shared identity is `upmaru/tap`, backed by `upmaru/homebrew-tap` (`git@github.com:upmaru/homebrew-tap.git`), created by the user.
 - Preserve the virtualization entitlement through bottle creation and installation; verify the installed executable, its embedded identity and the paired release payload. Initial test bottles use clearly documented ad-hoc development signing. Developer ID signing and notarization remain future production work.
 - Keep installation passive and `macus start` responsible for the two per-user services (Swift runtime job and server job). Use a verified stable Homebrew executable path for new registrations and document an explicit stop/unload/start sequence for upgrades and removal that covers both owned jobs and the revision-bound server plist.

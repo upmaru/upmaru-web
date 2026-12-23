@@ -1,13 +1,27 @@
 ---
 title: "The local gateway"
-description: "A headless service SHALL operate without a desktop session or central account. Authenticated owner controls SHALL remain separate from each paired…"
+description: "Omacus SHALL use the shared upmaru/opsmaru-desktop application for local status through the verified owner socket. The desktop SHALL require neither…"
 product: "omacus"
 source: "openspec/changes/add-native-linux-gateway/specs/local-gateway/spec.md"
-revision: "8c2b41aa58cad6b3d4348698dca40537169fe6e2a41b41dfa990656490d8891e"
-date: "2026-12-15"
+revision: "1a850fa1c0a5a006e379bdede774c958958888d2c82860d3b93b1a5b9fdcdffa"
+date: "2026-12-24"
 ---
 
 ## ADDED Requirements
+
+### Requirement: Optional desktop status
+
+Omacus SHALL use the shared `upmaru/opsmaru-desktop` application for local status through the verified owner socket. The desktop SHALL require neither central sign-in nor a shell plugin. It MUST NOT use the agent or router connection as a fallback.
+
+#### Scenario: Local status on Wayland
+
+- **WHEN** the owner opens Omacus in a native Wayland session with no shell plugin or central account
+- **THEN** the client shows the verified target and service health without requesting privileged access or showing unsupported VM actions
+
+#### Scenario: Untrusted or disconnected service
+
+- **WHEN** peer verification fails, the protocol is incompatible or the service disconnects
+- **THEN** the client reports the condition, stops showing previous observations as current and makes no alternate connection
 
 ### Requirement: Independent local service
 

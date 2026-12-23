@@ -3,8 +3,8 @@ title: "Prebuilt appliance image"
 description: "Fresh appliances install their kernel, ZFS and Incus packages live from Alpine's v3.24 repositories on first boot. The bootstrap pins the kernel/ZFS pair…"
 product: "macus"
 source: "openspec/changes/prebuilt-appliance-image/proposal.md"
-revision: "c6b65ab2132875f64c90e703514b131c3e8486ba"
-date: "2026-12-23"
+revision: "cfde3dd11a15e0306c7e35386d15a57697e9c69b"
+date: "2026-12-24"
 tasks: 12
 done: 8
 ---

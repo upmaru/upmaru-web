@@ -3,8 +3,8 @@ title: "Flow controlled Incus relay"
 description: "One Incus stream whose client stops reading stalls every Incus connection through incus.sock. Hardware observation on the alpine-3.24.2-incus-v1 appliance…"
 product: "macus"
 source: "openspec/changes/flow-controlled-incus-relay/proposal.md"
-revision: "c6b65ab2132875f64c90e703514b131c3e8486ba"
-date: "2026-12-23"
+revision: "cfde3dd11a15e0306c7e35386d15a57697e9c69b"
+date: "2026-12-24"
 tasks: 10
 done: 10
 ---

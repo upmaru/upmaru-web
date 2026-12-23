@@ -3,8 +3,8 @@ title: "Add runtime upgrade"
 description: "A package upgrade can strand a user's workloads. On 2026-11-23 the default state, created on 2026-11-04 by an earlier package, was started on the current…"
 product: "macus"
 source: "openspec/changes/add-runtime-upgrade/proposal.md"
-revision: "c6b65ab2132875f64c90e703514b131c3e8486ba"
-date: "2026-12-23"
+revision: "cfde3dd11a15e0306c7e35386d15a57697e9c69b"
+date: "2026-12-24"
 tasks: 26
 done: 25
 ---

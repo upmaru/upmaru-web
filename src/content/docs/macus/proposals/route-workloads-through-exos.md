@@ -3,8 +3,8 @@ title: "Route workloads through ExOS"
 description: "Macus does two jobs today. It is the owner's gateway, handling authentication, TLS, MCP, the runtime API and live data. It is also a workload host…"
 product: "macus"
 source: "openspec/changes/route-workloads-through-exos/proposal.md"
-revision: "c6b65ab2132875f64c90e703514b131c3e8486ba"
-date: "2026-12-23"
+revision: "cfde3dd11a15e0306c7e35386d15a57697e9c69b"
+date: "2026-12-24"
 tasks: 35
 done: 2
 ---

@@ -3,8 +3,8 @@ title: "Tolerate unrelated launch agents"
 description: "Before it activates a service, macus start reads every property list in the user's LaunchAgents folder to find legacy or foreign jobs that target the same…"
 product: "macus"
 source: "openspec/changes/tolerate-unrelated-launch-agents/proposal.md"
-revision: "c6b65ab2132875f64c90e703514b131c3e8486ba"
-date: "2026-12-23"
+revision: "cfde3dd11a15e0306c7e35386d15a57697e9c69b"
+date: "2026-12-24"
 tasks: 4
 done: 4
 ---

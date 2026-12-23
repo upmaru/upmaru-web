@@ -3,8 +3,8 @@ title: "Upgrade progress steps"
 description: "macus runtime upgrade gives almost no feedback while it works. It activates the services silently, ignores the appliance download's byte progress, prints…"
 product: "macus"
 source: "openspec/changes/upgrade-progress-steps/proposal.md"
-revision: "c6b65ab2132875f64c90e703514b131c3e8486ba"
-date: "2026-12-23"
+revision: "cfde3dd11a15e0306c7e35386d15a57697e9c69b"
+date: "2026-12-24"
 tasks: 6
 done: 6
 ---
