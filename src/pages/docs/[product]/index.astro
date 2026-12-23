@@ -1,0 +1,35 @@
+---
+import { getCollection } from "astro:content";
+import DocsLayout from "../../../components/docs/DocsLayout.astro";
+import Links from "../../../components/docs/Links.astro";
+import { PRODUCTS } from "../../../docs.mjs";
+
+export const prerender = true;
+export const getStaticPaths = () => PRODUCTS.map((product) => ({ params: { product: product.id }, props: { product } }));
+
+const { product } = Astro.props;
+const base = `/docs/${product.id}`;
+const pages = new Map((await getCollection("docs")).map((doc) => [doc.id, doc.data]));
+---
+
+<DocsLayout product={product.id} path={base} title={`${product.name} docs`} description={product.text}>
+  <p class="lede">{product.text} <a href={product.page}>See the product page</a>.</p>
+  {product.sections.map(({ title, docs }) => (
+    <section>
+      <h2>{title}</h2>
+      <Links items={docs.map(({ slug, title }) => ({ href: `${base}/${slug}`, title, text: pages.get(`${product.id}/${slug}`)?.description }))} />
+    </section>
+  ))}
+  {product.proposals && (
+    <section>
+      <h2>Plans</h2>
+      <Links items={[{ href: `${base}/proposals`, title: "Proposals", text: "What we plan to change, why, and how far each one has got." }]} />
+    </section>
+  )}
+</DocsLayout>
+
+<style>
+  section { margin-top: 2.5rem; }
+  h2 { margin-bottom: 1rem; font-size: 1.6rem; letter-spacing: -0.03em; }
+  .lede a { color: var(--link); font-weight: 600; }
+</style>

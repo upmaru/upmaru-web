@@ -3,6 +3,7 @@ import { getCollection, render } from "astro:content";
 import type { CollectionEntry } from "astro:content";
 import Main from "../../layouts/Main.astro";
 import { postScene } from "../../brand/posts.mjs";
+import Mermaid from "../../components/site/Mermaid.astro";
 import NewsletterSignup from "../../components/llm-tests/NewsletterSignup.astro";
 
 export const prerender = true;
@@ -76,56 +77,8 @@ const ogImage = post.data.ogImage
     source="Blog Newsletter"
     successMessage="Subscribed. We will notify you when new blog posts are published."
   />
+  <Mermaid />
 </Main>
-
-<script>
-  import mermaid from "mermaid";
-  import { mermaidTheme, themedDiagram } from "../../utils/mermaidTheme";
-
-  const mermaidWindow = window as Window & {
-    __upmaruMermaidListenerBound?: boolean;
-  };
-
-  const renderMermaidDiagrams = async () => {
-    const diagrams = Array.from(
-      document.querySelectorAll<HTMLElement>(
-        "pre.mermaid:not([data-processed])",
-      ),
-    );
-
-    if (diagrams.length === 0) return;
-
-    // Keep the source, because drawing replaces it and a theme change redraws.
-    diagrams.forEach((diagram) => {
-      diagram.dataset.source ??= diagram.textContent ?? "";
-      diagram.textContent = themedDiagram(diagram.dataset.source);
-    });
-
-    try {
-      mermaid.initialize(mermaidTheme());
-      await mermaid.run({ nodes: diagrams });
-    } catch (error) {
-      console.error("Failed to render Mermaid diagrams in blog post.", error);
-    }
-  };
-
-  const redrawMermaidDiagrams = () => {
-    document
-      .querySelectorAll<HTMLElement>("pre.mermaid[data-source]")
-      .forEach((diagram) => {
-        diagram.removeAttribute("data-processed");
-      });
-    void renderMermaidDiagrams();
-  };
-
-  if (!mermaidWindow.__upmaruMermaidListenerBound) {
-    document.addEventListener("astro:page-load", renderMermaidDiagrams);
-    document.addEventListener("themechange", redrawMermaidDiagrams);
-    mermaidWindow.__upmaruMermaidListenerBound = true;
-  }
-
-  void renderMermaidDiagrams();
-</script>
 
 <style>
   .post-header { position: relative; overflow: hidden; background: var(--panel); }
@@ -152,14 +105,4 @@ const ogImage = post.data.ogImage
 
 <style is:global>
   .post > :first-child { margin-top: 0; }
-  .post pre.mermaid {
-    display: flex;
-    justify-content: center;
-    overflow-x: auto;
-    padding: 0;
-    background: transparent;
-    color: var(--ink);
-    font-family: var(--font-sans);
-  }
-  .post pre.mermaid > svg { display: block; max-width: 100%; height: auto; margin-inline: auto; }
 </style>

@@ -1,0 +1,65 @@
+---
+// Draws the diagrams in a page of Markdown, and draws them again when the theme changes.
+---
+
+<script>
+  import mermaid from "mermaid";
+  import { mermaidTheme, themedDiagram } from "../../utils/mermaidTheme";
+
+  const mermaidWindow = window as Window & {
+    __upmaruMermaidListenerBound?: boolean;
+  };
+
+  const renderMermaidDiagrams = async () => {
+    const diagrams = Array.from(
+      document.querySelectorAll<HTMLElement>(
+        "pre.mermaid:not([data-processed])",
+      ),
+    );
+
+    if (diagrams.length === 0) return;
+
+    // Keep the source, because drawing replaces it and a theme change redraws.
+    diagrams.forEach((diagram) => {
+      diagram.dataset.source ??= diagram.textContent ?? "";
+      diagram.textContent = themedDiagram(diagram.dataset.source);
+    });
+
+    try {
+      mermaid.initialize(mermaidTheme());
+      await mermaid.run({ nodes: diagrams });
+    } catch (error) {
+      console.error("Failed to render Mermaid diagrams.", error);
+    }
+  };
+
+  const redrawMermaidDiagrams = () => {
+    document
+      .querySelectorAll<HTMLElement>("pre.mermaid[data-source]")
+      .forEach((diagram) => {
+        diagram.removeAttribute("data-processed");
+      });
+    void renderMermaidDiagrams();
+  };
+
+  if (!mermaidWindow.__upmaruMermaidListenerBound) {
+    document.addEventListener("astro:page-load", renderMermaidDiagrams);
+    document.addEventListener("themechange", redrawMermaidDiagrams);
+    mermaidWindow.__upmaruMermaidListenerBound = true;
+  }
+
+  void renderMermaidDiagrams();
+</script>
+
+<style is:global>
+  .prose pre.mermaid {
+    display: flex;
+    justify-content: center;
+    overflow-x: auto;
+    padding: 0;
+    background: transparent;
+    color: var(--ink);
+    font-family: var(--font-sans);
+  }
+  .prose pre.mermaid > svg { display: block; max-width: 100%; height: auto; margin-inline: auto; }
+</style>
