@@ -65,31 +65,37 @@ const page = {
     lede: "Some of this works today when you build Macus from source. The rest is designed and still to be built.",
     items: [
       {
+        icon: "box" as const,
         title: "Run an agent’s work away from your Mac",
         text: "Give an agent a Debian container where it can install dependencies and run tests. If it breaks something, delete the container. Your Mac’s own packages and settings aren’t touched.",
         command: "incus launch images:debian/13 macus:dev",
       },
       {
+        icon: "container" as const,
         title: "Keep using Docker",
         text: "Run containers, build images and start Compose projects with the Docker commands you know. They run in the Macus virtual machine, so you don’t need a second one.",
         command: "docker --context macus compose up",
       },
       {
+        icon: "database" as const,
         title: "Use a database from your Mac apps",
         text: "Publish a port from a container and open it at 127.0.0.1 on your Mac. You turn this on once, and Macus tells you if a port is already taken.",
         command: "macus docker setup --forward-ports",
       },
       {
+        icon: "undo-2" as const,
         title: "Try a change and go back",
         text: "Take a snapshot of a container before a risky step, then restore it if the result is wrong. An agent can take snapshots too, if its token allows it.",
         command: "incus snapshot create macus:dev before-upgrade",
       },
       {
+        icon: "bot" as const,
         title: "Hand a task to another agent",
         text: "Your main agent will be able to ask for a second one, such as pi, Codex or Claude Code, in a container of its own. You approve its model, its budget and the folder it can use on one screen.",
         planned: true,
       },
       {
+        icon: "cpu" as const,
         title: "Use a model that runs on your Mac",
         text: "Agents in containers will be able to use a model from Ollama or LM Studio, or your own provider account. Your keys stay out of the containers, and you set how much each agent can spend.",
         planned: true,

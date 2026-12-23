@@ -59,18 +59,22 @@ const page = {
     lede: "These are the jobs we’re designing Omacus around. None of them works yet, and the first version covers only the start.",
     items: [
       {
+        icon: "eye" as const,
         title: "Choose what an agent can see",
         text: "Share one project folder with a container. An agent can work on that code there, without seeing the rest of your home folder.",
       },
       {
+        icon: "app-window" as const,
         title: "Close the window and keep going",
         text: "Omacus runs as a background service. Close the desktop app and your agents stay connected. Everything you need to manage them is in the command line too.",
       },
       {
+        icon: "sliders-horizontal" as const,
         title: "Give each agent its own limits",
         text: "Let one agent read a project and another change it. Remove one agent’s access and its next request fails, even if it had already found the operation.",
       },
       {
+        icon: "boxes" as const,
         title: "Keep the Incus setup you have",
         text: "Omacus is planned to work beside your existing projects, networks and storage. Uninstalling it removes its own services and leaves your data in place.",
       },

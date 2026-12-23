@@ -2,6 +2,7 @@
 // The page for a desktop app. Macus and Omacus share its layout and bring their own words and picture.
 import CheatSheet, { type Group } from "./CheatSheet.astro";
 import MachineScene from "./MachineScene.astro";
+import UseIcon, { type UseIconName } from "./UseIcon.astro";
 
 type Item = { title: string; text: string };
 interface Props {
@@ -16,7 +17,7 @@ interface Props {
   facts: string[];
   scene: { os: "macos" | "omarchy"; label: string; names: [string, string, string]; heading: string; lede: string; caption: string };
   steps: { heading: string; items: (Item & { code?: string })[] };
-  uses: { heading: string; lede: string; items: (Item & { command?: string; planned?: boolean })[] };
+  uses: { heading: string; lede: string; items: (Item & { icon: UseIconName; command?: string; planned?: boolean })[] };
   sheet: { heading: string; lede: string; groups: Group[] };
   limits: { heading: string; lede: string; items: Item[] };
   today: { heading: string; lede: string; done: { heading: string; items: string[] }; next: { heading: string; items: string[] } };
@@ -70,9 +71,12 @@ const mixed = uses.items.some(({ planned }) => planned) && uses.items.some(({ pl
         <p class="lede">{uses.lede}</p>
       </header>
       <ul class="cards">
-        {uses.items.map(({ title, text, command, planned }) => (
+        {uses.items.map(({ icon, title, text, command, planned }) => (
           <li>
-            {mixed && <p class:list={["state", { planned }]}>{planned ? "Planned" : "Works today"}</p>}
+            <div class="top">
+              <span class="tile"><UseIcon name={icon} /></span>
+              {mixed && <p class:list={["state", { planned }]}>{planned ? "Planned" : "Works today"}</p>}
+            </div>
             <h3>{title}</h3>
             <p>{text}</p>
             {command && <pre><code>{command}</code></pre>}
@@ -185,6 +189,8 @@ const mixed = uses.items.some(({ planned }) => planned) && uses.items.some(({ pl
 
   .cards { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 1.25rem; }
   .cards li { display: flex; flex-direction: column; gap: 0.6rem; padding: clamp(1.4rem, 2.5vw, 2rem); border: 1px solid var(--line); border-radius: 1.25rem; background: var(--raised); }
+  .top { display: flex; align-items: center; justify-content: space-between; gap: 1rem; margin-bottom: 0.5rem; }
+  .tile { display: grid; place-items: center; width: 3.25rem; height: 3.25rem; border: 1px solid var(--line); border-radius: 0.9rem; background: var(--hover); }
   .cards h3 { font-size: 1.5rem; letter-spacing: -0.025em; }
   .cards p:not(.state) { max-width: 36rem; color: var(--muted); text-wrap: pretty; }
   .state { display: flex; align-items: center; gap: 0.45rem; font-size: 0.875rem; font-weight: 600; }
