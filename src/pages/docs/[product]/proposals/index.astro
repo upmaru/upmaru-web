@@ -1,0 +1,32 @@
+---
+import { getCollection } from "astro:content";
+import DocsLayout from "../../../../components/docs/DocsLayout.astro";
+import Links from "../../../../components/docs/Links.astro";
+import { PRODUCTS } from "../../../../docs.mjs";
+
+export const prerender = true;
+export const getStaticPaths = () =>
+  PRODUCTS.filter(({ proposals }) => proposals).map((product) => ({ params: { product: product.id }, props: { product } }));
+
+const { product } = Astro.props;
+const base = `/docs/${product.id}/proposals`;
+const proposals = (await getCollection("docs", ({ id }) => id.startsWith(`${product.id}/proposals/`)))
+  .sort((a, b) => a.data.title.localeCompare(b.data.title));
+const description = `What we plan to change in ${product.name}, why, and how far each proposal has got.`;
+---
+
+<DocsLayout product={product.id} path={base} title="Proposals" description={description}>
+  <p class="lede">Each larger change to {product.name} starts as a proposal with a list of tasks. Some of these are already built.</p>
+  <Links
+    items={proposals.map(({ id, data }) => ({
+      href: `/docs/${id}`,
+      title: data.title,
+      text: data.description,
+      note: data.tasks ? `${data.done} of ${data.tasks} tasks done` : undefined,
+    }))}
+  />
+</DocsLayout>
+
+<style>
+  .lede { margin-bottom: 2rem; }
+</style>

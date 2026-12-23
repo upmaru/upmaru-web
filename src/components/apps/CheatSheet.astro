@@ -1,0 +1,117 @@
+---
+// Commands and requests to try, grouped by tool. Each one can be copied. An item with neither is still to come.
+import Entries from "./Entries.astro";
+import PlugIcon from "./PlugIcon.astro";
+
+export type Item = { label: string; command?: string; ask?: string };
+/** A tab. `mark` names a symbol in AgentMarks, which MachineScene puts on the page. */
+export type Agent = { id: string; name: string; mark?: string; note?: string; items: Item[] };
+export type Group = {
+  title: string;
+  text: string;
+  link?: { href: string; label: string };
+  planned?: boolean;
+  agents?: Agent[];
+  items?: Item[];
+};
+interface Props { groups: Group[] }
+const { groups } = Astro.props;
+---
+
+<div class="sheet">
+  {groups.map(({ title, text, link, planned, agents = [], items = [] }) => (
+    <section>
+      <header>
+        <h3>{title}</h3>
+        {planned && <p class="planned">Planned</p>}
+        <p>{text}</p>
+        {link && <a href={link.href}>{link.label}</a>}
+      </header>
+      <div class="body">
+        {agents.length > 0 && (
+          <div class="agents">
+            <fieldset>
+              <legend class="sr-only">Your agent</legend>
+              {agents.map(({ id, name, mark }, i) => (
+                <label>
+                  <input type="radio" name="agent" value={id} checked={i === 0} />
+                  {mark ? <svg width="18" height="18" aria-hidden="true"><use href={`#${mark}`} /></svg> : <PlugIcon />}
+                  {name}
+                </label>
+              ))}
+            </fieldset>
+            {agents.map(({ id, name, note, items }) => (
+              <div class="panel" data-agent={id} role="group" aria-label={name}>
+                {note && <p class="note">{note}</p>}
+                <Entries items={items} />
+              </div>
+            ))}
+          </div>
+        )}
+        {items.length > 0 && <Entries items={items} />}
+      </div>
+    </section>
+  ))}
+  <p class="sr-only" role="status"></p>
+</div>
+
+<style>
+  .sheet { display: grid; }
+  section { display: grid; grid-template-columns: minmax(0, 20rem) minmax(0, 1fr); gap: 1.5rem clamp(2rem, 5vw, 5rem); padding-block: 2.5rem; border-top: 1px solid var(--line); }
+  section:last-of-type { padding-bottom: 0; }
+  header { display: grid; align-content: start; justify-items: start; gap: 0.6rem; }
+  h3 { font-size: 1.5rem; letter-spacing: -0.025em; }
+  header p, .note { color: var(--muted); text-wrap: pretty; }
+  header a { color: var(--link); font-weight: 600; }
+  header a:hover { text-decoration: underline; text-underline-offset: 0.2em; }
+  .planned { display: flex; align-items: center; gap: 0.45rem; font-size: 0.875rem; font-weight: 600; }
+  .planned::before { content: ""; width: 0.6rem; height: 0.6rem; border: 1.5px solid var(--control); border-radius: 99px; }
+  .body { display: grid; align-content: start; gap: 1.75rem; min-width: 0; }
+
+  /* The tabs are radio buttons, so they work from the keyboard and without JavaScript. */
+  .agents { display: grid; gap: 1.25rem; min-width: 0; }
+  fieldset { display: flex; flex-wrap: wrap; gap: 0.5rem; min-width: 0; }
+  label { position: relative; display: inline-flex; align-items: center; gap: 0.55rem; min-height: 2.75rem; padding: 0.4rem 1.05rem; border-radius: 99px; box-shadow: inset 0 0 0 1px var(--control); font-weight: 600; cursor: pointer; }
+  label:hover { background: var(--hover); }
+  label:has(:checked) { background: var(--action); color: var(--on-action); box-shadow: none; }
+  label:has(:focus-visible) { outline: 2px solid var(--focus); outline-offset: 2px; }
+  input { position: absolute; inset: 0; opacity: 0; cursor: pointer; }
+  label svg { fill: currentColor; }
+  label :global(svg[stroke]) { fill: none; }
+  .panel { display: none; gap: 1.25rem; min-width: 0; }
+  .agents:has([value="claude"]:checked) [data-agent="claude"],
+  .agents:has([value="codex"]:checked) [data-agent="codex"],
+  .agents:has([value="pi"]:checked) [data-agent="pi"],
+  .agents:has([value="opencode"]:checked) [data-agent="opencode"],
+  .agents:has([value="other"]:checked) [data-agent="other"] { display: grid; }
+
+  @media (max-width: 960px) {
+    section { grid-template-columns: minmax(0, 1fr); }
+    header { max-width: 40rem; }
+  }
+</style>
+
+<script>
+  // Without a clipboard the buttons stay hidden, and the text can still be selected.
+  // This runs after every visit, because the site changes pages without reloading.
+  document.addEventListener("astro:page-load", () => {
+    if (!navigator.clipboard) return;
+    document.querySelectorAll<HTMLElement>(".sheet").forEach((sheet) => {
+      const status = sheet.querySelector("[role=status]")!;
+      sheet.querySelectorAll<HTMLButtonElement>("[data-copy][hidden]").forEach((button) => {
+        let timer: number | undefined;
+        button.hidden = false;
+        button.addEventListener("click", async () => {
+          const copied = await navigator.clipboard.writeText(button.dataset.copy!).then(() => true, () => false);
+          button.textContent = copied ? "Copied" : "Try again";
+          status.textContent = copied ? "Copied" : "Could not copy";
+          clearTimeout(timer);
+          timer = window.setTimeout(() => {
+            button.textContent = "Copy";
+            status.textContent = "";
+          }, 2000);
+        });
+      });
+    });
+  });
+</script>

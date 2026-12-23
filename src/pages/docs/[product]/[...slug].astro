@@ -1,0 +1,66 @@
+---
+import { getCollection, render } from "astro:content";
+import DocsLayout from "../../../components/docs/DocsLayout.astro";
+import { PRODUCTS } from "../../../docs.mjs";
+
+export const prerender = true;
+export const getStaticPaths = async () =>
+  (await getCollection("docs")).map((doc) => ({
+    params: { product: doc.data.product, slug: doc.id.slice(doc.data.product.length + 1) },
+    props: { doc },
+  }));
+
+const { doc } = Astro.props;
+const { title, description, product, source, revision, date, tasks, done } = doc.data;
+const { Content, headings } = await render(doc);
+const { repo, name } = PRODUCTS.find(({ id }) => id === product)!;
+const updated = date.toLocaleDateString("en-US", { year: "numeric", month: "long", day: "numeric", timeZone: "UTC" });
+---
+
+<DocsLayout product={product} path={`/docs/${doc.id}`} title={title} description={description} headings={headings}>
+  {tasks && <p class="progress">{done} of {tasks} tasks done on {updated}</p>}
+  <div class="prose doc"><Content /></div>
+  <footer>
+    From the {name} source code, as of {updated}.
+    <a href={`https://github.com/${repo}/blob/${revision}/${source}`}>View this file on GitHub</a>
+  </footer>
+</DocsLayout>
+
+<style>
+  .progress { margin-bottom: 1.5rem; color: var(--muted); font-weight: 600; }
+  footer { margin-top: 3rem; padding-top: 1.25rem; border-top: 1px solid var(--line); color: var(--muted); font-size: 0.95rem; }
+  footer a { color: var(--link); font-weight: 600; }
+</style>
+
+<style is:global>
+  .doc { max-width: none; font-size: 1.0625rem; line-height: 1.75; color: color-mix(in srgb, var(--ink) 88%, var(--page)); }
+  .doc > :first-child { margin-top: 0; }
+  .doc :is(p, li) { overflow-wrap: break-word; text-wrap: pretty; }
+  .doc p { margin-block: 0 1.15em; }
+
+  .doc :is(h2, h3, h4) { scroll-margin-top: 1.5rem; overflow-wrap: anywhere; color: var(--ink); }
+  .doc h2 { margin-block: 3.5rem 1.25rem; padding-top: 2rem; border-top: 1px solid var(--line); font-size: 1.75rem; }
+  .doc > h2:first-child { padding-top: 0; border-top: 0; }
+  .doc h3 { margin-block: 2.5rem 0.85rem; font-size: 1.3rem; }
+  .doc h4 { margin-block: 2rem 0.6rem; font-size: 1.0625rem; }
+
+  .doc :is(ul, ol) { margin-block: 0 1.5em; padding-left: 1.4rem; }
+  .doc li { margin-block: 0.6em; padding-left: 0.3rem; }
+  .doc li > p { margin-block: 0 0.6em; }
+  .doc li > :is(ul, ol) { margin-bottom: 0.6em; }
+
+  /* Code in a sentence reads as part of it. The commands and files that matter are in blocks. */
+  .doc :not(pre) > code { padding: 0.1em 0.3em; border: 0; border-radius: 0.3em; background: var(--panel); color: var(--ink); font-size: 0.86em; font-weight: 400; overflow-wrap: anywhere; box-decoration-break: clone; -webkit-box-decoration-break: clone; }
+  .doc :not(pre) > code::before, .doc :not(pre) > code::after { content: none; }
+  .doc .short { white-space: nowrap; }
+  .doc :is(h2, h3, h4, th, td) code { padding: 0; background: none; font-weight: inherit; }
+  .doc :is(h2, h3, h4) code { font-size: 0.92em; }
+  .doc a code { color: inherit; }
+  .doc pre { margin-block: 1.5rem; padding: 1.1rem 1.25rem; font-size: 0.85rem; line-height: 1.7; }
+
+  /* Wide tables scroll inside the page. */
+  .doc table { display: block; overflow-x: auto; margin-block: 1.5rem; font-size: 0.95rem; line-height: 1.55; }
+  .doc :is(th, td) { min-width: 5rem; padding: 0.7rem 1.25rem 0.7rem 0; overflow-wrap: break-word; }
+  .doc td code { overflow-wrap: normal; }
+  .doc thead:not(:has(th:not(:empty))) { display: none; }
+</style>

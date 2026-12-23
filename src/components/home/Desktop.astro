@@ -71,7 +71,10 @@ const products = [
             <h3 id={`${name}-title`}>{name}</h3>
             <p class="platform">{platform}</p>
           </div>
-          <p class="description">{description}</p>
+          <p class="description">
+            {description}
+            <a href={`/products/${name.toLowerCase()}`}>Read more about {name}</a>
+          </p>
           <div class="examples" role="group" aria-label={`${name} command examples`}>
             {examples.map(({ label, commands, result }, i) => (
               <Fragment>
@@ -133,6 +136,8 @@ const products = [
   h3 { font-size: 2.1rem; letter-spacing: -0.035em; }
   .platform { font-weight: 500; }
   .description { color: var(--muted); text-wrap: pretty; }
+  .description a { color: var(--link); font-weight: 600; }
+  .description a:hover { text-decoration: underline; text-underline-offset: 0.2em; }
   .examples { align-self: start; display: flex; flex-wrap: wrap; gap: 0.6rem 0.35rem; font-size: 0.95rem; }
   label { display: grid; align-items: center; min-height: 2.75rem; padding-inline: 1rem; font-weight: 600; border-radius: 99px; color: var(--muted); cursor: pointer; }
   label:hover { color: var(--ink); }

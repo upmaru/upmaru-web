@@ -60,7 +60,7 @@ packages.image = hako.lib.${system}.mkImage {
 
 We started with Elixir because that is what we run. The idea isn't specific to Elixir, though. Version 0.2.0 adds a generic runtime for any self-contained Linux program. We have checked it with Rust, Go, C and Zig, static binaries, Bun and a headless JVM. You describe the command in a `hako.json`, and the same launcher and the same checks apply.
 
-Code written for a shell-less image has to avoid calls that quietly start a shell, such as `System.shell/2` or `os.system()`. hako comes with a [guide for each language](https://github.com/upmaru/hako/blob/main/skills/hako-shell-less/references/languages.md) and an [agent skill](https://github.com/upmaru/hako/blob/main/skills/hako-shell-less/SKILL.md), so your coding agent knows the rules too.
+Code written for a shell-less image has to avoid calls that quietly start a shell, such as `System.shell/2` or `os.system()`. hako comes with a [guide for each language](/docs/hako/shell-less-guide) and an [agent skill](/docs/hako/agent-skill), so your coding agent knows the rules too.
 
 ## Why we built it
 

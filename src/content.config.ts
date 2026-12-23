@@ -1,4 +1,5 @@
 import { defineCollection, z } from "astro:content";
+import { glob } from "astro/loaders";
 import { POST_SCENES } from "./brand/posts.mjs";
 
 const blog = defineCollection({
@@ -16,4 +17,19 @@ const blog = defineCollection({
   }),
 });
 
-export const collections = { blog };
+// Copied by scripts/sync-docs.mjs. Change these pages in the repository each one names.
+const docs = defineCollection({
+  loader: glob({ pattern: "**/*.md", base: "./src/content/docs" }),
+  schema: z.object({
+    title: z.string(),
+    description: z.string(),
+    product: z.string(),
+    source: z.string(),
+    revision: z.string(),
+    date: z.coerce.date(),
+    tasks: z.number().optional(),
+    done: z.number().optional(),
+  }),
+});
+
+export const collections = { blog, docs };

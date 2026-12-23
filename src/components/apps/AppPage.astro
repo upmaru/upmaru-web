@@ -1,0 +1,199 @@
+---
+// The page for a desktop app. Macus and Omacus share its layout and bring their own words and picture.
+import CheatSheet, { type Group } from "./CheatSheet.astro";
+import MachineScene from "./MachineScene.astro";
+
+type Item = { title: string; text: string };
+interface Props {
+  name: string;
+  status: string;
+  icon: string;
+  heading: string;
+  lede: string;
+  /** The system the app will be for. It has no download yet. */
+  download: string;
+  actions: { href: string; label: string }[];
+  facts: string[];
+  scene: { os: "macos" | "omarchy"; label: string; names: [string, string, string]; heading: string; lede: string; caption: string };
+  steps: { heading: string; items: (Item & { code?: string })[] };
+  sheet: { heading: string; lede: string; groups: Group[] };
+  limits: { heading: string; lede: string; items: Item[] };
+  today: { heading: string; lede: string; done: { heading: string; items: string[]; planned?: boolean }; next: { heading: string; items: string[] } };
+  more: (Item & { href: string })[];
+}
+const { name, status, icon, heading, lede, download, actions, facts, scene, steps, sheet, limits, today, more } = Astro.props;
+---
+
+<div class="app">
+  <section class="intro">
+    <div class="shell">
+      <img src={icon} alt="" width="320" height="320" />
+      <div>
+        <p class="eyebrow">{name} · {status}</p>
+        <h1>{heading}</h1>
+        <p class="lede">{lede}</p>
+        <div class="actions">
+          <button type="button" class="pill soon" disabled>Download for {download}<span>Coming soon</span></button>
+          {actions.map(({ href, label }, i) => <a href={href} class:list={["pill", { "pill-quiet": i > 0 }]}>{label}</a>)}
+        </div>
+        <ul class="facts">{facts.map((fact) => <li>{fact}</li>)}</ul>
+      </div>
+    </div>
+  </section>
+
+  <section id="how-it-works" class="shell how" aria-labelledby="how-heading">
+    <header>
+      <h2 id="how-heading">{scene.heading}</h2>
+      <p class="lede">{scene.lede}</p>
+    </header>
+    <MachineScene os={scene.os} label={scene.label} names={scene.names}>{scene.caption}</MachineScene>
+    <h3 class="phase">{steps.heading}</h3>
+    <ol class="flow">
+      {steps.items.map(({ title, text, code }, i) => (
+        <li>
+          <span class="num">{i + 1}</span>
+          <h4>{title}</h4>
+          <p>{text}</p>
+          {code && <code>{code}</code>}
+        </li>
+      ))}
+    </ol>
+  </section>
+
+  <section id="cheat-sheet" class="try" aria-labelledby="sheet-heading">
+    <div class="shell">
+      <header>
+        <h2 id="sheet-heading">{sheet.heading}</h2>
+        <p class="lede">{sheet.lede}</p>
+      </header>
+      <CheatSheet groups={sheet.groups} />
+    </div>
+  </section>
+
+  <section class="limits" aria-labelledby="limits-heading">
+    <div class="shell">
+      <header>
+        <h2 id="limits-heading">{limits.heading}</h2>
+        <p class="lede">{limits.lede}</p>
+      </header>
+      <div class="reasons">
+        {limits.items.map(({ title, text }) => (
+          <div>
+            <h3>{title}</h3>
+            <p>{text}</p>
+          </div>
+        ))}
+      </div>
+      <slot name="limits" />
+    </div>
+  </section>
+
+  <section id="status" class="today" aria-labelledby="today-heading">
+    <div class="shell">
+      <header>
+        <h2 id="today-heading">{today.heading}</h2>
+        <p class="lede">{today.lede}</p>
+      </header>
+      <div class="lists">
+        <div>
+          <h3>{today.done.heading}</h3>
+          <ul class:list={{ next: today.done.planned }}>{today.done.items.map((text) => <li>{text}</li>)}</ul>
+        </div>
+        <div>
+          <h3>{today.next.heading}</h3>
+          <ul class="next">{today.next.items.map((text) => <li>{text}</li>)}</ul>
+        </div>
+      </div>
+      <slot name="today" />
+    </div>
+  </section>
+
+  <section class="more" aria-labelledby="more-heading">
+    <div class="shell">
+      <h2 id="more-heading">Learn more</h2>
+      <ul>
+        {more.map(({ href, title, text }) => (
+          <li>
+            <a href={href}>
+              <strong>{title} <span aria-hidden="true">→</span></strong>
+              <span>{text}</span>
+            </a>
+          </li>
+        ))}
+      </ul>
+    </div>
+  </section>
+</div>
+
+<style>
+  .app { overflow-x: clip; }
+  section { scroll-margin-top: 1rem; }
+  section h2 { font-size: clamp(2.125rem, 4.2vw, 3.5rem); letter-spacing: -0.04em; line-height: 1.05; }
+  section > header, .shell > header { max-width: 46rem; margin-bottom: 2.5rem; }
+  section header .lede { margin-top: 1rem; }
+  .how, .try, .limits, .today, .more { padding-block: clamp(4rem, 7vw, 6.5rem); }
+
+  .intro, .try, .today { background: var(--panel); }
+  .intro .shell {
+    display: grid;
+    grid-template-columns: minmax(0, 20rem) minmax(0, 1fr);
+    align-items: center;
+    gap: clamp(2rem, 6vw, 6rem);
+    padding-block: clamp(3rem, 6vw, 5.5rem);
+  }
+  .intro img { display: block; width: 100%; height: auto; }
+  .eyebrow { color: var(--muted); font-weight: 600; }
+  h1 { max-width: 13em; margin-block: 0.5rem 1.25rem; font-size: clamp(2.5rem, 5.2vw, 4.5rem); letter-spacing: -0.04em; line-height: 1.03; }
+  .intro .lede { max-width: 38rem; }
+  .actions { display: flex; flex-wrap: wrap; gap: 0.75rem; margin-top: 2rem; }
+  .soon, .soon:hover { background: var(--hover); color: var(--muted); cursor: not-allowed; }
+  .soon span { padding-left: 0.6rem; border-left: 1px solid var(--control); font-weight: 500; }
+  .facts { display: flex; flex-wrap: wrap; gap: 0.5rem 1.5rem; margin-top: 1.75rem; color: var(--muted); font-size: 0.95rem; }
+  .facts li { display: flex; align-items: center; gap: 0.5rem; }
+  .facts li::before { content: ""; width: 0.4rem; height: 0.4rem; border-radius: 99px; background: var(--live); }
+
+  .how { --scene-floor: var(--page); }
+  .phase { margin-block: 3.5rem 1.25rem; font-size: 1.6rem; letter-spacing: -0.03em; }
+  .flow { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 2.25rem; }
+  .flow li { position: relative; display: flex; flex-direction: column; gap: 0.5rem; padding: 1.4rem; border: 1px solid var(--line); border-radius: 1rem; background: var(--raised); }
+  /* An arrow joins each step to the next one. */
+  .flow li:not(:last-child)::after { content: "→"; position: absolute; top: 50%; right: -1.75rem; transform: translateY(-50%); color: var(--muted); font-size: 1.25rem; }
+  .flow h4 { font-size: 1.2rem; font-weight: 600; letter-spacing: -0.02em; line-height: 1.25; }
+  .flow p { flex: 1; color: var(--muted); font-size: 0.975rem; text-wrap: pretty; }
+  .flow code { width: fit-content; max-width: 100%; padding: 0.15rem 0.55rem; border-radius: 0.4rem; background: var(--code); color: var(--on-code); font-size: 0.8rem; overflow-wrap: anywhere; }
+  .num { display: grid; place-items: center; width: 1.9rem; height: 1.9rem; border-radius: 99px; background: var(--action); color: var(--on-action); font-size: 0.9rem; font-weight: 600; }
+
+  .reasons { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 2.5rem; }
+  .reasons h3 { margin-bottom: 0.5rem; font-size: 1.35rem; letter-spacing: -0.02em; }
+  .reasons p { color: var(--muted); text-wrap: pretty; }
+
+  .lists { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 2.25rem clamp(2rem, 5vw, 5rem); }
+  .lists h3 { margin-bottom: 0.75rem; font-size: 1.35rem; letter-spacing: -0.02em; }
+  .lists li { position: relative; padding: 0.3rem 0 0.3rem 1.75rem; }
+  .lists li::before { content: "✓"; position: absolute; left: 0; color: var(--ok); font-weight: 600; }
+  .lists .next li { color: var(--muted); }
+  .lists .next li::before { content: ""; top: 0.95rem; left: 0.2rem; width: 0.6rem; height: 0.6rem; border: 1.5px solid var(--control); border-radius: 99px; }
+
+  .more ul { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(13rem, 100%), 1fr)); gap: 1rem; margin-top: 2rem; }
+  .more ul a { display: grid; align-content: start; gap: 0.4rem; height: 100%; padding: 1.25rem 1.4rem; border: 1px solid var(--line); border-radius: 1rem; background: var(--raised); }
+  .more ul a:hover { background: var(--hover); }
+  .more strong { font-size: 1.1rem; font-weight: 600; }
+  .more a span:not([aria-hidden]) { color: var(--muted); }
+
+  .app :global(.note) { max-width: 46rem; margin-top: 2.5rem; color: var(--muted); text-wrap: pretty; }
+  .app :global(.note a) { color: var(--link); font-weight: 600; }
+  .app :global(.note a:hover) { text-decoration: underline; text-underline-offset: 0.2em; }
+
+  @media (max-width: 1100px) {
+    .flow, .reasons { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+    .flow li:nth-child(2)::after { display: none; }
+  }
+  @media (max-width: 800px) {
+    .intro .shell { grid-template-columns: 1fr; }
+    .intro img { max-width: 9rem; }
+    .flow, .reasons, .lists { grid-template-columns: minmax(0, 1fr); }
+    .flow, .reasons { gap: 1.75rem; }
+    .flow li:not(:last-child)::after { content: "↓"; top: auto; right: auto; bottom: -1.65rem; left: 1.4rem; transform: none; }
+    .flow li:nth-child(2)::after { display: block; }
+  }
+</style>

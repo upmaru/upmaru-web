@@ -1,16 +1,20 @@
 ---
 import Logo from "./Logo.astro";
-import { GITHUB_URL } from "./links";
+import { GITHUB_URL, MEETING_URL } from "./links";
 
 const links = [
   { href: "/products", label: "Products" },
   { href: "/products/hako", label: "hako" },
   { href: "/products/exos", label: "ExOS" },
+  { href: "/products/macus", label: "Macus" },
+  { href: "/products/omacus", label: "Omacus" },
+  { href: "/docs", label: "Docs" },
   { href: "/blog", label: "Blog" },
   { href: "/llm-tests", label: "LLM tests" },
   { href: "/terms", label: "Terms" },
   { href: "/privacy", label: "Privacy" },
   { href: GITHUB_URL, label: "GitHub" },
+  { href: MEETING_URL, label: "Book a call" },
 ];
 ---
 

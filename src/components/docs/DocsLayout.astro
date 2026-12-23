@@ -1,0 +1,92 @@
+---
+// A documentation page: the product's pages on the left, the text, and this page's headings on the right.
+import { getCollection } from "astro:content";
+import Main from "../../layouts/Main.astro";
+import Mermaid from "../site/Mermaid.astro";
+import { PRODUCTS } from "../../docs.mjs";
+
+type Heading = { depth: number; slug: string; text: string };
+interface Props { product: string; path: string; title: string; description: string; headings?: Heading[] }
+const { product: id, path, title, description, headings = [] } = Astro.props;
+const product = PRODUCTS.find((entry) => entry.id === id)!;
+const base = `/docs/${id}`;
+const sections = product.sections.map(({ title, docs }) => ({ title, links: docs.map(({ slug, title }) => ({ href: `${base}/${slug}`, title })) }));
+const proposals = product.proposals ? await getCollection("docs", ({ id: doc }) => doc.startsWith(`${id}/proposals/`)) : [];
+if (proposals.length) sections.push({ title: "Plans", links: [{ href: `${base}/proposals`, title: "Proposals" }] });
+const current = (href: string) => (path === href ? "page" : path.startsWith(`${href}/`) ? "true" : undefined);
+const contents = headings.filter(({ depth }) => depth === 2);
+---
+
+<Main title={`${title} | ${product.name} docs`} description={description}>
+  <div class="shell docs">
+    <aside>
+      <details>
+        <summary>{product.name} docs</summary>
+        <nav aria-label={`${product.name} docs`}>
+          <p class="products">
+            {PRODUCTS.map(({ id: other, name }) => <a href={`/docs/${other}`} aria-current={other === id ? "true" : undefined}>{name}</a>)}
+          </p>
+          {sections.map(({ title, links }) => (
+            <div>
+              <p class="section">{title}</p>
+              <ul>{links.map(({ href, title }) => <li><a href={href} aria-current={current(href)}>{title}</a></li>)}</ul>
+            </div>
+          ))}
+        </nav>
+      </details>
+    </aside>
+    <article>
+      <p class="crumbs"><a href="/docs">Docs</a> <span aria-hidden="true">/</span> <a href={base}>{product.name}</a></p>
+      <h1>{title}</h1>
+      <slot />
+    </article>
+    {contents.length > 1 && (
+      <nav class="toc" aria-label="On this page">
+        <p class="section">On this page</p>
+        <ul>{contents.map(({ slug, text }) => <li><a href={`#${slug}`}>{text}</a></li>)}</ul>
+      </nav>
+    )}
+  </div>
+  <Mermaid />
+</Main>
+
+<script>
+  // The list of pages stays open beside the text, and starts closed above it on a phone.
+  const wide = matchMedia("(min-width: 961px)");
+  const place = () => document.querySelectorAll<HTMLDetailsElement>(".docs aside details").forEach((details) => { details.open = wide.matches; });
+  document.addEventListener("astro:page-load", place);
+  wide.addEventListener("change", place);
+</script>
+
+<style>
+  .docs { display: grid; grid-template-columns: 15rem minmax(0, 1fr) 13rem; align-items: start; gap: clamp(2rem, 4vw, 4rem); padding-block: clamp(1.5rem, 3vw, 2.5rem) clamp(4rem, 7vw, 6rem); }
+  article { min-width: 0; max-width: 43rem; }
+  h1 { margin-block: 0.75rem 1.75rem; font-size: clamp(2.125rem, 4vw, 3.25rem); letter-spacing: -0.04em; line-height: 1.05; overflow-wrap: anywhere; }
+  .crumbs { color: var(--muted); }
+  .crumbs a { display: inline-block; padding-block: 0.5rem; color: var(--link); font-weight: 600; }
+  aside, .toc { position: sticky; top: 1.5rem; max-height: calc(100vh - 3rem); overflow-y: auto; font-size: 0.95rem; line-height: 1.4; }
+  /* The list scrolls, so the highlight needs its room inside it. */
+  aside { margin-inline: -0.7rem; padding-inline: 0.7rem; }
+  aside nav { display: grid; gap: 1.5rem; }
+  .products { display: flex; flex-wrap: wrap; gap: 0.15rem; margin-inline: -0.6rem; }
+  .products a { padding: 0.3rem 0.6rem; border-radius: 99px; color: var(--muted); font-weight: 600; }
+  .products a[aria-current], .products a:hover { background: var(--hover); color: var(--ink); }
+  .section { margin-bottom: 0.35rem; font-weight: 600; }
+  li a { display: block; padding: 0.4rem 0; color: var(--muted); text-wrap: pretty; }
+  li a:hover { color: var(--ink); }
+  aside li a { padding-inline: 0.7rem; margin-inline: -0.7rem; border-radius: var(--radius-lg); }
+  aside li a[aria-current] { background: var(--hover); color: var(--ink); font-weight: 600; }
+  summary { min-height: 2.75rem; padding: 0.65rem 1rem; border: 1px solid var(--line); border-radius: var(--radius-lg); background: var(--raised); font-weight: 600; cursor: pointer; }
+  @media (min-width: 961px) {
+    summary { display: none; }
+  }
+  @media (max-width: 1240px) {
+    .docs { grid-template-columns: 15rem minmax(0, 1fr); }
+    .toc { display: none; }
+  }
+  @media (max-width: 960px) {
+    .docs { grid-template-columns: minmax(0, 1fr); gap: 1.25rem; }
+    aside { position: static; max-height: none; margin-inline: 0; padding-inline: 0; }
+    aside nav { padding: 1.25rem 1rem 0.5rem; }
+  }
+</style>
