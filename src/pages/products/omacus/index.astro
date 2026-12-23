@@ -1,10 +1,9 @@
 ---
 import Main from "../../../layouts/Main.astro";
 import AppPage from "../../../components/apps/AppPage.astro";
+import { cheatSheet, useCases } from "../../../components/apps/parity";
 import {
   DESKTOP_REPO,
-  INCUS_INSTALL,
-  INCUS_WITH_DOCKER,
   OMACUS_DESIGN,
   OMACUS_PROPOSAL,
   OMACUS_REPO,
@@ -24,13 +23,13 @@ const page = {
     { href: "#how-it-works", label: "See how it will work" },
     { href: OMACUS_REPO, label: "Follow it on GitHub" },
   ],
-  facts: ["Omarchy on x86-64 first", "Works without an Opsmaru account", "Designed in public on GitHub"],
+  facts: ["Omarchy on x86-64 and ARM", "Works without an Opsmaru account", "Designed in public on GitHub"],
   scene: {
     os: "omarchy" as const,
     label: "Inside a ring that marks your workstation, a laptop connects through a gateway to ExOS and the four containers around it. There is no virtual machine around them.",
     names: ["Workstation", "Gateway", "Containers"] as [string, string, string],
     heading: "How Omacus will work",
-    lede: "You already run Linux, so Omacus doesn’t need a virtual machine. It adds a small service that connects your agents to ExOS on the same computer.",
+    lede: "You already run Linux, so Omacus doesn’t need a virtual machine. It adds a small service that connects your agents to ExOS on the same computer, beside the Incus projects you already have.",
     caption: "will connect through one gateway. Containers run directly on your workstation.",
   },
   steps: {
@@ -55,71 +54,14 @@ const page = {
     ],
   },
   uses: {
-    heading: "What it’s for",
-    lede: "These are the jobs we’re designing Omacus around. None of them works yet, and the first version covers only the start.",
-    items: [
-      {
-        icon: "eye" as const,
-        title: "Choose what an agent can see",
-        text: "Share one project folder with a container. An agent can work on that code there, without seeing the rest of your home folder.",
-      },
-      {
-        icon: "app-window" as const,
-        title: "Close the window and keep going",
-        text: "Omacus runs as a background service. Close the desktop app and your agents stay connected. Everything you need to manage them is in the command line too.",
-      },
-      {
-        icon: "sliders-horizontal" as const,
-        title: "Give each agent its own limits",
-        text: "Let one agent read a project and another change it. Remove one agent’s access and its next request fails, even if it had already found the operation.",
-      },
-      {
-        icon: "boxes" as const,
-        title: "Keep the Incus setup you have",
-        text: "Omacus is planned to work beside your existing projects, networks and storage. Uninstalling it removes its own services and leaves your data in place.",
-      },
-    ],
+    heading: "What you’ll use it for",
+    lede: "Omacus is designed to do the same jobs as Macus, without the virtual machine. It isn’t built yet. The commands below are plain Incus and Docker, which work on Linux today.",
+    items: useCases("Omacus"),
   },
   sheet: {
     heading: "Cheat sheet",
-    lede: "There are no Omacus commands yet. Until there are, you can try the tools it builds on. These work on Linux today without Omacus.",
-    groups: [
-      {
-        title: "Try Incus",
-        text: "Omacus will run agents’ work in Incus containers. You can already create one, share a folder with it and set its limits.",
-        link: { href: INCUS_INSTALL, label: "Install Incus" },
-        items: [
-          { label: "Create a Debian container", command: "incus launch images:debian/13 dev" },
-          { label: "Open a shell inside it", command: "incus exec dev -- bash" },
-          {
-            label: "Share the folder you’re in, read-only",
-            command: 'incus config device add dev project disk source="$PWD" path=/work readonly=true',
-          },
-          { label: "Limit its processors and memory", command: "incus config set dev limits.cpu=2 limits.memory=2GiB" },
-          { label: "Take a snapshot", command: "incus snapshot create dev before-upgrade" },
-          { label: "Go back to the snapshot", command: "incus snapshot restore dev before-upgrade" },
-          { label: "Delete the container and its snapshots", command: "incus delete --force dev" },
-        ],
-      },
-      {
-        title: "Try Docker",
-        text: "Docker can block the network for Incus containers on the same computer. If yours can’t get online, the Incus documentation has a fix.",
-        link: { href: INCUS_WITH_DOCKER, label: "Use Incus and Docker together" },
-        items: [
-          { label: "Run a first container", command: "docker run --rm busybox:1.37 echo hello" },
-          {
-            label: "Start a test database at 127.0.0.1:55432",
-            command: "docker run -d --name db -e POSTGRES_PASSWORD=example -p 127.0.0.1:55432:5432 postgres:17",
-          },
-          { label: "Start a Compose project from its folder", command: "docker compose up -d" },
-        ],
-      },
-      {
-        title: "Connect an agent",
-        planned: true,
-        text: "You’ll pair an agent with Omacus, and it will connect over MCP with the same two tools as Macus: search and execute. The commands will go here when they work.",
-      },
-    ],
+    lede: "The same things to try as on Macus. Omacus has no commands of its own yet, so the parts that need it are marked Planned. Everything else works on Linux today.",
+    groups: cheatSheet("Omacus"),
   },
   limits: {
     heading: "What to know before you use it",
@@ -159,8 +101,10 @@ const page = {
     next: {
       heading: "Planned after that",
       items: [
-        "Share project folders",
         "Create containers and run commands in them",
+        "Share project folders",
+        "Use Docker, published ports and snapshots",
+        "Give an agent a container, a model and a budget",
         "Set up Incus for you",
         "Run work in a virtual machine or on another computer",
       ],

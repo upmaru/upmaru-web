@@ -1,5 +1,5 @@
 ---
-// Commands and requests to try, grouped by tool. Each one can be copied.
+// Commands and requests to try, grouped by tool. Each one can be copied. An item with neither is still to come.
 export type Group = {
   title: string;
   text: string;
@@ -23,12 +23,14 @@ const { groups } = Astro.props;
       {items.length > 0 && (
         <ul>
           {items.map(({ label, command, ask }) => (
-            <li>
+            <li class:list={{ later: !command && !ask }}>
               <p>{label}</p>
-              <div class="entry">
-                {command ? <pre tabindex="0"><code>{command}</code></pre> : <p class="ask">{ask}</p>}
-                <button type="button" hidden data-copy={command ?? ask} aria-label={`Copy: ${label}`}>Copy</button>
-              </div>
+              {(command || ask) && (
+                <div class="entry">
+                  {command ? <pre tabindex="0"><code>{command}</code></pre> : <p class="ask">{ask}</p>}
+                  <button type="button" hidden data-copy={command ?? ask} aria-label={`Copy: ${label}`}>Copy</button>
+                </div>
+              )}
             </li>
           ))}
         </ul>
@@ -53,9 +55,11 @@ const { groups } = Astro.props;
   ul { display: grid; gap: 1.25rem; min-width: 0; }
   li { display: grid; gap: 0.45rem; min-width: 0; }
   li > p { font-weight: 600; }
+  .later > p { color: var(--muted); font-weight: 400; }
   .entry { display: flex; align-items: start; gap: 0.75rem; padding: 0.55rem 0.55rem 0.55rem 1.1rem; border-radius: var(--radius-lg); background: var(--code); color: var(--on-code); }
   .entry:has(.ask) { border: 1px solid var(--line); background: var(--raised); color: var(--ink); }
   pre, .ask { flex: 1; min-width: 0; padding-block: 0.3rem; }
+  .ask { white-space: pre-line; }
   pre { font-size: 0.85rem; line-height: 1.7; white-space: pre-wrap; overflow-wrap: anywhere; }
   button { flex: none; min-height: 2.1rem; padding: 0.25rem 0.8rem; border-radius: 99px; box-shadow: inset 0 0 0 1px color-mix(in srgb, currentColor 35%, transparent); font-size: 0.85rem; font-weight: 600; cursor: pointer; }
   button:hover { background: color-mix(in srgb, currentColor 12%, transparent); }
