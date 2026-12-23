@@ -1,5 +1,6 @@
 import type { APIRoute } from "astro";
 import { getCollection } from "astro:content";
+import { PRODUCTS } from "../docs.mjs";
 import {
   collectLlmFeedEntries,
   type FeedRunMeta,
@@ -44,6 +45,8 @@ export const GET: APIRoute = async ({ site }) => {
       lastmod: post.data.updatedDate ?? post.data.pubDate,
     }));
 
+  const docs = (await getCollection("docs")).map((doc) => ({ path: `/docs/${doc.id}`, lastmod: doc.data.date }));
+
   const runLastmodBySlug = new Map<string, Date>();
   for (const entry of llmEntries) {
     const current = runLastmodBySlug.get(entry.runSlug);
@@ -57,6 +60,14 @@ export const GET: APIRoute = async ({ site }) => {
     { path: "/products" },
     { path: "/products/hako" },
     { path: "/products/exos" },
+    { path: "/products/macus" },
+    { path: "/products/omacus" },
+    { path: "/docs" },
+    ...PRODUCTS.flatMap(({ id, proposals }) => [
+      { path: `/docs/${id}` },
+      ...(proposals ? [{ path: `/docs/${id}/proposals` }] : []),
+    ]),
+    ...docs,
     { path: "/blog", lastmod: blogPosts[0]?.lastmod },
     { path: "/llm-tests", lastmod: llmEntries[0]?.pubDate },
     { path: "/privacy" },

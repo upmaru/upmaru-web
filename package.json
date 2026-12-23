@@ -12,6 +12,7 @@
     "cf-typegen": "wrangler types",
     "astro": "astro",
     "design": "node scripts/sync-design.mjs",
+    "docs": "node scripts/sync-docs.mjs",
     "hako-mark": "node scripts/hako-mark.mjs",
     "exos-mark": "node scripts/exos-mark.mjs"
   },

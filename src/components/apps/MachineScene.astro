@@ -1,0 +1,53 @@
+---
+import AgentMarks from "../home/AgentMarks.astro";
+import { exosMachine } from "../../brand/exos.mjs";
+
+// One computer with ExOS on it, drawn for the desktop app that runs there.
+interface Props {
+  os: "macos" | "omarchy";
+  label: string;
+  /** Names for the computer, the gateway and the place containers run. */
+  names: [string, string, string];
+}
+const { os, label, names } = Astro.props;
+const { defs, body } = exosMachine(`machine-${os}-`, os);
+const view = { x: -440, y: -254, width: 880, height: 514 };
+const places = [[-205, 14], [-130, 66], [os === "macos" ? 100 : 150, os === "macos" ? -132 : -86]];
+const at = ([x, y]: number[]) =>
+  `left: ${(((x - view.x) / view.width) * 100).toFixed(2)}%; top: ${(((y - view.y) / view.height) * 100).toFixed(2)}%`;
+---
+
+<figure>
+  <div class="scene">
+    <svg viewBox={`${view.x} ${view.y} ${view.width} ${view.height}`} fill="none" role="img" aria-label={label}>
+      <AgentMarks />
+      <defs set:html={defs} />
+      <g set:html={body} />
+    </svg>
+    {names.map((name, i) => <span class="tag" style={at(places[i])} aria-hidden="true">{name}</span>)}
+  </div>
+  <figcaption>
+    <span class="agents">Agents</span>, <span class="docker">Docker</span> and <span class="incus">Incus</span>
+    <slot />
+  </figcaption>
+</figure>
+
+<style>
+  figure { max-width: 58rem; margin-inline: auto; --agents: #9a86f0; --docker: #24bcff; --incus: var(--ink); }
+  .scene { position: relative; }
+  svg { display: block; width: 100%; overflow: visible; }
+  .tag { position: absolute; transform: translate(-50%, -50%); font-weight: 600; line-height: 1.2; white-space: nowrap; }
+  figcaption { max-width: 38rem; margin: 0.5rem auto 0; color: var(--muted); text-align: center; text-wrap: balance; }
+  figcaption span { color: var(--ink); font-weight: 600; white-space: nowrap; }
+  figcaption span::before { content: ""; display: inline-block; width: 1.1em; height: 4px; margin-right: 0.35em; border-radius: 2px; vertical-align: 0.22em; }
+  .agents::before { background: var(--agents); }
+  .docker::before { background: var(--docker); }
+  .incus::before { background: var(--incus); }
+  @media (prefers-reduced-motion: no-preference) {
+    .scene :global(.flow) { animation: travel 1.6s linear infinite; }
+    @keyframes travel { to { stroke-dashoffset: -42; } }
+  }
+  @media (max-width: 640px) {
+    .tag { font-size: 0.8rem; }
+  }
+</style>

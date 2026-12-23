@@ -200,6 +200,17 @@ export function workflow(kit, x, y, middle = CORE) {
   );
 }
 
+/** Memory and orchestration, small enough to stand beside a product's name. */
+export function productMark(name, id) {
+  const kit = makeKit(id);
+  const nodes = [[-46, -46], [46, -46], [0, 0], [-46, 46], [46, 46]];
+  const body = name === "memory"
+    ? kit.drum(0, 0, 52, 3, 0)
+    : [[0, 1], [0, 3], [1, 2], [3, 2], [2, 4]].map(([a, b]) => line([[...nodes[a], 12], [...nodes[b], 12]], v("wire"), 6)).join("") +
+      nodes.map(([x, y], i) => box(x, y, 19, 19, 28, 0, i === 2 ? CORE : PLAIN)).join("");
+  return `<svg viewBox="${name === "memory" ? "-74 -98 148 148" : "-100 -110 200 200"}" fill="none" aria-hidden="true"><defs>${kit.defs}</defs>${body}</svg>`;
+}
+
 /** Hero: agents outside the ring connect through one gateway. */
 export function hero(id) {
   const kit = makeKit(id);

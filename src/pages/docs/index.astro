@@ -1,0 +1,21 @@
+---
+import Main from "../../layouts/Main.astro";
+import PageHeader from "../../components/site/PageHeader.astro";
+import Links from "../../components/docs/Links.astro";
+import { PRODUCTS } from "../../docs.mjs";
+
+export const prerender = true;
+const description = "Guides, reference and plans for Macus, Omacus, ExOS and hako.";
+---
+
+<Main title="Docs | Upmaru" description={description}>
+  <div class="shell page">
+    <PageHeader title="Docs"><p>{description}</p></PageHeader>
+    <Links items={PRODUCTS.map(({ id, name, text }) => ({ href: `/docs/${id}`, title: name, text }))} />
+  </div>
+</Main>
+
+<style>
+  .page { padding-bottom: clamp(4rem, 7vw, 6rem); }
+  .page :global(ul) { max-width: 50rem; }
+</style>
