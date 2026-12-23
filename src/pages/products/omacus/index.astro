@@ -3,6 +3,8 @@ import Main from "../../../layouts/Main.astro";
 import AppPage from "../../../components/apps/AppPage.astro";
 import {
   DESKTOP_REPO,
+  INCUS_INSTALL,
+  INCUS_WITH_DOCKER,
   OMACUS_DESIGN,
   OMACUS_PROPOSAL,
   OMACUS_REPO,
@@ -17,6 +19,7 @@ const page = {
   icon: "/products/exos/omacus.svg",
   heading: "Let agents work on your Linux workstation, within your limits.",
   lede: "Omacus will connect your coding agents to ExOS on Omarchy. ExOS and Incus run directly on your workstation, without a virtual machine, and you choose what each agent can reach.",
+  download: "Omarchy",
   actions: [
     { href: "#how-it-works", label: "See how it will work" },
     { href: OMACUS_REPO, label: "Follow it on GitHub" },
@@ -70,6 +73,47 @@ const page = {
       {
         title: "Keep the Incus setup you have",
         text: "Omacus is planned to work beside your existing projects, networks and storage. Uninstalling it removes its own services and leaves your data in place.",
+      },
+    ],
+  },
+  sheet: {
+    heading: "Cheat sheet",
+    lede: "There are no Omacus commands yet. Until there are, you can try the tools it builds on. These work on Linux today without Omacus.",
+    groups: [
+      {
+        title: "Try Incus",
+        text: "Omacus will run agents’ work in Incus containers. You can already create one, share a folder with it and set its limits.",
+        link: { href: INCUS_INSTALL, label: "Install Incus" },
+        items: [
+          { label: "Create a Debian container", command: "incus launch images:debian/13 dev" },
+          { label: "Open a shell inside it", command: "incus exec dev -- bash" },
+          {
+            label: "Share the folder you’re in, read-only",
+            command: 'incus config device add dev project disk source="$PWD" path=/work readonly=true',
+          },
+          { label: "Limit its processors and memory", command: "incus config set dev limits.cpu=2 limits.memory=2GiB" },
+          { label: "Take a snapshot", command: "incus snapshot create dev before-upgrade" },
+          { label: "Go back to the snapshot", command: "incus snapshot restore dev before-upgrade" },
+          { label: "Delete the container and its snapshots", command: "incus delete --force dev" },
+        ],
+      },
+      {
+        title: "Try Docker",
+        text: "Docker can block the network for Incus containers on the same computer. If yours can’t get online, the Incus documentation has a fix.",
+        link: { href: INCUS_WITH_DOCKER, label: "Use Incus and Docker together" },
+        items: [
+          { label: "Run a first container", command: "docker run --rm busybox:1.37 echo hello" },
+          {
+            label: "Start a test database at 127.0.0.1:55432",
+            command: "docker run -d --name db -e POSTGRES_PASSWORD=example -p 127.0.0.1:55432:5432 postgres:17",
+          },
+          { label: "Start a Compose project from its folder", command: "docker compose up -d" },
+        ],
+      },
+      {
+        title: "Connect an agent",
+        planned: true,
+        text: "You’ll pair an agent with Omacus, and it will connect over MCP with the same two tools as Macus: search and execute. The commands will go here when they work.",
       },
     ],
   },

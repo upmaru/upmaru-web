@@ -4,39 +4,46 @@ import PageHeader from "../../components/site/PageHeader.astro";
 import LatestVersion from "../../components/hako/LatestVersion.astro";
 import { hakoSvg } from "../../brand/hako.mjs";
 import { exosSvg } from "../../brand/exos.mjs";
+import { productMark } from "../../brand/scene.mjs";
 import { HAKO_REPO } from "../../components/hako/links";
 
 export const prerender = true;
 
 // Opsmaru, Memovee and Tama are described on the home page until they have pages of their own.
+// Memovee and Tama have no icon yet, so they use a drawing from the home page.
 const building = [
   {
     name: "Macus",
     role: "Desktop · macOS",
     href: "/products/macus",
+    icon: "/products/exos/macus.svg",
     text: "A Mac app that starts a Linux virtual machine with ExOS and Incus, so an agent gets a container to work in while you keep using macOS.",
   },
   {
     name: "Omacus",
     role: "Desktop · Omarchy",
     href: "/products/omacus",
+    icon: "/products/exos/omacus.svg",
     text: "For developers who already work in Linux. ExOS and Incus run directly on your workstation, and you choose which project files an agent can use.",
   },
   {
     name: "Opsmaru",
     role: "Fleet",
     href: "/#Opsmaru",
+    icon: "/products/opsmaru.svg",
     text: "Launch ExOS virtual machines in the cloud and use them as one pool of compute, from the same desktop app.",
   },
   {
     name: "Memovee",
     role: "Memory",
+    drawing: "memory",
     href: "/#memory-and-orchestration",
     text: "Keeps the decisions and results your team chooses to save, with their sources. You decide which agents can recall them.",
   },
   {
     name: "Tama",
     role: "Orchestration",
+    drawing: "workflow",
     href: "/#memory-and-orchestration",
     text: "Proposes workflows your team can test and approve, coordinates agents and asks for help when a step needs review.",
   },
@@ -99,11 +106,16 @@ const building = [
         </div>
       </a>
       <ul class="grid">
-        {building.map(({ name, role, href, text }) => (
+        {building.map(({ name, role, href, icon, drawing, text }) => (
           <li>
             <a href={href}>
-              <p class="role">{role}</p>
-              <h3>{name}</h3>
+              <div class="title">
+                {icon ? <img src={icon} alt="" width="64" height="64" /> : <span set:html={productMark(drawing, `products-${drawing}-`)} />}
+                <div>
+                  <p class="role">{role}</p>
+                  <h3>{name}</h3>
+                </div>
+              </div>
               <p>{text}</p>
               <span class="go">Read more <span aria-hidden="true">→</span></span>
             </a>
@@ -153,6 +165,10 @@ const building = [
   .grid li { grid-column: span 2; }
   .grid li:nth-child(n + 4) { grid-column: span 3; }
   .grid a { display: flex; flex-direction: column; gap: 0.45rem; height: 100%; padding: 1.4rem 1.5rem; border: 1px solid var(--line); border-radius: 1rem; }
+  .title { display: flex; align-items: center; gap: 1rem; margin-bottom: 0.35rem; }
+  .title img, .title > span, .title :global(svg) { display: block; flex: none; width: 4rem; height: 4rem; }
+  /* The app icons have space around them. This gives the round logo the same. */
+  .title img[src$="opsmaru.svg"] { padding: 0.35rem; }
   .grid a:hover { background: var(--hover); }
   .grid a:hover .go { text-decoration: underline; text-underline-offset: 0.2em; }
   .grid p:not(.role) { color: var(--muted); text-wrap: pretty; }

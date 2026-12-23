@@ -6,6 +6,7 @@ import {
   DESKTOP_REPO,
   MACUS_ARCHITECTURE,
   MACUS_DOCKER,
+  MACUS_DOCKER_SETUP,
   MACUS_INSTALL,
   MACUS_MCP,
   MACUS_PROPOSALS,
@@ -20,6 +21,7 @@ const page = {
   icon: "/products/exos/macus.svg",
   heading: "Give your agents a Linux machine on your Mac.",
   lede: "Macus starts a Linux virtual machine on your Mac, with ExOS and Incus inside. Your agents install packages, run tests and start services in containers there, while you keep using macOS.",
+  download: "Mac",
   actions: [
     { href: "#how-it-works", label: "See how it works" },
     { href: MACUS_REPO, label: "View the source" },
@@ -48,7 +50,7 @@ const page = {
       },
       {
         title: "Give an agent access",
-        text: "Create a token with only the permissions the agent needs. Any MCP client that can send the token can connect.",
+        text: "Create a token with only the permissions the agent needs. An MCP client needs that token and the gateway’s certificate to connect.",
         code: "macus server token issue",
       },
       {
@@ -91,6 +93,79 @@ const page = {
         title: "Use a model that runs on your Mac",
         text: "Agents in containers will be able to use a model from Ollama or LM Studio, or your own provider account. Your keys stay out of the containers, and you set how much each agent can spend.",
         planned: true,
+      },
+    ],
+  },
+  sheet: {
+    heading: "Cheat sheet",
+    lede: "Things to try once Macus is running. The commands use the names Macus sets up for you, so you can paste almost all of them as they are.",
+    groups: [
+      {
+        title: "Check that it’s running",
+        text: "Start here if something doesn’t connect. None of these change anything.",
+        items: [
+          { label: "See whether the virtual machine is ready", command: "macus runtime status" },
+          { label: "Look for problems with your setup", command: "macus doctor" },
+          { label: "Watch requests as they arrive", command: "macus server logs --follow" },
+        ],
+      },
+      {
+        title: "Connect Claude Code",
+        text: "Macus uses the 2026-07-28 version of MCP, so you need Claude Code 2.1.323 or later. Other MCP clients can use the same address, token and certificate.",
+        link: { href: MACUS_MCP, label: "Read the MCP guide" },
+        items: [
+          {
+            label: "Create a token that lasts a week and can’t delete containers",
+            command: 'macus server token issue --principal claude --scope incus.read --scope incus.write --scope incus.exec --expires-in 7d --output "$HOME/macus-claude.token"',
+          },
+          {
+            label: "Add Macus to Claude Code",
+            command: 'claude mcp add --transport http macus https://127.0.0.1:8443/mcp --header "Authorization: Bearer $(cat "$HOME/macus-claude.token")"',
+          },
+          {
+            label: "Start Claude Code so it trusts the Macus certificate",
+            command: 'NODE_EXTRA_CA_CERTS="$HOME/.tama/incus-mac/server/gateway.crt" claude',
+          },
+          { label: "Find the token’s ID", command: "macus server token list" },
+          { label: "Take the access away, with the ID from that list", command: "macus server token revoke ID" },
+        ],
+      },
+      {
+        title: "Ask your agent",
+        text: "Paste these into your agent once it’s connected. It finds the right operations by itself.",
+        items: [
+          { label: "Look around", ask: "Use Macus to list my containers and tell me which ones are running." },
+          { label: "Run something in a new container", ask: "Use Macus to create a Debian 13 container called scratch, then run uname -a in it and show me the result." },
+          { label: "Save a point to go back to", ask: "Use Macus to take a snapshot of scratch called clean." },
+        ],
+      },
+      {
+        title: "Use Incus",
+        text: "Macus adds itself to your Incus client as macus. Put macus: before a container’s name to work with it there.",
+        items: [
+          { label: "Create a Debian container", command: "incus launch images:debian/13 macus:dev" },
+          { label: "List your containers", command: "incus list macus:" },
+          { label: "Open a shell inside it", command: "incus exec macus:dev -- bash" },
+          { label: "Take a snapshot", command: "incus snapshot create macus:dev before-upgrade" },
+          { label: "Go back to the snapshot", command: "incus snapshot restore macus:dev before-upgrade" },
+          { label: "Delete the container and its snapshots", command: "incus delete --force macus:dev" },
+        ],
+      },
+      {
+        title: "Use Docker",
+        text: "Docker needs an engine image and a setup command first. Turn on port forwarding before you start your first container.",
+        link: { href: MACUS_DOCKER_SETUP, label: "Set up Docker" },
+        items: [
+          { label: "Open published ports on your Mac", command: "macus docker setup --forward-ports" },
+          { label: "Run a first container", command: "docker --context macus run --rm busybox:1.37 echo hello" },
+          {
+            label: "Start a test database at 127.0.0.1:55432",
+            command: "docker --context macus run -d --name db -e POSTGRES_PASSWORD=example -p 127.0.0.1:55432:5432 postgres:17",
+          },
+          { label: "See what’s running", command: "docker --context macus ps" },
+          { label: "Start a Compose project from its folder", command: "docker --context macus compose up -d" },
+          { label: "Check forwarded ports", command: "macus docker status" },
+        ],
       },
     ],
   },

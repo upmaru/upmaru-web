@@ -1,5 +1,6 @@
 ---
 // The page for a desktop app. Macus and Omacus share its layout and bring their own words and picture.
+import CheatSheet, { type Group } from "./CheatSheet.astro";
 import MachineScene from "./MachineScene.astro";
 
 type Item = { title: string; text: string };
@@ -9,16 +10,19 @@ interface Props {
   icon: string;
   heading: string;
   lede: string;
+  /** The system the app will be for. It has no download yet. */
+  download: string;
   actions: { href: string; label: string }[];
   facts: string[];
   scene: { os: "macos" | "omarchy"; label: string; names: [string, string, string]; heading: string; lede: string; caption: string };
   steps: { heading: string; items: (Item & { code?: string })[] };
   uses: { heading: string; lede: string; items: (Item & { command?: string; planned?: boolean })[] };
+  sheet: { heading: string; lede: string; groups: Group[] };
   limits: { heading: string; lede: string; items: Item[] };
   today: { heading: string; lede: string; done: { heading: string; items: string[] }; next: { heading: string; items: string[] } };
   more: (Item & { href: string })[];
 }
-const { name, status, icon, heading, lede, actions, facts, scene, steps, uses, limits, today, more } = Astro.props;
+const { name, status, icon, heading, lede, download, actions, facts, scene, steps, uses, sheet, limits, today, more } = Astro.props;
 // Only label each use when some work and others do not.
 const mixed = uses.items.some(({ planned }) => planned) && uses.items.some(({ planned }) => !planned);
 ---
@@ -32,6 +36,7 @@ const mixed = uses.items.some(({ planned }) => planned) && uses.items.some(({ pl
         <h1>{heading}</h1>
         <p class="lede">{lede}</p>
         <div class="actions">
+          <button type="button" class="pill soon" disabled>Download for {download}<span>Coming soon</span></button>
           {actions.map(({ href, label }, i) => <a href={href} class:list={["pill", { "pill-quiet": i > 0 }]}>{label}</a>)}
         </div>
         <ul class="facts">{facts.map((fact) => <li>{fact}</li>)}</ul>
@@ -77,20 +82,30 @@ const mixed = uses.items.some(({ planned }) => planned) && uses.items.some(({ pl
     </div>
   </section>
 
-  <section class="shell limits" aria-labelledby="limits-heading">
+  <section id="cheat-sheet" class="shell try" aria-labelledby="sheet-heading">
     <header>
-      <h2 id="limits-heading">{limits.heading}</h2>
-      <p class="lede">{limits.lede}</p>
+      <h2 id="sheet-heading">{sheet.heading}</h2>
+      <p class="lede">{sheet.lede}</p>
     </header>
-    <div class="reasons">
-      {limits.items.map(({ title, text }) => (
-        <div>
-          <h3>{title}</h3>
-          <p>{text}</p>
-        </div>
-      ))}
+    <CheatSheet groups={sheet.groups} />
+  </section>
+
+  <section class="limits" aria-labelledby="limits-heading">
+    <div class="shell">
+      <header>
+        <h2 id="limits-heading">{limits.heading}</h2>
+        <p class="lede">{limits.lede}</p>
+      </header>
+      <div class="reasons">
+        {limits.items.map(({ title, text }) => (
+          <div>
+            <h3>{title}</h3>
+            <p>{text}</p>
+          </div>
+        ))}
+      </div>
+      <slot name="limits" />
     </div>
-    <slot name="limits" />
   </section>
 
   <section id="status" class="today" aria-labelledby="today-heading">
@@ -113,18 +128,20 @@ const mixed = uses.items.some(({ planned }) => planned) && uses.items.some(({ pl
     </div>
   </section>
 
-  <section class="shell more" aria-labelledby="more-heading">
-    <h2 id="more-heading">Learn more</h2>
-    <ul>
-      {more.map(({ href, title, text }) => (
-        <li>
-          <a href={href}>
-            <strong>{title} <span aria-hidden="true">→</span></strong>
-            <span>{text}</span>
-          </a>
-        </li>
-      ))}
-    </ul>
+  <section class="more" aria-labelledby="more-heading">
+    <div class="shell">
+      <h2 id="more-heading">Learn more</h2>
+      <ul>
+        {more.map(({ href, title, text }) => (
+          <li>
+            <a href={href}>
+              <strong>{title} <span aria-hidden="true">→</span></strong>
+              <span>{text}</span>
+            </a>
+          </li>
+        ))}
+      </ul>
+    </div>
   </section>
 </div>
 
@@ -134,9 +151,9 @@ const mixed = uses.items.some(({ planned }) => planned) && uses.items.some(({ pl
   section h2 { font-size: clamp(2.125rem, 4.2vw, 3.5rem); letter-spacing: -0.04em; line-height: 1.05; }
   section > header, .shell > header { max-width: 46rem; margin-bottom: 2.5rem; }
   section header .lede { margin-top: 1rem; }
-  .how, .uses, .limits, .today, .more { padding-block: clamp(4rem, 7vw, 6.5rem); }
+  .how, .uses, .try, .limits, .today, .more { padding-block: clamp(4rem, 7vw, 6.5rem); }
 
-  .intro, .uses, .today { background: var(--panel); }
+  .intro, .uses, .limits, .more { background: var(--panel); }
   .intro .shell {
     display: grid;
     grid-template-columns: minmax(0, 20rem) minmax(0, 1fr);
@@ -149,6 +166,8 @@ const mixed = uses.items.some(({ planned }) => planned) && uses.items.some(({ pl
   h1 { max-width: 13em; margin-block: 0.5rem 1.25rem; font-size: clamp(2.5rem, 5.2vw, 4.5rem); letter-spacing: -0.04em; line-height: 1.03; }
   .intro .lede { max-width: 38rem; }
   .actions { display: flex; flex-wrap: wrap; gap: 0.75rem; margin-top: 2rem; }
+  .soon, .soon:hover { background: var(--hover); color: var(--muted); cursor: not-allowed; }
+  .soon span { padding-left: 0.6rem; border-left: 1px solid var(--control); font-weight: 500; }
   .facts { display: flex; flex-wrap: wrap; gap: 0.5rem 1.5rem; margin-top: 1.75rem; color: var(--muted); font-size: 0.95rem; }
   .facts li { display: flex; align-items: center; gap: 0.5rem; }
   .facts li::before { content: ""; width: 0.4rem; height: 0.4rem; border-radius: 99px; background: var(--live); }
@@ -186,7 +205,7 @@ const mixed = uses.items.some(({ planned }) => planned) && uses.items.some(({ pl
   .lists .next li::before { content: ""; top: 0.95rem; left: 0.2rem; width: 0.6rem; height: 0.6rem; border: 1.5px solid var(--control); border-radius: 99px; }
 
   .more ul { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(13rem, 100%), 1fr)); gap: 1rem; margin-top: 2rem; }
-  .more ul a { display: grid; align-content: start; gap: 0.4rem; height: 100%; padding: 1.25rem 1.4rem; border: 1px solid var(--line); border-radius: 1rem; }
+  .more ul a { display: grid; align-content: start; gap: 0.4rem; height: 100%; padding: 1.25rem 1.4rem; border: 1px solid var(--line); border-radius: 1rem; background: var(--raised); }
   .more ul a:hover { background: var(--hover); }
   .more strong { font-size: 1.1rem; font-weight: 600; }
   .more a span:not([aria-hidden]) { color: var(--muted); }
