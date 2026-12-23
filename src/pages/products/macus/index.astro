@@ -1,7 +1,7 @@
 ---
 import Main from "../../../layouts/Main.astro";
 import AppPage from "../../../components/apps/AppPage.astro";
-import { cheatSheet, useCases } from "../../../components/apps/parity";
+import { cheatSheet } from "../../../components/apps/parity";
 import Screen from "../../../components/exos/Screen.astro";
 import {
   DESKTOP_REPO,
@@ -59,11 +59,6 @@ const page = {
         code: "search, execute",
       },
     ],
-  },
-  uses: {
-    heading: "What you can use it for",
-    lede: "Some of this works today when you build Macus from source. The rest is designed and still to be built.",
-    items: useCases("Macus"),
   },
   sheet: {
     heading: "Cheat sheet",

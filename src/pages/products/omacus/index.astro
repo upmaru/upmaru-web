@@ -1,7 +1,7 @@
 ---
 import Main from "../../../layouts/Main.astro";
 import AppPage from "../../../components/apps/AppPage.astro";
-import { cheatSheet, useCases } from "../../../components/apps/parity";
+import { cheatSheet } from "../../../components/apps/parity";
 import {
   DESKTOP_REPO,
   OMACUS_DESIGN,
@@ -53,11 +53,6 @@ const page = {
       },
     ],
   },
-  uses: {
-    heading: "What you’ll use it for",
-    lede: "Omacus is designed to do the same jobs as Macus, without the virtual machine. It isn’t built yet. The commands below are plain Incus and Docker, which work on Linux today.",
-    items: useCases("Omacus"),
-  },
   sheet: {
     heading: "Cheat sheet",
     lede: "The same things to try as on Macus. Omacus has no commands of its own yet, so the parts that need it are marked Planned. Everything else works on Linux today.",
@@ -90,6 +85,7 @@ const page = {
     lede: "Omacus is a design. There’s nothing to install yet. We’re starting with one small request that proves the setup is safe, before any project folder is shared.",
     done: {
       heading: "Planned for the first version",
+      planned: true,
       items: [
         "Check a workstation and show a setup plan",
         "Pair an agent and remove its access",
